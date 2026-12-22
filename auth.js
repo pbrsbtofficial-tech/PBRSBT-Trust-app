@@ -1,4 +1,4 @@
-import { auth, googleProvider, functions } from "./firebase-config.js";
+import { auth, googleProvider } from "./firebase-config.js";
 import {
   createUserWithEmailAndPassword,
   signInWithEmailAndPassword,
@@ -6,7 +6,10 @@ import {
   getAdditionalUserInfo,
   signOut
 } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
-import { httpsCallable } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-functions.js";
+
+// Google Apps Script Web App endpoint.
+// The server verifies the Firebase ID token before writing profile data.
+const SHEETS_BACKEND_URL = "https://script.google.com/macros/s/AKfycbx6nofSSoIOa9_w5kE2pwIwREoOgFxvrJHtJ1VRyOgc4dUkgwOrjhcthWS2-BDCfjbQ/exec";
 
 const form = document.querySelector("#auth-form");
 const message = document.querySelector("#auth-message");
@@ -14,13 +17,26 @@ const modeTitle = document.querySelector("#mode-title");
 const nameField = document.querySelector("#full-name");
 const roleField = document.querySelector("#user-role");
 const submitButton = document.querySelector("#submit-auth");
-const registerProfile = httpsCallable(functions, "registerProfile");
 let mode = "login";
 
 function showMessage(text, isError = false) {
   message.textContent = text;
   message.className = isError ? "auth-message error" : "auth-message";
 }
+
+async function sendProfileToSheet(user, fullName) {
+  const idToken = await user.getIdToken();
+  // Apps Script ContentService does not provide browser CORS headers.
+  // no-cors + text/plain sends the request without a preflight; the response
+  // is opaque, so the UI must not claim that the Sheet write was confirmed.
+  await fetch(SHEETS_BACKEND_URL, {
+    method: "POST",
+    mode: "no-cors",
+    headers: { "Content-Type": "text/plain;charset=utf-8" },
+    body: JSON.stringify({ idToken, fullName })
+  });
+}
+
 function setMode(nextMode) {
   mode = nextMode;
   const registering = mode === "register";
@@ -33,6 +49,7 @@ function setMode(nextMode) {
     : "নতুন সদস্য? অ্যাকাউন্ট তৈরি করুন";
   showMessage("");
 }
+
 document.querySelector("#switch-mode").addEventListener("click", () => {
   setMode(mode === "login" ? "register" : "login");
 });
@@ -43,14 +60,13 @@ form.addEventListener("submit", async (event) => {
   showMessage("অনুগ্রহ করে অপেক্ষা করুন…");
   const email = document.querySelector("#email").value.trim();
   const password = document.querySelector("#password").value;
+
   try {
     if (mode === "register") {
       const credential = await createUserWithEmailAndPassword(auth, email, password);
-      await registerProfile({
-        fullName: nameField.value.trim(),
-        role: roleField.value
-      });
-      showMessage("অ্যাকাউন্ট তৈরি হয়েছে। আপনার প্রোফাইল অ্যাডমিন অনুমোদনের অপেক্ষায় আছে।");
+      const fullName = nameField.value.trim();
+      await sendProfileToSheet(credential.user, fullName);
+      showMessage("Firebase অ্যাকাউন্ট তৈরি হয়েছে। Sheet-এ অনুরোধ পাঠানো হয়েছে; Users ট্যাবে নতুন সারি এসেছে কি না যাচাই করুন।");
     } else {
       await signInWithEmailAndPassword(auth, email, password);
       showMessage("সফলভাবে লগইন হয়েছে।");
@@ -78,11 +94,10 @@ document.querySelector("#google-login").addEventListener("click", async () => {
     const credential = await signInWithPopup(auth, googleProvider);
     const details = getAdditionalUserInfo(credential);
     if (details?.isNewUser) {
-      await registerProfile({
-        fullName: credential.user.displayName || credential.user.email?.split("@")[0] || "নতুন সদস্য",
-        role: roleField.value
-      });
-      showMessage("Google অ্যাকাউন্ট তৈরি হয়েছে। আপনার প্রোফাইল অ্যাডমিন অনুমোদনের অপেক্ষায় আছে।");
+      const fullName = credential.user.displayName ||
+        credential.user.email?.split("@")[0] || "নতুন সদস্য";
+      await sendProfileToSheet(credential.user, fullName);
+      showMessage("Google অ্যাকাউন্ট তৈরি হয়েছে। Sheet-এ অনুরোধ পাঠানো হয়েছে; Users ট্যাবে নতুন সারি এসেছে কি না যাচাই করুন।");
     } else {
       showMessage("Google দিয়ে সফলভাবে লগইন হয়েছে।");
     }
@@ -102,6 +117,7 @@ document.querySelector("#logout").addEventListener("click", async () => {
     showMessage(error.message, true);
   }
 });
+
 auth.onAuthStateChanged((user) => {
   document.querySelector("#session-status").textContent = user
     ? `লগইন করা আছে: ${user.email || user.displayName || "Google user"}`
