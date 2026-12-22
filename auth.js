@@ -3,6 +3,7 @@ import {
   createUserWithEmailAndPassword,
   signInWithEmailAndPassword,
   signInWithPopup,
+  getAdditionalUserInfo,
   signOut
 } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
 import { httpsCallable } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-functions.js";
@@ -75,17 +76,16 @@ document.querySelector("#google-login").addEventListener("click", async () => {
   showMessage("Google দিয়ে লগইন হচ্ছে…");
   try {
     const credential = await signInWithPopup(auth, googleProvider);
-    // First-time Google users are recorded by the backend. Existing users may already have a profile.
-    try {
+    const details = getAdditionalUserInfo(credential);
+    if (details?.isNewUser) {
       await registerProfile({
-        fullName: credential.user.displayName || "",
+        fullName: credential.user.displayName || credential.user.email?.split("@")[0] || "নতুন সদস্য",
         role: roleField.value
       });
-    } catch (error) {
-      // A duplicate/profile-exists response should not block sign-in; other backend errors are shown.
-      if (!String(error.message || "").toLowerCase().includes("already")) throw error;
+      showMessage("Google অ্যাকাউন্ট তৈরি হয়েছে। আপনার প্রোফাইল অ্যাডমিন অনুমোদনের অপেক্ষায় আছে।");
+    } else {
+      showMessage("Google দিয়ে সফলভাবে লগইন হয়েছে।");
     }
-    showMessage("Google দিয়ে সফলভাবে লগইন হয়েছে।");
   } catch (error) {
     console.error(error);
     showMessage(error.message || "Google লগইন সম্পন্ন হয়নি।", true);
