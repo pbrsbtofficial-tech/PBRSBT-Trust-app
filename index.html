@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#8b4513">
+  <meta name="description" content="পশ্চিমবঙ্গ রাজ্য সনাতন ব্রাহ্মণ ট্রাস্ট">
+  <title>পশ্চিমবঙ্গ রাজ্য সনাতন ব্রাহ্মণ ট্রাস্ট</title>
+  <link rel="manifest" href="./manifest.webmanifest">
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: Arial, sans-serif; background: #fff8ed; color: #352315; }
+    header { background: linear-gradient(135deg,#71350e,#c17b28); color: white; text-align: center; padding: 24px 14px; }
+    .logo { width: 128px; height: 128px; object-fit: contain; background: white; border-radius: 50%; padding: 2px; }
+    header h1 { font-size: 19px; line-height: 1.5; margin: 12px 0 6px; }
+    header p { margin: 4px 0; font-size: 13px; }
+    main { padding: 20px 15px; max-width: 620px; margin: auto; }
+    .welcome { text-align: center; margin-bottom: 20px; }
+    .welcome h2 { color: #914d17; font-size: 21px; }
+    .grid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 13px; }
+    .item { display: block; text-decoration: none; color: #66350f; background: white; border: 1px solid #eed9b9; border-radius: 14px; padding: 20px 8px; text-align: center; box-shadow: 0 3px 9px #0000000d; }
+    .emoji { display: block; font-size: 29px; }
+    .item strong { display: block; margin-top: 9px; font-size: 14px; }
+    .install { display: none; width: 100%; padding: 14px; border: 0; border-radius: 10px; background: #8b4513; color: white; font-size: 16px; margin-top: 20px; }
+    footer { text-align: center; font-size: 12px; padding: 24px 10px; color: #795b3d; }
+  </style>
+</head>
+<body>
+<header>
+  <img class="logo" src="./trust-logo.webp" alt="পশ্চিমবঙ্গ রাজ্য সনাতন ব্রাহ্মণ ট্রাস্টের আসল লোগো">
+  <h1>পশ্চিমবঙ্গ রাজ্য সনাতন ব্রাহ্মণ ট্রাস্ট</h1>
+  <p>সেবা • সংস্কৃতি • ঐক্য</p>
+</header>
+<main>
+  <section class="welcome">
+    <h2>স্বাগতম</h2>
+    <p>আমাদের ট্রাস্টের পরিষেবাগুলি এক জায়গায়।</p>
+  </section>
+  <section class="grid" aria-label="ট্রাস্ট পরিষেবা">
+    <a class="item" href="https://sites.google.com/view/pbrsbt/home"><span class="emoji">🏠</span><strong>আমাদের সম্পর্কে</strong></a>
+    <a class="item" href="https://sites.google.com/view/pbrsbt/home"><span class="emoji">📝</span><strong>সদস্য আবেদন</strong></a>
+    <a class="item" href="https://sites.google.com/view/pbrsbt/home"><span class="emoji">🪪</span><strong>সদস্য যাচাই</strong></a>
+    <a class="item" href="https://sites.google.com/view/pbrsbt/home"><span class="emoji">📸</span><strong>গ্যালারি</strong></a>
+    <a class="item" href="https://sites.google.com/view/pbrsbt/home"><span class="emoji">🤝</span><strong>আমাদের কার্যক্রম</strong></a>
+    <a class="item" href="https://sites.google.com/view/pbrsbt/home"><span class="emoji">🔔</span><strong>নোটিশ</strong></a>
+  </section>
+  <button class="install" id="installBtn" type="button">📲 মোবাইলে অ্যাপ ইনস্টল করুন</button>
+</main>
+<footer>ধন্যবাদান্তে<br>পশ্চিমবঙ্গ রাজ্য সনাতন ব্রাহ্মণ ট্রাস্ট</footer>
+<script>
+  if ("serviceWorker" in navigator) {
+    window.addEventListener("load", () => {
+      navigator.serviceWorker.register("./sw.js").catch(console.error);
+    });
+  }
+  let installPrompt;
+  const installBtn = document.getElementById("installBtn");
+  window.addEventListener("beforeinstallprompt", event => {
+    event.preventDefault();
+    installPrompt = event;
+    installBtn.style.display = "block";
+  });
+  installBtn.addEventListener("click", async () => {
+    if (!installPrompt) return;
+    installPrompt.prompt();
+    await installPrompt.userChoice;
+    installPrompt = null;
+    installBtn.style.display = "none";
+  });
+</script>
+</body>
+</html>
