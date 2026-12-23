@@ -2,7 +2,7 @@
 <html lang="bn">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#7b1d1d"><title>সদস্য লগইন — সনাতন ট্রাস্ট</title>
+<meta name="theme-color" content="#7b1d1d"><title>সদস্য প্রবেশ ও অনুমোদন — সনাতন ট্রাস্ট</title>
 <link rel="stylesheet" href="style.css">
 <style>
 body{min-height:100vh;background:radial-gradient(circle at 12% 10%,#fff0d6,transparent 35%),linear-gradient(145deg,#fffaf2,#f7e7d7)}
@@ -34,12 +34,12 @@ body{min-height:100vh;background:radial-gradient(circle at 12% 10%,#fff0d6,trans
 <form id="auth-form">
 <label for="full-name" id="name-label">আপনার নাম</label>
 <input id="full-name" type="text" autocomplete="name" placeholder="সম্পূর্ণ নাম" hidden>
-<label for="email">ইমেইল</label>
+<label for="member-mobile">সদস্যপদে থাকা মোবাইল নম্বর</label>
+<input id="member-mobile" type="tel" inputmode="numeric" autocomplete="tel" required placeholder="Member Sheet-এ থাকা ১০ সংখ্যার নম্বর">
+<label for="email">ইমেইল (আপনার নিজের Email)</label>
 <input id="email" type="email" autocomplete="email" required placeholder="আপনার ইমেইল">
 <label for="password">পাসওয়ার্ড</label>
 <input id="password" type="password" autocomplete="current-password" minlength="6" required placeholder="কমপক্ষে ৬ অক্ষর">
-<label for="user-role">আপনার বিভাগ (রেজিস্ট্রেশনের সময়)</label>
-<select id="user-role"><option value="general_user">সাধারণ সদস্য</option><option value="student">শিক্ষার্থী</option><option value="teacher">শিক্ষক</option></select>
 <button id="submit-auth" type="submit">লগইন করুন</button>
 </form>
 <button id="google-login" class="secondary" type="button">Google দিয়ে লগইন / রেজিস্ট্রেশন</button>
