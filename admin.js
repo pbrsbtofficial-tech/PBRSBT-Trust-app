@@ -55,3 +55,22 @@ issueButton.addEventListener("click",async()=>{
     detailsNode.textContent="";matchedMobile="";
   }catch(e){resultNode.textContent=e.message;issueButton.disabled=false;}
 });
+
+const pendingRefresh=$("pending-refresh"),pendingList=$("pending-list");
+if(pendingRefresh) pendingRefresh.addEventListener("click",async()=>{
+ pendingRefresh.disabled=true;pendingList.textContent="লোড হচ্ছে…";
+ try{
+  const items=await api("listPendingMemberApprovals",[]);
+  pendingList.textContent="";
+  if(!items.length){pendingList.textContent="কোনো Pending request নেই।";return;}
+  items.forEach(item=>{
+   const card=document.createElement("article");card.className="admin-card";
+   const info=document.createElement("p");info.textContent=item.email+" · "+item.mobile+" · "+(item.memberFound?"Sheet record matched":"Sheet record missing");
+   card.appendChild(info);
+   if(item.photo){const link=document.createElement("a");link.href=item.photo;link.target="_blank";link.rel="noopener noreferrer";link.textContent="সদস্যের Photo দেখুন";card.appendChild(link);}
+   const approve=document.createElement("button");approve.className="admin-btn";approve.type="button";approve.textContent="Approve";
+   approve.addEventListener("click",async()=>{approve.disabled=true;try{await api("approveMemberRequest",[item.uid]);card.remove();}catch(e){showMessage(e.message,true);approve.disabled=false;}});
+   card.appendChild(approve);pendingList.appendChild(card);
+  });
+ }catch(e){pendingList.textContent=e.message;}finally{pendingRefresh.disabled=false;}
+});
