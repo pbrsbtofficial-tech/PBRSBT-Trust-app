@@ -24,4 +24,4 @@ Primary Admin একটি আগে থেকে Firebase-এ নিবন্�
 - `adminSetUserRole({ uid, role })`: সাধারণ সদস্যের role পরিবর্তন; Primary Admin-দের জন্য সংরক্ষিত।
 
 ## গুরুত্বপূর্ণ অবস্থা
-এই commit-এ backend-এর callable function যোগ/পরিবর্তন করা হয়েছে। এটি এখনো Firebase-এ deploy করা হয়নি এবং Admin Panel-এর দৃশ্যমান Sub-Admin management screen-ও এখনো যুক্ত হয়নি। Deploy করার আগে Functions-এর dependency ও project billing/plan যাচাই করতে হবে। প্রতিটি সংবেদনশীল callable function-এ server-side Primary Admin যাচাই আছে; UI-তে বাটন লুকানো নিরাপত্তার বিকল্প নয়।
+এই branch-এ backend callable function এবং `admin.html` / `admin.js`-এর Sub-Admin management screen যোগ করা হয়েছে; মূল পাতায় Admin Panel-এর লিংকও আছে। তবে পরিবর্তনগুলো এখনো Firebase-এ deploy বা GitHub Pages-এর live branch-এ প্রকাশ করা হয়নি। Deploy করার আগে Functions-এর dependency ও project billing/plan যাচাই করতে হবে। প্রতিটি সংবেদনশীল callable function-এ server-side Primary Admin যাচাই আছে; UI-তে বাটন লুকানো নিরাপত্তার বিকল্প নয়।
