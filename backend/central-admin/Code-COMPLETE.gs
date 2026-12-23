@@ -240,7 +240,7 @@ const MEMBER_ACCESS_CONFIG = Object.freeze({
   MEMBER_SHEET_GID: 0,
   MOBILE_HEADER: 'Mobile No',
   CODE_TTL_HOURS: 24,
-  TICKET_TTL_MINUTES: 10,
+  TICKET_TTL_MINUTES: 1440,
   MAX_CODE_ATTEMPTS_PER_WINDOW: 5
 });
 
@@ -335,7 +335,7 @@ function issueMemberActivationCode(idToken, mobile) {
 }
 
 /**
- * Public pre-auth step. A correct code is exchanged for a short-lived ticket.
+ * Public pre-auth step. A correct code is exchanged for a short-lived, single-use ticket (24-hour window to allow email verification).
  * The ticket is bound to the mobile and can be consumed once after Firebase
  * account creation. Do not log or store the returned ticket in browser storage.
  */
