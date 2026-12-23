@@ -1,0 +1,738 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <base target="_top">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>শিক্ষার আলো</title>
+  <style>
+    *{box-sizing:border-box}
+    body{margin:0;font-family:Arial,"Noto Sans Bengali",sans-serif;background:#f3f6fb;color:#17243a}
+    button,input,select,textarea{font:inherit}
+    button{cursor:pointer}
+    .hero{background:linear-gradient(120deg,#102d50,#176b87);color:white;padding:24px 16px;text-align:center;position:relative}
+    .header-actions{position:absolute;top:12px;right:14px;display:flex;gap:7px;flex-wrap:wrap;justify-content:flex-end;max-width:calc(100% - 28px)}
+    .header-login{border:1px solid rgba(255,255,255,.65);background:#fff;color:#123b5a;border-radius:999px;padding:9px 13px;font-weight:700;box-shadow:0 3px 12px rgba(0,0,0,.14);font-size:13px}
+    .header-login:hover{background:#eaf6fb}
+    @media(max-width:760px){.hero{padding:64px 10px 22px}.header-actions{top:8px;left:8px;right:8px;max-width:none;justify-content:center;gap:5px}.header-login{padding:7px 9px;font-size:11px}}
+    .hero img{width:78px;height:78px;object-fit:contain;background:white;border-radius:50%;padding:5px}
+    .hero h1{margin:10px 0 4px;font-size:30px}
+    .hero p{margin:5px 0}
+    .container{max-width:1100px;margin:22px auto;padding:0 14px}
+    .card{background:white;border-radius:16px;padding:20px;margin-bottom:18px;box-shadow:0 5px 22px rgba(15,35,65,.08)}
+    h2{font-size:21px;margin-top:0;color:#173b68}
+    h3{margin:8px 0}
+    .muted{color:#64748b;font-size:14px}
+    .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:15px}
+    .course{border:1px solid #dce5ef;border-radius:14px;overflow:hidden;background:#fff;display:flex;flex-direction:column;animation:cardIn .65s ease both;transition:transform .28s ease,box-shadow .28s ease,border-color .28s ease}
+    .course:hover{transform:translateY(-7px);box-shadow:0 14px 30px rgba(23,59,104,.16);border-color:#6aa9c0}
+    .course img{transition:transform .55s ease}
+    .course:hover img{transform:scale(1.045)}
+    @keyframes cardIn{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:translateY(0)}}
+    @media(prefers-reduced-motion:reduce){.course,.course img{animation:none;transition:none}}
+    .course img{width:100%;height:155px;object-fit:cover;background:#e8edf3}
+    .course-body{padding:14px;flex:1}
+    .course label{display:flex;gap:8px;align-items:center;margin-top:12px;font-weight:bold}
+    .price{color:#087b54;font-weight:bold}
+    .btn{border:0;border-radius:9px;background:#176b87;color:#fff;padding:11px 16px;font-weight:bold;margin:4px 3px 4px 0}
+    .btn.secondary{background:#64748b}
+    .btn.green{background:#14845e}
+    .btn.red{background:#b83232}
+    .btn:disabled{opacity:.5;cursor:not-allowed}
+    input,select,textarea{width:100%;padding:11px;border:1px solid #cbd5e1;border-radius:8px;margin:5px 0 12px;background:#fff}
+    label.field{display:block;font-weight:600;font-size:14px}
+    .formgrid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+    .fee-box{background:#edf7fb;border-radius:12px;padding:14px;margin:15px 0}
+    .fee-row{display:flex;justify-content:space-between;padding:5px 0;gap:10px}
+    .total{font-size:21px;font-weight:bold;color:#087b54;border-top:1px solid #cbdde5;margin-top:8px;padding-top:10px}
+    .hidden{display:none!important}
+    .notice{padding:12px;background:#fff7df;border-left:4px solid #d39a22;border-radius:7px;margin:12px 0}
+    .success{background:#e5f7ed;color:#12623d;padding:12px;border-radius:8px;margin:10px 0}
+    .error{background:#ffeded;color:#9c2525;padding:12px;border-radius:8px;margin:10px 0}
+    .tabs{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:15px}
+    .tab{border:1px solid #cbd5e1;background:#fff;padding:9px 13px;border-radius:8px}
+    .tab.active{background:#173b68;color:white}
+    .table-wrap{overflow-x:auto}
+    table{width:100%;border-collapse:collapse;min-width:650px}
+    th,td{padding:10px;border-bottom:1px solid #e2e8f0;text-align:left;font-size:13px}
+    th{background:#eef3f8}
+    .pill{display:inline-block;border-radius:20px;padding:4px 9px;background:#e7edf4;font-size:12px}
+    .pill.ok{background:#d9f5e5;color:#11633d}
+    .pill.bad{background:#ffe1e1;color:#a52222}
+    .qr{width:210px;max-width:100%;border:1px solid #ddd;padding:8px;border-radius:12px}
+    .center{text-align:center}
+    .footer{text-align:center;padding:25px;color:#64748b;font-size:13px}
+    .statgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+    .stat{padding:15px;border-radius:12px;background:#edf5fa}
+    .stat b{font-size:24px;display:block;color:#173b68}
+    @media(max-width:760px){
+      .grid{grid-template-columns:1fr}
+      .formgrid{grid-template-columns:1fr}
+      .statgrid{grid-template-columns:repeat(2,1fr)}
+      .hero h1{font-size:25px}
+      .container{margin:12px auto;padding:0 10px}
+      .card{padding:15px}
+      .course img{height:190px}
+      .btn{padding:11px 13px}
+    }
+  </style>
+</head>
+<body>
+
+<header class="hero">
+  <nav class="header-actions" aria-label="Portal Login">
+    <button type="button" class="header-login" onclick="openRoleLogin('Student')">Student Login</button>
+    <button type="button" class="header-login" onclick="openRoleLogin('Teacher')">Teacher Login</button>
+    <button type="button" class="header-login" onclick="openRoleLogin('Admin')">Admin Login</button>
+  </nav>
+  <img id="logo" alt="শিক্ষার আলো Logo">
+  <h1>শিক্ষার আলো</h1>
+  <p>শিক্ষা, জ্ঞান ও সচেতনতার উদ্যোগ</p>
+  <p>আয়োজনে – পশ্চিমবঙ্গ রাজ্য সনাতন ব্রাহ্মণ ট্রাস্ট</p>
+</header>
+
+<main class="container">
+  <div id="message"></div>
+
+  <section id="home">
+    <div class="card">
+      <h2>আমাদের শিক্ষামূলক কোর্স</h2>
+      <p class="muted">আপনার পছন্দ অনুযায়ী এক বা একাধিক কোর্স নির্বাচন করুন।</p>
+      <div id="courses" class="grid">কোর্স লোড হচ্ছে...</div>
+
+      <div class="fee-box">
+        <div class="fee-row"><span>নির্বাচিত কোর্স</span><b id="selectedCount">০</b></div>
+        <div class="fee-row"><span>কোর্স ফি</span><b id="courseFee">₹০</b></div>
+        <div class="fee-row"><span>Platform Charge</span><b id="platformFee">₹০</b></div>
+        <div class="fee-row"><span>বিশেষ প্যাকেজ ছাড়</span><b id="discount">₹০</b></div>
+        <div class="fee-row total"><span>সর্বমোট</span><span id="totalFee">₹০</span></div>
+        <p class="muted">পাঁচটি কোর্সের নিয়মিত ফি ₹৬০০। একসঙ্গে নিলে ₹১০০ ছাড়ে কোর্স ফি ₹৫০০ + Platform Charge ₹২৫ = সর্বমোট ₹৫২৫।</p>
+      </div>
+      <button class="btn green" onclick="continueToAuth()">নির্বাচিত কোর্স নিয়ে পরবর্তী ধাপে যান</button>
+      <p class="muted">প্রথমে কোর্স নির্বাচন করুন, তারপর Login অথবা Student Registration করে আবেদন ফর্ম পূরণ করুন।</p>
+    </div>
+  </section>
+
+  <section id="auth" class="card hidden">
+    <div class="tabs">
+      <button class="tab active" id="loginTab" onclick="showAuth('login')">Login</button>
+      <button class="tab" id="registerTab" onclick="showAuth('register')">Student Registration</button>
+    </div>
+
+    <div id="loginBox">
+      <h2>Login করুন</h2>
+      <label class="field">Login Type</label>
+      <select id="loginRole">
+        <option value="Student">Student</option>
+        <option value="Teacher">Teacher</option>
+        <option value="Admin">Admin</option>
+      </select>
+      <label class="field">Email</label>
+      <input id="loginEmail" type="email" placeholder="আপনার Email">
+      <label class="field">Password</label>
+      <input id="loginPassword" type="password" placeholder="Password">
+      <button class="btn" onclick="doLogin()">Login করুন</button>
+    </div>
+
+    <div id="registerBox" class="hidden">
+      <h2>Student Registration</h2>
+      <label class="field">নাম</label>
+      <input id="regName" placeholder="আপনার নাম">
+      <label class="field">Email</label>
+      <input id="regEmail" type="email" placeholder="Email">
+      <label class="field">ফোন নম্বর</label>
+      <input id="regPhone" placeholder="ফোন নম্বর">
+      <label class="field">Password</label>
+      <input id="regPassword" type="password" placeholder="কমপক্ষে ৬ অক্ষর">
+      <button class="btn green" onclick="doRegister()">Registration করুন</button>
+    </div>
+  </section>
+
+  <section id="application" class="card hidden">
+    <h2>শিক্ষার্থী আবেদন ফর্ম</h2>
+    <p class="muted">সঠিক তথ্য দিয়ে ফর্মটি পূরণ করুন।</p>
+
+    <div class="formgrid">
+      <div><label class="field">শিক্ষার্থীর নাম *</label><input id="studentName"></div>
+      <div><label class="field">পিতার নাম *</label><input id="fatherName"></div>
+      <div><label class="field">মাতার নাম *</label><input id="motherName"></div>
+      <div><label class="field">জন্মতারিখ *</label><input id="dob" type="date"></div>
+      <div><label class="field">বয়স</label><input id="age" type="number"></div>
+      <div><label class="field">ফোন নম্বর *</label><input id="phone"></div>
+      <div><label class="field">WhatsApp নম্বর</label><input id="whatsapp"></div>
+      <div><label class="field">Email</label><input id="appEmail" type="email"></div>
+      <div><label class="field">গ্রাম *</label><input id="village"></div>
+      <div><label class="field">ডাকঘর *</label><input id="postOffice"></div>
+      <div><label class="field">ব্লক *</label><input id="block"></div>
+      <div><label class="field">মহকুমা</label><input id="subdivision"></div>
+      <div><label class="field">জেলা *</label><input id="district"></div>
+      <div><label class="field">রাজ্য</label><input id="state" value="পশ্চিমবঙ্গ"></div>
+      <div><label class="field">PIN Code *</label><input id="pin"></div>
+      <div><label class="field">শিক্ষাগত যোগ্যতা</label><input id="qualification"></div>
+    </div>
+
+    <label class="field">শিক্ষার্থীর ছবি *</label>
+    <input id="photo" type="file" accept="image/*">
+
+    <div class="notice">
+      <b>আবেদনের নিয়মাবলি</b>
+      <ol>
+        <li>আবেদনে দেওয়া সমস্ত তথ্য সঠিক হতে হবে।</li>
+        <li>ভুল তথ্য বা জাল নথি পাওয়া গেলে আবেদন বাতিল হতে পারে।</li>
+        <li>প্রদত্ত QR Code ব্যবহার করে নির্ধারিত ফি জমা দিতে হবে।</li>
+        <li>পেমেন্টের সঠিক UTR নম্বর জমা দিতে হবে।</li>
+        <li>Admin পেমেন্ট যাচাই করে অনুমোদন বা বাতিল করবেন।</li>
+        <li>পেমেন্ট অনুমোদনের পরে E-sign ও Live Class সুবিধা পাওয়া যাবে।</li>
+        <li>ক্লাসের সময়সূচি সংস্থা নির্ধারণ করবে।</li>
+        <li>সমস্যা হলে Admin-এর সঙ্গে যোগাযোগ করুন।</li>
+      </ol>
+      <label>
+        <input id="rulesAccepted" type="checkbox" style="width:auto">
+        আমি উপরোক্ত নিয়মাবলি পড়েছি এবং সম্মতি প্রদান করছি।
+      </label>
+    </div>
+
+    <button class="btn green" onclick="sendApplication()">আবেদন জমা দিন</button>
+  </section>
+
+  <section id="payment" class="card hidden">
+    <h2>পেমেন্ট সম্পূর্ণ করুন</h2>
+    <div class="center">
+      <p>নিচের QR Code স্ক্যান করে পেমেন্ট করুন।</p>
+      <img id="paymentQR" class="qr" alt="Payment QR Code">
+      <h2 id="paymentAmount">₹০</h2>
+    </div>
+    <p><b>Application ID:</b> <span id="paymentAppId"></span></p>
+    <label class="field">পেমেন্ট UTR / Transaction ID</label>
+    <input id="utrInput" placeholder="সঠিক UTR নম্বর লিখুন">
+    <button class="btn green" onclick="sendPayment()">UTR জমা দিন</button>
+  </section>
+
+  <section id="dashboard" class="card hidden">
+    <div class="tabs">
+      <button class="tab active" onclick="showDashTab('dashMain',this)">Dashboard</button>
+      <button class="tab" onclick="showDashTab('dashClasses',this)">Live Classes</button>
+      <button class="tab" onclick="showDashTab('dashPassword',this)">Password Change</button>
+    </div>
+
+    <div id="dashMain">
+      <h2 id="dashTitle">Dashboard</h2>
+      <div id="stats" class="statgrid"></div>
+      <div id="dashboardContent"></div>
+
+      <div id="adminCreateClass" class="hidden">
+        <h3>Live Class তৈরি করুন</h3>
+        <label class="field">কোর্স</label><select id="classCourse"></select>
+        <label class="field">Class Title</label><input id="classTitle">
+        <label class="field">তারিখ</label><input id="classDate" type="date">
+        <label class="field">সময়</label><input id="classTime" type="time">
+        <label class="field">Meeting Link</label><input id="classLink" type="url">
+        <label class="field">বিবরণ</label><textarea id="classDescription"></textarea>
+        <button class="btn" onclick="createClass()">Live Class তৈরি করুন</button>
+      </div>
+    </div>
+
+    <div id="dashClasses" class="hidden">
+      <h2>Live Classes</h2>
+      <div id="classList"></div>
+    </div>
+
+    <div id="dashPassword" class="hidden">
+      <h2>Password পরিবর্তন</h2>
+      <label class="field">বর্তমান Password</label><input id="oldPassword" type="password">
+      <label class="field">নতুন Password</label><input id="newPassword" type="password">
+      <button class="btn" onclick="updatePassword()">Password পরিবর্তন</button>
+    </div>
+
+    <button class="btn red" onclick="doLogout()">Logout</button>
+  </section>
+</main>
+
+<footer class="footer">
+  © শিক্ষার আলো | পশ্চিমবঙ্গ রাজ্য সনাতন ব্রাহ্মণ ট্রাস্ট
+</footer>
+
+<script>
+let DATA={courses:[],qr:'',logo:''};
+let TOKEN='';
+let CURRENT_USER=null;
+let CURRENT_APP_ID='';
+let EDITING_APP_ID='';
+let PENDING_COURSE_IDS=[];
+let DASH=null;
+
+function el(id){return document.getElementById(id)}
+function money(n){return '₹'+Number(n||0).toLocaleString('en-IN')}
+function esc(s){
+  return String(s??'').replace(/[&<>"']/g,c=>({
+    '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
+  }[c]));
+}
+
+function toast(msg,type='success'){
+  el('message').innerHTML='<div class="'+(type==='error'?'error':'success')+'">'+esc(msg)+'</div>';
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+function hideAll(){
+  ['home','auth','application','payment','dashboard'].forEach(id=>el(id).classList.add('hidden'));
+}
+
+function openStudentLogin(){ openRoleLogin('Student'); }
+
+function openRoleLogin(role){
+  if(TOKEN && CURRENT_USER){
+    if(CURRENT_USER.role===role){ loadDashboard(true); return; }
+    toast('অন্য Role-এ প্রবেশ করতে আগে বর্তমান Account থেকে Logout করুন।','error');
+    return;
+  }
+  showAuth('login');
+  el('loginRole').value=role;
+  setTimeout(()=>el('loginEmail').focus(),80);
+}
+
+function showAuth(mode){
+  hideAll();
+  el('auth').classList.remove('hidden');
+  el('loginBox').classList.toggle('hidden',mode!=='login');
+  el('registerBox').classList.toggle('hidden',mode!=='register');
+  el('loginTab').classList.toggle('active',mode==='login');
+  el('registerTab').classList.toggle('active',mode==='register');
+}
+
+function selectedIds(){
+  return [...document.querySelectorAll('.courseCheck:checked')].map(x=>x.value);
+}
+
+function continueToAuth(){
+  PENDING_COURSE_IDS=selectedIds();
+  if(!PENDING_COURSE_IDS.length){toast('আগে অন্তত একটি কোর্স নির্বাচন করুন।','error');return;}
+  if(TOKEN && CURRENT_USER && CURRENT_USER.role==='Student'){showApplication();return;}
+  showAuth('login');
+}
+
+function renderCourses(){
+  const fallback=[
+    'https://images.unsplash.com/photo-1604608672516-7d1f5e8e9e2b?auto=format&fit=crop&w=800&q=80',
+    'https://images.unsplash.com/photo-1519682337058-a94d519337bc?auto=format&fit=crop&w=800&q=80',
+    'https://images.unsplash.com/photo-1503676260728-1c00da094a0b?auto=format&fit=crop&w=800&q=80',
+    'https://images.unsplash.com/photo-1516979187457-637abb4f9353?auto=format&fit=crop&w=800&q=80',
+    'https://images.unsplash.com/photo-1544367567-0f2fcb009e0b?auto=format&fit=crop&w=800&q=80',
+    'https://images.unsplash.com/photo-1506126613408-eca07ce68773?auto=format&fit=crop&w=800&q=80'
+  ];
+
+  el('courses').innerHTML=DATA.courses.map((c,i)=>{
+    const img=c.imageURL||fallback[i%fallback.length];
+    return `<article class="course" style="animation-delay:${i*90}ms">
+      <img src="${esc(img)}" onerror="this.src='https://placehold.co/800x450?text=Shikhar+Alo'" alt="${esc(c.name)}">
+      <div class="course-body">
+        <h3>${esc(c.name)}</h3>
+        <p class="muted">${esc(c.category)} · ${esc(c.duration)}</p>
+        <p>${esc(c.description)}</p>
+        <details><summary>বিস্তারিত সিলেবাস</summary><p>${esc(c.syllabus)}</p></details>
+        <p class="price">কোর্স ফি: ${money(c.fee)}</p>
+        <label><input class="courseCheck" style="width:auto" type="checkbox" value="${esc(c.id)}" onchange="updateFee()"> এই কোর্সটি নির্বাচন করুন</label>
+      </div>
+    </article>`;
+  }).join('');
+  updateFee();
+}
+
+function calculateLocalFee(){
+  const ids=selectedIds();
+  const selected=DATA.courses.filter(c=>ids.includes(c.id));
+  const allFive=DATA.courses.length===5&&selected.length===5&&DATA.courses.every(c=>ids.includes(c.id));
+  const regular=selected.reduce((s,c)=>s+Number(c.fee||0),0);
+  const discount=allFive?Math.min(100,regular):0;
+  const courseFee=regular-discount;
+  const platform=selected.length*5;
+  return {
+    count:selected.length,
+    courseFee:courseFee,
+    platform:platform,
+    total:courseFee+platform,
+    discount:discount
+  };
+}
+
+function updateFee(){
+  const f=calculateLocalFee();
+  el('selectedCount').textContent=f.count;
+  el('courseFee').textContent=money(f.courseFee);
+  el('platformFee').textContent=money(f.platform);
+  el('discount').textContent=money(f.discount);
+  el('totalFee').textContent=money(f.total);
+}
+
+function doRegister(){
+  const form={
+    name:el('regName').value,
+    email:el('regEmail').value,
+    phone:el('regPhone').value,
+    password:el('regPassword').value
+  };
+  google.script.run.withSuccessHandler(r=>{
+    if(r.ok){
+      toast(r.message);
+      showAuth('login');
+      el('loginEmail').value=form.email;
+    } else toast(r.message,'error');
+  }).withFailureHandler(e=>toast(e.message,'error')).registerStudent(form);
+}
+
+function doLogin(){
+  const email=el('loginEmail').value.trim();
+  const password=el('loginPassword').value;
+  const role=el('loginRole').value;
+  if(!email||!password){toast('Email ও Password লিখুন।','error');return;}
+  const btn=document.querySelector('#loginBox button');
+  if(btn){btn.disabled=true;btn.textContent='Login হচ্ছে...';}
+  google.script.run.withSuccessHandler(r=>{
+    if(btn){btn.disabled=false;btn.textContent='Login করুন';}
+    if(!r||!r.ok){toast((r&&r.message)||'Login করা যায়নি।','error');return;}
+    TOKEN=r.token;
+    CURRENT_USER=r.user;
+    if(CURRENT_USER.role==='Student' && PENDING_COURSE_IDS.length){showApplication();return;}
+    loadDashboard(true);
+  }).withFailureHandler(e=>{
+    if(btn){btn.disabled=false;btn.textContent='Login করুন';}
+    toast('Login-এর পর তথ্য লোড করা যায়নি: '+(e.message||e),'error');
+  }).login(email,password,role);
+}
+
+function showApplication(){
+  if(!TOKEN||!CURRENT_USER){toast('আবেদন করার আগে Student Login করুন।','error');showAuth('login');return;}
+  if(CURRENT_USER.role!=='Student'){toast('শুধুমাত্র Student আবেদন করতে পারবেন।','error');return;}
+  EDITING_APP_ID='';
+  ['studentName','fatherName','motherName','dob','age','phone','whatsapp','appEmail','village','postOffice','block','subdivision','district','state','pin','qualification'].forEach(id=>{if(el(id))el(id).value='';});
+  el('studentName').value=CURRENT_USER.name||''; el('appEmail').value=CURRENT_USER.email||''; el('state').value='পশ্চিমবঙ্গ';
+  document.querySelectorAll('.courseCheck').forEach(x=>x.checked=PENDING_COURSE_IDS.includes(x.value));
+  updateFee();
+  el('photo').value=''; el('rulesAccepted').checked=false;
+  el('application').querySelector('h2').textContent='নতুন শিক্ষার্থী আবেদন ফর্ম';
+  el('application').querySelector('.btn.green').textContent='নতুন আবেদন জমা দিন';
+  hideAll();el('application').classList.remove('hidden');window.scrollTo({top:0,behavior:'smooth'});
+}
+
+function editApplication(applicationId){
+  const a=(DASH&&DASH.applications||[]).find(x=>String(x.ApplicationID)===String(applicationId));
+  if(!a){toast('আবেদনটির তথ্য পাওয়া যায়নি।','error');return;}
+  if(!['Pending Payment','Payment Rejected'].includes(String(a.Status))){toast('এই আবেদনের পেমেন্ট/অনুমোদন শুরু হয়েছে, তাই সংশোধন করা যাবে না।','error');return;}
+  EDITING_APP_ID=String(a.ApplicationID);
+  const map={studentName:'StudentName',fatherName:'FatherName',motherName:'MotherName',dob:'DOB',age:'Age',phone:'Phone',whatsapp:'WhatsApp',appEmail:'Email',village:'Village',postOffice:'PostOffice',block:'Block',subdivision:'Subdivision',district:'District',state:'State',pin:'PIN',qualification:'Qualification'};
+  Object.keys(map).forEach(id=>{if(el(id))el(id).value=a[map[id]]||'';});
+  const ids=String(a.CourseIDs||'').split(',').map(x=>x.trim());
+  document.querySelectorAll('.courseCheck').forEach(x=>x.checked=ids.includes(x.value));
+  el('photo').value='';el('rulesAccepted').checked=true;
+  el('application').querySelector('h2').textContent='আগের আবেদন সংশোধন';
+  el('application').querySelector('.btn.green').textContent='সংশোধিত আবেদন সংরক্ষণ করুন';
+  updateFee();hideAll();el('application').classList.remove('hidden');window.scrollTo({top:0,behavior:'smooth'});
+}
+
+function fileToBase64(file){
+  return new Promise((resolve,reject)=>{
+    if(!file){resolve(null);return;}
+    const reader=new FileReader();
+    reader.onload=()=>resolve({
+      data:String(reader.result).split(',')[1],
+      contentType:file.type||'image/jpeg'
+    });
+    reader.onerror=reject;
+    reader.readAsDataURL(file);
+  });
+}
+
+async function sendApplication(){
+  if(!TOKEN||!CURRENT_USER){
+    toast('আগে Student Login করুন।','error');
+    showAuth('login');
+    return;
+  }
+  if(CURRENT_USER.role!=='Student'){
+    toast('শুধুমাত্র Student আবেদন করতে পারবেন।','error');
+    return;
+  }
+  if(!selectedIds().length){
+    toast('অন্তত একটি কোর্স নির্বাচন করুন।','error');
+    return;
+  }
+  if(!el('rulesAccepted').checked){
+    toast('নিয়মাবলিতে সম্মতি দিন।','error');
+    return;
+  }
+
+  const required=['studentName','fatherName','motherName','dob','phone','village','postOffice','block','district','pin'];
+  for(const id of required){
+    if(!el(id).value.trim()){
+      toast('সব প্রয়োজনীয় তথ্য পূরণ করুন।','error');
+      el(id).focus();
+      return;
+    }
+  }
+
+  const photo=el('photo').files[0];
+  if(!photo && !EDITING_APP_ID){toast('শিক্ষার্থীর ছবি আপলোড করুন।','error');return;}
+  if(photo && photo.size>4*1024*1024){toast('ছবির সাইজ ৪ MB-এর মধ্যে রাখুন।','error');return;}
+
+  const photoData=await fileToBase64(photo);
+  const form={
+    studentName:el('studentName').value,
+    fatherName:el('fatherName').value,
+    motherName:el('motherName').value,
+    dob:el('dob').value,
+    age:el('age').value,
+    phone:el('phone').value,
+    whatsapp:el('whatsapp').value,
+    email:el('appEmail').value,
+    village:el('village').value,
+    postOffice:el('postOffice').value,
+    block:el('block').value,
+    subdivision:el('subdivision').value,
+    district:el('district').value,
+    state:el('state').value,
+    pin:el('pin').value,
+    qualification:el('qualification').value,
+    courseIds:selectedIds(),
+    rulesAccepted:true,
+    photo:photoData,
+    editApplicationId:EDITING_APP_ID
+  };
+
+  google.script.run.withSuccessHandler(r=>{
+    if(!r.ok){toast(r.message,'error');return;}
+    CURRENT_APP_ID=r.applicationId;
+    PENDING_COURSE_IDS=[];
+    el('paymentAppId').textContent=r.applicationId;
+    el('paymentAmount').textContent=money(r.amount);
+    el('paymentQR').src=DATA.qr;
+    hideAll();
+    el('payment').classList.remove('hidden');
+    toast(r.message);
+  }).withFailureHandler(e=>toast(e.message,'error')).submitApplication(TOKEN,form);
+}
+
+function sendPayment(){
+  const utr=el('utrInput').value.trim();
+  if(!utr){toast('UTR নম্বর লিখুন।','error');return;}
+  google.script.run.withSuccessHandler(r=>{
+    if(!r.ok){toast(r.message,'error');return;}
+    toast(r.message);
+    loadDashboard();
+  }).withFailureHandler(e=>toast(e.message,'error'))
+    .submitPayment(TOKEN,CURRENT_APP_ID,utr);
+}
+
+function loadDashboard(afterLogin=false){
+  if(!TOKEN){toast('Login Session পাওয়া যায়নি। আবার Login করুন।','error');showAuth('login');return;}
+  const showError = message => {
+    hideAll();
+    el('dashboard').classList.remove('hidden');
+    el('dashTitle').textContent='Dashboard';
+    el('stats').innerHTML='';
+    el('dashboardContent').innerHTML=`<div class="card error"><h3>Dashboard লোড করা যায়নি</h3><p>${esc(message||'Server থেকে Dashboard-এর তথ্য পাওয়া যায়নি।')}</p><button class="btn green" onclick="loadDashboard()">আবার চেষ্টা করুন</button></div>`;
+  };
+  google.script.run.withSuccessHandler(r=>{
+    if(!r || r.ok!==true){showError((r&&r.message)||'Server থেকে Dashboard-এর তথ্য পাওয়া যায়নি।');return;}
+    DASH=r;
+    CURRENT_USER=r.user||CURRENT_USER;
+    if(afterLogin && r.role==='Student' && (!r.applications || r.applications.length===0)){
+      showApplication();
+      return;
+    }
+    hideAll();
+    el('dashboard').classList.remove('hidden');
+    try{renderDashboard();}
+    catch(err){showError('Dashboard render error: '+(err.message||err));}
+  }).withFailureHandler(e=>showError('Server error: '+((e&&e.message)||e||'অজানা সমস্যা'))).getDashboard(TOKEN);
+}
+
+function resumePayment(applicationId){
+  google.script.run.withSuccessHandler(r=>{
+    if(!r||!r.ok){toast((r&&r.message)||'পেমেন্টের তথ্য পাওয়া যায়নি।','error');return;}
+    CURRENT_APP_ID=r.applicationId;
+    PENDING_COURSE_IDS=[];
+    el('paymentAppId').textContent=r.applicationId;
+    el('paymentAmount').textContent=money(r.amount);
+    el('paymentQR').src=r.qr||DATA.qr;
+    el('utrInput').value=r.utr||'';
+    hideAll();
+    el('payment').classList.remove('hidden');
+    window.scrollTo({top:0,behavior:'smooth'});
+  }).withFailureHandler(e=>toast('পেমেন্ট পেজ খোলা যায়নি: '+((e&&e.message)||e),'error'))
+    .resumePendingPayment(TOKEN,applicationId);
+}
+
+function badge(status){
+  const s=String(status||'');
+  if(s==='Approved')return '<span class="pill ok">Successful</span>';
+  if(s==='Rejected'||s==='Payment Rejected')return '<span class="pill bad">Rejected</span>';
+  return '<span class="pill">'+esc(s||'Pending')+'</span>';
+}
+
+/* এই ফাংশনটি Dashboard-এ নতুন আবেদন বাটন দেখায় */
+function studentApplications(r){
+  if(!r.applications||!r.applications.length){
+    return `
+      <div class="card">
+        <p>আপনার এখনও কোনো আবেদন জমা হয়নি।</p>
+        <button class="btn green" onclick="showApplication()">
+          নতুন আবেদন করুন
+        </button>
+      </div>`;
+  }
+
+  return r.applications.map(a=>{
+    const p=(r.payments||[]).find(
+      x=>String(x.ApplicationID)===String(a.ApplicationID)
+    );
+    const paymentStatus=p?p.PaymentStatus:'Pending';
+
+    return `
+      <div class="card">
+        <h3>আবেদন: ${esc(a.ApplicationID)}</h3>
+        <p>কোর্স: ${esc(a.CourseNames)}</p>
+        <p>মোট ফি: <b>${money(a.TotalFee)}</b></p>
+        <p>আবেদনের অবস্থা: ${badge(a.Status)}</p>
+        <p>পেমেন্টের অবস্থা: ${badge(paymentStatus)}</p>
+        ${['Pending Payment','Payment Rejected'].includes(String(a.Status)) ? `<button class="btn" onclick="editApplication('${esc(a.ApplicationID)}')">আবেদন সংশোধন করুন</button>` : ''}
+        ${paymentStatus==='Approved'
+          ? `<button class="btn green" onclick="signApp('${esc(a.ApplicationID)}')">E-sign করুন</button>`
+          : (paymentStatus==='Pending' ? `<button class="btn green" onclick="resumePayment('${esc(a.ApplicationID)}')">পেমেন্ট সম্পূর্ণ করুন / QR দেখুন</button>` : '')}
+      </div>`;
+  }).join('') + `<div class="card"><button class="btn green" onclick="showApplication()">+ সম্পূর্ণ নতুন আবেদন করুন</button></div>`;
+}
+
+function adminApplications(r){
+  let html='<h3>শিক্ষার্থীদের আবেদন ও পেমেন্ট</h3><div class="table-wrap"><table><tr><th>Application ID</th><th>নাম</th><th>কোর্স</th><th>ফি</th><th>UTR</th><th>Status</th><th>Action</th></tr>';
+  (r.applications||[]).forEach(a=>{
+    const p=(r.payments||[]).find(x=>String(x.ApplicationID)===String(a.ApplicationID))||{};
+    html+=`<tr>
+      <td>${esc(a.ApplicationID)}</td>
+      <td>${esc(a.StudentName)}</td>
+      <td>${esc(a.CourseNames)}</td>
+      <td>${money(a.TotalFee)}</td>
+      <td>${esc(p.UTR||'—')}</td>
+      <td>${badge(p.PaymentStatus||a.Status)}</td>
+      <td>
+        <button class="btn green" onclick="review('${esc(a.ApplicationID)}','approve')">Approve</button>
+        <button class="btn red" onclick="review('${esc(a.ApplicationID)}','reject')">Reject</button>
+      </td>
+    </tr>`;
+  });
+  return html+'</table></div>';
+}
+
+function renderDashboard(){
+  const r=DASH;
+  el('dashTitle').textContent=r.role==='Admin'?'Admin Panel':r.role==='Teacher'?'Teacher Panel':'Student Dashboard';
+
+  if(r.role==='Admin'){
+    const s=r.stats||{};
+    el('stats').innerHTML=[
+      ['Students',s.students],['Teachers',s.teachers],
+      ['Applications',s.applications],['Pending Payments',s.pendingPayments]
+    ].map(x=>`<div class="stat">${x[0]}<b>${x[1]||0}</b></div>`).join('');
+    el('dashboardContent').innerHTML=adminApplications(r);
+    el('adminCreateClass').classList.remove('hidden');
+    fillCourseSelect();
+  } else if(r.role==='Student'){
+    el('stats').innerHTML='';
+    el('dashboardContent').innerHTML=studentApplications(r);
+    el('adminCreateClass').classList.add('hidden');
+  } else {
+    el('stats').innerHTML='';
+    el('dashboardContent').innerHTML='<p>আপনার Teacher Dashboard-এ স্বাগতম।</p>';
+    el('adminCreateClass').classList.remove('hidden');
+    fillCourseSelect();
+  }
+  renderClasses();
+}
+
+function review(id,decision){
+  if(!confirm(decision==='approve'?'এই পেমেন্ট Approve করবেন?':'এই পেমেন্ট Reject করবেন?'))return;
+  google.script.run.withSuccessHandler(r=>{
+    toast(r.message,r.ok?'success':'error');
+    if(r.ok)loadDashboard();
+  }).withFailureHandler(e=>toast(e.message,'error')).reviewPayment(TOKEN,id,decision);
+}
+
+function signApp(id){
+  if(!confirm('আপনি কি E-sign সম্মতি প্রদান করছেন?'))return;
+  google.script.run.withSuccessHandler(r=>{
+    toast(r.message,r.ok?'success':'error');
+  }).withFailureHandler(e=>toast(e.message,'error'))
+    .signDocument(TOKEN,id,'আমি শিক্ষার আলো-এর নিয়মাবলি ও শর্তাবলিতে সম্মতি প্রদান করছি।');
+}
+
+function fillCourseSelect(){
+  el('classCourse').innerHTML=DATA.courses.map(c=>
+    `<option value="${esc(c.id)}">${esc(c.name)}</option>`
+  ).join('');
+}
+
+function createClass(){
+  const form={
+    courseId:el('classCourse').value,
+    title:el('classTitle').value,
+    date:el('classDate').value,
+    time:el('classTime').value,
+    link:el('classLink').value,
+    description:el('classDescription').value
+  };
+  google.script.run.withSuccessHandler(r=>{
+    toast(r.message,r.ok?'success':'error');
+    if(r.ok)loadDashboard();
+  }).withFailureHandler(e=>toast(e.message,'error')).createLiveClass(TOKEN,form);
+}
+
+function renderClasses(){
+  const list=DASH.classes||[];
+  el('classList').innerHTML=list.length?list.map(c=>`
+    <div class="card">
+      <h3>${esc(c.ClassTitle)}</h3>
+      <p>${esc(c.CourseName)} · ${esc(c.ClassDate)} · ${esc(c.ClassTime)}</p>
+      <p>${esc(c.Description||'')}</p>
+      <a href="${esc(c.MeetingLink)}" target="_blank" rel="noopener">
+        <button class="btn green">Join Live Class</button>
+      </a>
+    </div>`).join(''):'<p>এখনও কোনো Live Class নেই।</p>';
+}
+
+function showDashTab(id,button){
+  ['dashMain','dashClasses','dashPassword'].forEach(x=>el(x).classList.add('hidden'));
+  el(id).classList.remove('hidden');
+  document.querySelectorAll('#dashboard .tab').forEach(x=>x.classList.remove('active'));
+  button.classList.add('active');
+}
+
+function updatePassword(){
+  google.script.run.withSuccessHandler(r=>{
+    toast(r.message,r.ok?'success':'error');
+    if(r.ok){el('oldPassword').value='';el('newPassword').value='';}
+  }).withFailureHandler(e=>toast(e.message,'error'))
+    .changePassword(TOKEN,el('oldPassword').value,el('newPassword').value);
+}
+
+function doLogout(){
+  google.script.run.withSuccessHandler(()=>{
+    TOKEN='';CURRENT_USER=null;DASH=null;
+    hideAll();
+    el('home').classList.remove('hidden');
+    toast('Logout হয়েছে।');
+  }).logout(TOKEN);
+}
+
+function init(){
+  google.script.run.withSuccessHandler(r=>{
+    if(!r||!r.ok){toast('কোর্স লোড করা যায়নি।','error');return;}
+    DATA=r;
+    el('logo').src=r.logo;
+    el('paymentQR').src=r.qr;
+    renderCourses();
+  }).withFailureHandler(e=>toast(e.message,'error')).getPublicData();
+  el('home').classList.remove('hidden');
+}
+init();
+</script>
+</body>
+</html>
