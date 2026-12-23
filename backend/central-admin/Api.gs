@@ -10,6 +10,9 @@ function doPost(e) {
       throw new Error('Invalid request.');
     }
     var routes = {
+      requestMemberApproval: function(a) { return requestMemberApproval(a[0], a[1]); },
+      listPendingMemberApprovals: function(a) { return listPendingMemberApprovals(a[0]); },
+      approveMemberRequest: function(a) { return approveMemberRequest(a[0], a[1]); },
       findMemberForApproval: function(a) { return findMemberForApproval(a[0], a[1]); },
       issueMemberActivationCode: function(a) { return issueMemberActivationCode(a[0], a[1]); },
       verifyMemberActivationCode: function(a) { return verifyMemberActivationCode(a[0], a[1]); },
