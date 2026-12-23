@@ -8,7 +8,7 @@ const ACTIONS = new Set([
   "getPublicData", "registerStudent", "login", "logout",
   "submitApplication", "submitPayment", "reviewPayment",
   "resumePendingPayment", "getDashboard", "signDocument",
-  "createLiveClass", "changePassword"
+  "createLiveClass", "changePassword", "getPublicContent", "adminGetContent", "adminSaveAnnouncement", "adminDeleteAnnouncement", "adminSaveOption", "adminDeleteOption"
 ]);
 export default {
   async fetch(request, env) {
