@@ -1,7 +1,7 @@
 import { auth, googleProvider } from "./firebase-config.js";
 import { CENTRAL_ADMIN_API_URL } from "./central-admin-config.js";
 import {
-  signInWithPopup, EmailAuthProvider, linkWithCredential, updatePassword,
+  signInWithPopup, signInWithEmailAndPassword, EmailAuthProvider, linkWithCredential, updatePassword,
   signOut
 } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
 
@@ -70,9 +70,14 @@ $("verify-mobile").addEventListener("click", async () => {
     const result = await api("requestMemberApproval", [token, mobile]);
     if (!result || result.status !== "PENDING") throw new Error("Approval Request তৈরি হয়নি।");
     verifiedMobile = mobile;
-    $("password-step").hidden = false;
-    say("Mobile Number মিলে গেছে। এখন Password তৈরি করুন। Admin অনুমোদনের আগে Member Card বা Photo দেখা যাবে না।");
-    $("new-password").focus();
+    const hasPassword = currentUser.providerData.some(p => p.providerId === "password");
+    $("password-step").hidden = hasPassword;
+    if (hasPassword) {
+      say("Mobile Number মিলে গেছে। আপনার Password আগে থেকেই যুক্ত আছে। আবেদন Admin-এর অনুমোদনের অপেক্ষায় আছে; অনুমোদনের আগে Member Card বা Photo দেখা যাবে না।");
+    } else {
+      say("Mobile Number মিলে গেছে। এখন Password তৈরি করুন। Admin অনুমোদনের আগে Member Card বা Photo দেখা যাবে না।");
+      $("new-password").focus();
+    }
   } catch (error) {
     say(error.message || "Mobile Number যাচাই করা যায়নি।", true);
   } finally {
@@ -108,6 +113,34 @@ $("create-password").addEventListener("click", async () => {
     say(friendly[error.code] || error.message || "Password তৈরি করা যায়নি।", true);
   } finally {
     setBusy(button, false, "Password তৈরি করে Approval Request পাঠান");
+  }
+});
+
+
+$("password-login").addEventListener("click", async () => {
+  const button = $("password-login");
+  const email = $("member-email").value.trim();
+  const password = $("member-login-password").value;
+  if (!email || !password) return say("Email ও Password লিখুন।", true);
+  setBusy(button, true, "Login হচ্ছে…");
+  try {
+    const credential = await signInWithEmailAndPassword(auth, email, password);
+    currentUser = credential.user;
+    const access = await checkApproval(currentUser);
+    if (access && access.approved) {
+      location.replace("member-home.html");
+      return;
+    }
+    $("mobile-step").hidden = false;
+    $("password-step").hidden = true;
+    $("logout").hidden = false;
+    say("Login সফল, তবে Admin Approval এখনো Pending। Mobile Number দিয়ে আপনার আবেদন যাচাই করুন।");
+    $("member-mobile").focus();
+  } catch (error) {
+    const text = error.code === "auth/invalid-credential" ? "Email বা Password সঠিক নয়।" : (error.message || "Login সম্পন্ন হয়নি।");
+    say(text, true);
+  } finally {
+    setBusy(button, false, "Email + Password দিয়ে Login");
   }
 });
 
