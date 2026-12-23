@@ -1,40 +1,92 @@
 <!doctype html>
 <html lang="bn">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Admin Panel — Sanatan Trust</title><link rel="stylesheet" href="style.css">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Central Admin — Sanatan Trust</title>
+<link rel="stylesheet" href="style.css">
 <style>
-.admin-wrap{max-width:760px;margin:28px auto;padding:0 16px}.admin-panel{background:#fff;border:1px solid #ead8c8;border-radius:16px;padding:22px;margin:16px 0}.admin-panel label{display:block;margin:10px 0}.admin-panel input[type=email]{width:100%;padding:12px;border:1px solid #d8c6b7;border-radius:8px}.admin-panel button{padding:10px 16px;border:0;border-radius:8px;background:#7b1d1d;color:#fff;font:inherit;cursor:pointer}.admin-panel button:disabled{opacity:.6}.permission-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:6px}.admin-status{overflow-wrap:anywhere}.subadmin-row{border-top:1px solid #ead8c8;padding:12px 0}.subadmin-row button{margin-top:8px;background:#8b2525}.muted{color:#666}
+:root{color-scheme:light}
+.admin-shell{max-width:1100px;margin:24px auto;padding:0 16px 40px}
+.admin-top{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}
+.admin-card{background:#fff;border:1px solid #e7d9cc;border-radius:14px;padding:18px;margin:16px 0;box-shadow:0 4px 16px rgba(60,30,10,.05)}
+.admin-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}
+.admin-stat{font-size:1.5rem;font-weight:700;margin:8px 0;color:#7b1d1d}
+.admin-muted{color:#666;line-height:1.6}
+.admin-btn{border:0;border-radius:8px;padding:11px 16px;background:#7b1d1d;color:#fff;font:inherit;cursor:pointer}
+.admin-btn.secondary{background:#5c514b}
+.admin-btn:disabled{opacity:.55;cursor:not-allowed}
+.admin-alert{border-left:4px solid #b7791f;background:#fff8e8;padding:12px 14px;border-radius:8px;line-height:1.6}
+.admin-status{overflow-wrap:anywhere}
+.admin-hidden{display:none!important}
+.admin-pill{display:inline-block;padding:4px 9px;border-radius:999px;background:#f1eee9;color:#51463f;font-size:.85rem}
+.admin-section-title{margin-top:0}
+.admin-footer{font-size:.9rem;color:#666;margin-top:24px}
 </style>
 </head>
 <body>
-<header class="hero"><h1>ট্রাস্ট Admin Panel</h1><p>Primary Admin ও Sub-Admin পরিচালনা</p></header>
-<main class="admin-wrap">
-<section class="admin-panel">
-<h2>Admin প্রবেশ</h2>
-<p id="account-status" class="admin-status">Firebase account যাচাই হচ্ছে…</p>
-<button id="login" type="button">Google দিয়ে লগইন</button>
-<button id="activate" type="button" hidden>আমার Primary Admin access সক্রিয় করুন</button>
-<button id="logout" type="button" hidden>লগআউট</button>
-<p id="message" class="admin-status" role="status" aria-live="polite"></p>
-</section>
-<section id="management" class="admin-panel" hidden>
-<h2>Sub-Admin যোগ / অনুমতি পরিবর্তন</h2>
-<label for="sub-email">Firebase-এ নিবন্ধিত ও verified ইমেইল</label>
-<input id="sub-email" type="email" placeholder="name@example.com">
-<h3>কোন কাজের অনুমতি দেবেন?</h3>
-<div class="permission-list">
-<label><input type="checkbox" value="members_read"> সদস্যের তথ্য দেখা</label>
-<label><input type="checkbox" value="members_approve"> সদস্য অনুমোদন</label>
-<label><input type="checkbox" value="content_manage"> কনটেন্ট পরিচালনা</label>
-<label><input type="checkbox" value="payments_review"> পেমেন্ট যাচাই</label>
-<label><input type="checkbox" value="reports_view"> রিপোর্ট দেখা</label>
-</div>
-<button id="save-subadmin" type="button">Sub-Admin সংরক্ষণ করুন</button>
-<h2>বর্তমান Sub-Admin তালিকা</h2>
-<div id="subadmin-list">তালিকা লোড হচ্ছে…</div>
-</section>
-<a class="back" href="index.html">← মূল পাতায় ফিরুন</a>
+<header class="hero">
+  <h1>সনাতন ট্রাস্ট — Central Admin</h1>
+  <p>কেন্দ্রীয় প্রশাসনিক ড্যাশবোর্ড</p>
+</header>
+<main class="admin-shell">
+  <section class="admin-card">
+    <div class="admin-top">
+      <div>
+        <h2 class="admin-section-title">নিরাপদ Admin প্রবেশ</h2>
+        <p class="admin-muted">অনুমোদিত Primary Admin Google Account দিয়ে প্রবেশ করুন।</p>
+      </div>
+      <span class="admin-pill" id="connection-pill">Backend সংযোগ হয়নি</span>
+    </div>
+    <p id="account-status" class="admin-status" aria-live="polite">Firebase Auth যাচাই হচ্ছে…</p>
+    <button id="login" class="admin-btn" type="button">Google দিয়ে লগইন</button>
+    <button id="logout" class="admin-btn secondary admin-hidden" type="button">লগআউট</button>
+    <p id="message" class="admin-status" role="status" aria-live="polite"></p>
+  </section>
+
+  <section id="dashboard" class="admin-hidden" aria-labelledby="dashboard-title">
+    <div class="admin-top">
+      <h2 id="dashboard-title">Central Dashboard</h2>
+      <span id="role-label" class="admin-pill">Role যাচাই বাকি</span>
+    </div>
+    <div class="admin-alert">
+      <strong>গুরুত্বপূর্ণ:</strong> এটি Dashboard UI-এর প্রাথমিক সংস্করণ। Google login কাজ করলেও server-side Admin API এখনো Apps Script-এ deploy ও সংযুক্ত হয়নি। তাই নিচের পরিসংখ্যান ও ব্যবস্থাপনা এখনো Live Data নয়; কোনো সদস্যের তথ্য দেখানো বা পরিবর্তন করা হচ্ছে না।
+    </div>
+    <div class="admin-grid">
+      <article class="admin-card">
+        <h3>সদস্য আবেদন</h3>
+        <div class="admin-stat">—</div>
+        <p class="admin-muted">Member Application API এখনো সংযুক্ত নয়।</p>
+      </article>
+      <article class="admin-card">
+        <h3>Digital ID</h3>
+        <div class="admin-stat">—</div>
+        <p class="admin-muted">Digital ID API এখনো সংযুক্ত নয়।</p>
+      </article>
+      <article class="admin-card">
+        <h3>শিক্ষার আলো</h3>
+        <div class="admin-stat">—</div>
+        <p class="admin-muted">Education backend-এর live data এখানে আসেনি।</p>
+      </article>
+      <article class="admin-card">
+        <h3>দান ও হিসাব</h3>
+        <div class="admin-stat">—</div>
+        <p class="admin-muted">Donation / Accounts API এখনো সংযুক্ত নয়।</p>
+      </article>
+    </div>
+    <section class="admin-card">
+      <h3>Admin ও Permission</h3>
+      <p class="admin-muted">Sub-Admin তৈরি, অনুমতি পরিবর্তন ও access বাতিলের server-side API deploy এবং test না হওয়া পর্যন্ত এই নিয়ন্ত্রণ বন্ধ থাকবে।</p>
+      <button class="admin-btn" type="button" disabled>Sub-Admin পরিচালনা (শীঘ্রই)</button>
+    </section>
+    <section class="admin-card">
+      <h3>নিরাপত্তা ও Audit Log</h3>
+      <p class="admin-muted">সার্ভার-যাচাইকৃত Admin role ও audit log সংযোগের অপেক্ষায়।</p>
+    </section>
+  </section>
+  <p class="admin-footer"><a href="index.html">← মূল ওয়েবসাইটে ফিরুন</a> · এই পৃষ্ঠা শুধু GitHub branch-এ; প্রকাশিত production system নয়।</p>
 </main>
 <script type="module" src="admin.js"></script>
-</body></html>
+</body>
+</html>
