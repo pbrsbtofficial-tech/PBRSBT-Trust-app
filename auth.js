@@ -1,59 +1,126 @@
 import { auth, googleProvider } from "./firebase-config.js";
 import { CENTRAL_ADMIN_API_URL } from "./central-admin-config.js";
-import { createUserWithEmailAndPassword,signInWithEmailAndPassword,signInWithPopup,sendEmailVerification,sendPasswordResetEmail,signOut } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
-const $=id=>document.getElementById(id),form=$("auth-form"),message=$("auth-message"),submit=$("submit-auth");
-let mode="login";
-function say(t,err=false){message.textContent=t;message.className=err?"auth-message error":"auth-message";}
-function setMode(m){
- mode=m;
- $("mode-title").textContent=m==="register"?"নতুন Member Account তৈরি করুন":"Member Login";
- $("full-name").hidden=m!=="register";$("full-name").required=m==="register";
- $("confirm-label").hidden=m!=="register";$("confirm-password").hidden=m!=="register";
- $("confirm-password").required=m==="register";
- $("password").autocomplete=m==="register"?"new-password":"current-password";
- $("member-mobile").required=m==="login";
- $("mobile-hint").textContent=m==="register"?"(এখন লাগবে না; Login-এর সময় দিতে হবে)":"(Approval Request পাঠানোর জন্য)";
- submit.textContent=m==="register"?"Account তৈরি করুন":"Login করে আবেদন পাঠান";
- $("switch-mode").textContent=m==="register"?"আগে Account আছে? Login করুন":"নতুন Member? Account তৈরি করুন";
+import {
+  signInWithPopup, EmailAuthProvider, linkWithCredential, updatePassword,
+  signOut
+} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+
+const $ = id => document.getElementById(id);
+const message = $("auth-message");
+let currentUser = null;
+let verifiedMobile = "";
+
+function say(text, error = false) {
+  message.textContent = text;
+  message.className = error ? "auth-message error" : "auth-message";
 }
-$("switch-mode").addEventListener("click",()=>setMode(mode==="login"?"register":"login"));
-async function requestApproval(user,mobile){
- if(!user.emailVerified) { await sendEmailVerification(user); say("আপনার Email-এ verification link পাঠানো হয়েছে। Email verify করে আবার Login করুন।"); return false; }
- if(!CENTRAL_ADMIN_API_URL) throw new Error("Central Admin API এখনো deploy ও সংযুক্ত হয়নি। Admin approval request পাঠানো যাচ্ছে না।");
- const token=await user.getIdToken(true);
- const response=await fetch(CENTRAL_ADMIN_API_URL,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({action:"requestMemberApproval",args:[token,mobile]})});
- const data=await response.json();if(!response.ok||!data.ok)throw new Error(data.message||"Approval request ব্যর্থ হয়েছে।");
- say("আপনার আবেদন Admin-এর কাছে পাঠানো হয়েছে। Admin অনুমোদন না করা পর্যন্ত অ্যাপের সেবা বন্ধ থাকবে।");return true;
+function setBusy(button, busy, label) {
+  button.disabled = busy;
+  if (label) button.textContent = label;
 }
-form.addEventListener("submit",async e=>{
- e.preventDefault();submit.disabled=true;say("অনুগ্রহ করে অপেক্ষা করুন…");
- const email=$("email").value.trim(),password=$("password").value,mobile=$("member-mobile").value.trim();
- try{
-  if(mode==="register"){
-   if(password!==$("confirm-password").value) throw new Error("দুটি Password এক হয়নি।");
-   const cred=await createUserWithEmailAndPassword(auth,email,password);
-   await sendEmailVerification(cred.user);
-   say("অ্যাকাউন্ট তৈরি হয়েছে। Email verification link পাঠানো হয়েছে। Verify করে আবার Login করুন।");
-   setMode("login");
-  }else{
-   const cred=await signInWithEmailAndPassword(auth,email,password);
-   const done=await requestApproval(cred.user,mobile);
-   if(done) location.replace("member-home.html");
+async function api(action, args) {
+  if (!CENTRAL_ADMIN_API_URL) throw new Error("Central Admin API সংযুক্ত নেই।");
+  const response = await fetch(CENTRAL_ADMIN_API_URL, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ action, args })
+  });
+  const payload = await response.json();
+  if (!response.ok || !payload.ok) throw new Error(payload.message || "সার্ভার অনুরোধ ব্যর্থ হয়েছে।");
+  return payload.data;
+}
+async function checkApproval(user) {
+  const token = await user.getIdToken(true);
+  return api("getMemberAccessStatus", [token]);
+}
+
+$("google-login").addEventListener("click", async () => {
+  const button = $("google-login");
+  setBusy(button, true, "Google account যাচাই হচ্ছে…");
+  try {
+    const credential = await signInWithPopup(auth, googleProvider);
+    currentUser = credential.user;
+    if (!currentUser.emailVerified) throw new Error("Google account-এর Email verification পাওয়া যায়নি।");
+    const access = await checkApproval(currentUser);
+    if (access && access.approved) {
+      location.replace("member-home.html");
+      return;
+    }
+    $("mobile-step").hidden = false;
+    $("password-step").hidden = true;
+    $("logout").hidden = false;
+    say("Google Login সফল। এখন Member Sheet-এ থাকা Mobile Number দিন।");
+    $("member-mobile").focus();
+  } catch (error) {
+    say(error.message || "Google Login সম্পন্ন হয়নি।", true);
+  } finally {
+    setBusy(button, false, "Google দিয়ে Login / Continue");
   }
- }catch(err){const map={"auth/email-already-in-use":"এই Email-এ অ্যাকাউন্ট আগে থেকেই আছে।","auth/invalid-email":"সঠিক Email লিখুন।","auth/weak-password":"Password কমপক্ষে ৬ অক্ষরের হতে হবে।","auth/invalid-credential":"Email বা Password সঠিক নয়।"};say(map[err.code]||err.message||"কাজটি সম্পন্ন হয়নি।",true);}
- finally{submit.disabled=false;}
 });
-$("reset-password").addEventListener("click",async()=>{
- const email=$("email").value.trim();
- if(!email){say("Password reset link পাঠাতে আগে Email লিখুন।",true);$("email").focus();return;}
- try{await sendPasswordResetEmail(auth,email);say("Password reset link আপনার Email-এ পাঠানো হয়েছে। Inbox/Spam দেখুন।");}
- catch(e){say(e.code==="auth/user-not-found"?"এই Email-এ account পাওয়া যায়নি।":e.message,true);}
+
+$("verify-mobile").addEventListener("click", async () => {
+  const button = $("verify-mobile");
+  const mobile = $("member-mobile").value.trim();
+  if (!currentUser) return say("আগে Google দিয়ে Login করুন।", true);
+  if (mobile.replace(/\D/g, "").length < 10) return say("সঠিক ১০ সংখ্যার Mobile Number দিন।", true);
+  setBusy(button, true, "Member Sheet-এ যাচাই হচ্ছে…");
+  try {
+    // The server validates a unique Sheet match and creates/reuses the pending request.
+    const token = await currentUser.getIdToken(true);
+    const result = await api("requestMemberApproval", [token, mobile]);
+    if (!result || result.status !== "PENDING") throw new Error("Approval Request তৈরি হয়নি।");
+    verifiedMobile = mobile;
+    $("password-step").hidden = false;
+    say("Mobile Number মিলে গেছে। এখন Password তৈরি করুন। Admin অনুমোদনের আগে Member Card বা Photo দেখা যাবে না।");
+    $("new-password").focus();
+  } catch (error) {
+    say(error.message || "Mobile Number যাচাই করা যায়নি।", true);
+  } finally {
+    setBusy(button, false, "নম্বর যাচাই করুন");
+  }
 });
-$("google-login").addEventListener("click",async()=>{
- const b=$("google-login");b.disabled=true;
- try{const c=await signInWithPopup(auth,googleProvider);const done=await requestApproval(c.user,$("member-mobile").value.trim());if(done)location.replace("member-home.html");}
- catch(e){say(e.message||"Google login ব্যর্থ হয়েছে।",true);}finally{b.disabled=false;}
+
+$("create-password").addEventListener("click", async () => {
+  const button = $("create-password");
+  const password = $("new-password").value;
+  if (!currentUser || !verifiedMobile) return say("আগে Google Login করে Mobile Number যাচাই করুন।", true);
+  if (password.length < 8) return say("Password কমপক্ষে ৮ অক্ষরের হতে হবে।", true);
+  if (password !== $("confirm-password").value) return say("দুটি Password এক হয়নি।", true);
+  setBusy(button, true, "Password সংরক্ষণ হচ্ছে…");
+  try {
+    const passwordProvider = currentUser.providerData.some(p => p.providerId === "password");
+    const credential = EmailAuthProvider.credential(currentUser.email, password);
+    if (passwordProvider) {
+      await updatePassword(currentUser, password);
+    } else {
+      await linkWithCredential(currentUser, credential);
+    }
+    say("Password তৈরি হয়েছে এবং আপনার আবেদন Admin-এর কাছে Pending অবস্থায় আছে। Admin অনুমোদন করলে Member Card ও পরিষেবা চালু হবে। পরেরবার Google অথবা Email ও Password দিয়ে Login করতে পারবেন।");
+    $("password-step").hidden = true;
+    $("mobile-step").hidden = true;
+  } catch (error) {
+    const friendly = {
+      "auth/credential-already-in-use": "এই Email/Password অন্য Firebase account-এর সঙ্গে যুক্ত আছে। Admin-এর সাহায্য নিন।",
+      "auth/provider-already-linked": "এই Google account-এ Password Login আগে থেকেই যুক্ত আছে।",
+      "auth/weak-password": "আরও শক্তিশালী Password দিন (কমপক্ষে ৮ অক্ষর)।",
+      "auth/requires-recent-login": "নিরাপত্তার জন্য Logout করে আবার Google Login করুন, তারপর Password তৈরি করুন।"
+    };
+    say(friendly[error.code] || error.message || "Password তৈরি করা যায়নি।", true);
+  } finally {
+    setBusy(button, false, "Password তৈরি করে Approval Request পাঠান");
+  }
 });
-$("logout").addEventListener("click",async()=>{await signOut(auth);say("লগআউট হয়েছে।");});
-setMode("login");
-auth.onAuthStateChanged(user=>{$("session-status").textContent=user?"লগইন: "+(user.email||"Google account"):"এখন কোনো ব্যবহারকারী লগইন করা নেই।";$("logout").hidden=!user;});
+
+$("logout").addEventListener("click", async () => {
+  try {
+    await signOut(auth);
+    currentUser = null;
+    verifiedMobile = "";
+    $("mobile-step").hidden = true;
+    $("password-step").hidden = true;
+    $("logout").hidden = true;
+    say("Logout হয়েছে।");
+  } catch (error) {
+    say(error.message || "Logout করা যায়নি।", true);
+  }
+});
