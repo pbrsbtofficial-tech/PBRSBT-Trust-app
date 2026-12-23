@@ -30,6 +30,10 @@ body{min-height:100vh;background:radial-gradient(circle at 12% 10%,#fff0d6,trans
 <h2>সদস্য প্রবেশ</h2>
 <p class="muted">প্রথমে Google দিয়ে প্রবেশ করুন। এরপর সদস্যপদে থাকা মোবাইল নম্বর মিলিয়ে Password তৈরি করুন। Admin অনুমোদনের পর পরিষেবা চালু হবে।</p>
 <button id="google-login" type="button">Google দিয়ে Login / Continue</button>
+<details style="margin-top:14px"><summary style="cursor:pointer;color:#7b1d1d;text-align:center">আগে Password তৈরি করেছেন? Email + Password Login</summary>
+<label for="member-email">Google account-এর Email</label><input id="member-email" type="email" autocomplete="username" placeholder="আপনার Gmail">
+<label for="member-login-password">Password</label><input id="member-login-password" type="password" autocomplete="current-password" placeholder="আপনার তৈরি করা Password">
+<button id="password-login" class="secondary" type="button">Email + Password দিয়ে Login</button></details>
 <section id="mobile-step" class="step-card" hidden>
 <h3>মোবাইল নম্বর যাচাই</h3><p class="muted">Member Sheet-এ থাকা ১০ সংখ্যার নম্বর লিখুন। Gmail আবার লিখতে হবে না।</p>
 <label for="member-mobile">সদস্যপদে থাকা Mobile Number</label>
