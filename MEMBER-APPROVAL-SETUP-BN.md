@@ -15,7 +15,7 @@
 1. সদস্য Member Sheet-এ থাকা মোবাইল নম্বর দিয়ে activation-এর আবেদন করবেন।
 2. Primary Admin/Sub-Admin-এর `members.review` permission থাকলে Admin মোবাইল নম্বরটি Member Sheet-এ খুঁজে matching details দেখতে পারবেন।
 3. Admin একবারের ৮-সংখ্যার activation code তৈরি করবেন। আগের unused code বাতিল হবে। Admin code-টি সদস্যকে ফোনে/সরাসরি দেবেন—SMS service লাগবে না।
-4. সদস্য মোবাইল + code দিয়ে স্বল্পমেয়াদি activation ticket পাবেন। Code একবার ব্যবহার হলেই consumed হবে; ticket-এর মেয়াদ ১০ মিনিট।
+4. সদস্য মোবাইল + code দিয়ে স্বল্পমেয়াদি activation ticket পাবেন। Code একবার ব্যবহার হলেই consumed হবে; ticket-এর মেয়াদ ২৪ ঘণ্টা, যাতে সদস্য email verification সম্পন্ন করতে পারেন।
 5. সদস্য verified Firebase account তৈরি করার পরে ticket দিয়ে Firebase UID-কে MemberAccounts-এ যুক্ত করা হবে।
 6. এরপর প্রতিবার লগইনে server-side `getMemberAccessStatus` দিয়ে অনুমোদন যাচাই না হওয়া পর্যন্ত Member Home-এর private data দেখানো হবে না।
 
@@ -30,6 +30,8 @@
 7. Test data দিয়ে code expiry, single-use, wrong-code rate limit, unauthorized Admin denial, revoked Sub-Admin denial এবং member UID binding পরীক্ষা করতে হবে।
 
 ## এখনো অসম্পূর্ণ / গুরুত্বপূর্ণ সীমা
+
+- `central-admin-config.js`-এ আলাদা Central Admin Cloudflare Worker-এর deploy করা URL বসাতে হবে। বর্তমানে URL ইচ্ছাকৃতভাবে ফাঁকা রাখা হয়েছে; ভুল URL অনুমান করা হয়নি।
 
 - Member activation form এবং Admin approval UI এখনো `admin.js` / `auth.js`-এ যুক্ত হয়নি।
 - Member Home-এ server-side approval API call এখনো wired নয়; শুধু Firebase session check আছে। তাই login হলেই অনুমোদিত সদস্য—এমন ধরে নেওয়া যাবে না।
