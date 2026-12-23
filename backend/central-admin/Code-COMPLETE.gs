@@ -24,7 +24,8 @@ const CENTRAL_ADMIN_CONFIG = Object.freeze({
     'sanjoyartofliving@gmail.com'
   ],
   SPREADSHEET_PROPERTY: 'CENTRAL_ADMIN_SPREADSHEET_ID',
-  TOKENINFO_URL: 'https://oauth2.googleapis.com/tokeninfo?id_token='
+  FIREBASE_WEB_API_KEY: 'AIzaSyCk1urODMerKXUCIA6DBa7pftviFbWiMck',
+  IDENTITY_LOOKUP_URL: 'https://identitytoolkit.googleapis.com/v1/accounts:lookup?key='
 });
 
 const ADMIN_HEADERS = {
@@ -120,22 +121,42 @@ function getVerifiedAdminContext(idToken) {
 function verifyFirebaseIdToken_(idToken) {
   if (!idToken || typeof idToken !== 'string') throw new Error('Missing Firebase ID token.');
 
+  // Firebase ID tokens must be checked by Firebase Identity Toolkit,
+  // not Google's OAuth tokeninfo endpoint (which is for OAuth ID tokens).
   const response = UrlFetchApp.fetch(
-    CENTRAL_ADMIN_CONFIG.TOKENINFO_URL + encodeURIComponent(idToken),
-    { muteHttpExceptions: true }
+    CENTRAL_ADMIN_CONFIG.IDENTITY_LOOKUP_URL + encodeURIComponent(CENTRAL_ADMIN_CONFIG.FIREBASE_WEB_API_KEY),
+    {
+      method: 'post',
+      contentType: 'application/json',
+      payload: JSON.stringify({ idToken: idToken }),
+      muteHttpExceptions: true
+    }
   );
-  if (response.getResponseCode() !== 200) throw new Error('Firebase token verification failed.');
+  const status = response.getResponseCode();
+  if (status !== 200) {
+    let reason = 'Firebase token verification failed.';
+    try {
+      const errorBody = JSON.parse(response.getContentText());
+      const detail = errorBody && errorBody.error && errorBody.error.message;
+      if (detail === 'INVALID_ID_TOKEN' || detail === 'TOKEN_EXPIRED') reason = 'Firebase login token মেয়াদোত্তীর্ণ। আবার Login করুন।';
+    } catch (_) {}
+    throw new Error(reason);
+  }
 
-  const claims = JSON.parse(response.getContentText());
-  const now = Math.floor(Date.now() / 1000);
-  if (claims.aud !== CENTRAL_ADMIN_CONFIG.FIREBASE_PROJECT_ID) throw new Error('Invalid token audience.');
-  if (claims.iss !== 'https://securetoken.google.com/' + CENTRAL_ADMIN_CONFIG.FIREBASE_PROJECT_ID) {
-    throw new Error('Invalid token issuer.');
+  const result = JSON.parse(response.getContentText());
+  const user = result && result.users && result.users[0];
+  if (!user || !user.localId || user.disabled === true) {
+    throw new Error('Firebase account পাওয়া যায়নি বা নিষ্ক্রিয়।');
   }
-  if (!claims.sub || Number(claims.exp) <= now || Number(claims.iat) > now + 60) {
-    throw new Error('Expired or invalid Firebase token.');
-  }
-  return claims;
+  // The successful accounts:lookup response proves Firebase accepted this
+  // ID token. Preserve the claim names used by the existing app functions.
+  return {
+    sub: String(user.localId),
+    email: String(user.email || ''),
+    email_verified: user.emailVerified === true,
+    aud: CENTRAL_ADMIN_CONFIG.FIREBASE_PROJECT_ID,
+    iss: 'https://securetoken.google.com/' + CENTRAL_ADMIN_CONFIG.FIREBASE_PROJECT_ID
+  };
 }
 
 function listAdmins(idToken) {
