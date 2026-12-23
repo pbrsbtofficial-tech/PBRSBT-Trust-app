@@ -69,7 +69,8 @@ form.addEventListener("submit", async (event) => {
       showMessage("Firebase অ্যাকাউন্ট তৈরি হয়েছে। Sheet-এ অনুরোধ পাঠানো হয়েছে; Users ট্যাবে নতুন সারি এসেছে কি না যাচাই করুন।");
     } else {
       await signInWithEmailAndPassword(auth, email, password);
-      showMessage("সফলভাবে লগইন হয়েছে।");
+      showMessage("সফলভাবে লগইন হয়েছে। সদস্য হোম পেজে নিয়ে যাওয়া হচ্ছে…");
+      location.replace("member-home.html");
     }
   } catch (error) {
     console.error(error);
@@ -99,7 +100,8 @@ document.querySelector("#google-login").addEventListener("click", async () => {
       await sendProfileToSheet(credential.user, fullName);
       showMessage("Google অ্যাকাউন্ট তৈরি হয়েছে। Sheet-এ অনুরোধ পাঠানো হয়েছে; Users ট্যাবে নতুন সারি এসেছে কি না যাচাই করুন।");
     } else {
-      showMessage("Google দিয়ে সফলভাবে লগইন হয়েছে।");
+      showMessage("Google দিয়ে সফলভাবে লগইন হয়েছে। সদস্য হোম পেজে নিয়ে যাওয়া হচ্ছে…");
+      location.replace("member-home.html");
     }
   } catch (error) {
     console.error(error);
