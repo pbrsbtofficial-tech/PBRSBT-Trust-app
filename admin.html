@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Admin Panel — Sanatan Trust</title><link rel="stylesheet" href="style.css">
+<style>
+.admin-wrap{max-width:760px;margin:28px auto;padding:0 16px}.admin-panel{background:#fff;border:1px solid #ead8c8;border-radius:16px;padding:22px;margin:16px 0}.admin-panel label{display:block;margin:10px 0}.admin-panel input[type=email]{width:100%;padding:12px;border:1px solid #d8c6b7;border-radius:8px}.admin-panel button{padding:10px 16px;border:0;border-radius:8px;background:#7b1d1d;color:#fff;font:inherit;cursor:pointer}.admin-panel button:disabled{opacity:.6}.permission-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:6px}.admin-status{overflow-wrap:anywhere}.subadmin-row{border-top:1px solid #ead8c8;padding:12px 0}.subadmin-row button{margin-top:8px;background:#8b2525}.muted{color:#666}
+</style>
+</head>
+<body>
+<header class="hero"><h1>ট্রাস্ট Admin Panel</h1><p>Primary Admin ও Sub-Admin পরিচালনা</p></header>
+<main class="admin-wrap">
+<section class="admin-panel">
+<h2>Admin প্রবেশ</h2>
+<p id="account-status" class="admin-status">Firebase account যাচাই হচ্ছে…</p>
+<button id="login" type="button">Google দিয়ে লগইন</button>
+<button id="activate" type="button" hidden>আমার Primary Admin access সক্রিয় করুন</button>
+<button id="logout" type="button" hidden>লগআউট</button>
+<p id="message" class="admin-status" role="status" aria-live="polite"></p>
+</section>
+<section id="management" class="admin-panel" hidden>
+<h2>Sub-Admin যোগ / অনুমতি পরিবর্তন</h2>
+<label for="sub-email">Firebase-এ নিবন্ধিত ও verified ইমেইল</label>
+<input id="sub-email" type="email" placeholder="name@example.com">
+<h3>কোন কাজের অনুমতি দেবেন?</h3>
+<div class="permission-list">
+<label><input type="checkbox" value="members_read"> সদস্যের তথ্য দেখা</label>
+<label><input type="checkbox" value="members_approve"> সদস্য অনুমোদন</label>
+<label><input type="checkbox" value="content_manage"> কনটেন্ট পরিচালনা</label>
+<label><input type="checkbox" value="payments_review"> পেমেন্ট যাচাই</label>
+<label><input type="checkbox" value="reports_view"> রিপোর্ট দেখা</label>
+</div>
+<button id="save-subadmin" type="button">Sub-Admin সংরক্ষণ করুন</button>
+<h2>বর্তমান Sub-Admin তালিকা</h2>
+<div id="subadmin-list">তালিকা লোড হচ্ছে…</div>
+</section>
+<a class="back" href="index.html">← মূল পাতায় ফিরুন</a>
+</main>
+<script type="module" src="admin.js"></script>
+</body></html>
