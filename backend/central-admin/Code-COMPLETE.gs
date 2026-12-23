@@ -96,7 +96,7 @@ function setupCentralAdmin() {
 function getVerifiedAdminContext(idToken) {
   const claims = verifyFirebaseIdToken_(idToken);
   const email = String(claims.email || '').toLowerCase();
-  if (!email || claims.email_verified !== 'true') {
+  if (!email || !(claims.email_verified === true || String(claims.email_verified).toLowerCase() === 'true')) {
     throw new Error('A verified Google/Firebase email is required.');
   }
 
