@@ -4,9 +4,8 @@
 
 ## GitHub-এ যোগ করা ফাইল
 
-- `backend/central-admin/Code.gs` — Firebase token verification, Primary/Sub-Admin ভিত্তি
-- `backend/central-admin/MemberAccess.gs` — Member Sheet-এ মোবাইল নম্বর খোঁজা, Admin-only matching details, একবার ব্যবহারযোগ্য activation code, short-lived activation ticket এবং Firebase UID-র সঙ্গে অনুমোদিত সদস্যের সংযোগ
-- `backend/central-admin/Api.gs` — Central Admin API router
+- `backend/central-admin/Code-COMPLETE.gs` — উপরের তিনটি অংশ একত্রে রাখা single-file bundle; নতুন Apps Script project-এ একবারে কপি করার সুবিধার জন্য
+- আলাদা source হিসেবে `Code.gs`, `MemberAccess.gs`, `Api.gs`-ও রাখা আছে
 - `cloudflare/central-admin-worker.js` — Central Admin-এর জন্য আলাদা CORS proxy Worker source
 
 **এগুলো GitHub source code; Google Apps Script বা Cloudflare-এ deploy করা হয়নি।** তাই এখনই live member approval চালু হয়েছে বলা যাবে না।
@@ -22,7 +21,7 @@
 
 ## সেটআপের আগে যা দরকার
 
-1. Google Apps Script-এ **নতুন standalone project** খুলে এই তিনটি ফাইলের code একই project-এ যোগ করতে হবে: `Code.gs`, `MemberAccess.gs`, `Api.gs`।
+1. Google Apps Script-এ **নতুন standalone project** খুলে `Code-COMPLETE.gs`-এর সম্পূর্ণ code নতুন project-এর `Code.gs`-এ একবারে paste করতে হবে। আলাদা তিনটি ফাইল ব্যবহার করলে `Code.gs`, `MemberAccess.gs`, `Api.gs`—সব একই project-এ যোগ করতে হবে; দুই পদ্ধতি একসঙ্গে ব্যবহার করবেন না।
 2. যে Google account দিয়ে project চালাবেন, সেই account-কে Restricted Member Sheet পড়ার অনুমতি থাকতে হবে। Member Sheet ID code-এ দেওয়া আছে; tab GID 0 এবং header `Mobile No` ধরে লেখা।
 3. Apps Script editor-এ `setupCentralAdmin()` একবার Run করে permission authorize করতে হবে। এটি private Admin spreadsheet তৈরি করবে; Sheet Restricted-ই রাখবেন।
 4. Web App deploy করতে হবে **Execute as: Me** দিয়ে। Web App URL access setting নির্বাচন করতে হবে যেন API-তে পৌঁছানো যায়; endpoint public URL হলেও প্রতিটি privileged request-এ Firebase token ও server-side role যাচাই হবে। Public pre-auth endpoint শুধু mobile + one-time code যাচাই করে, এবং rate limit প্রয়োগ করে।
