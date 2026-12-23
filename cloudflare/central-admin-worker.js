@@ -9,6 +9,9 @@
  */
 const ALLOWED_ORIGIN = "https://pbrsbtofficial-tech.github.io";
 const ACTIONS = new Set([
+  "requestMemberApproval",
+  "listPendingMemberApprovals",
+  "approveMemberRequest",
   "findMemberForApproval",
   "issueMemberActivationCode",
   "verifyMemberActivationCode",
