@@ -1,0 +1,43 @@
+# সদস্য অনুমোদন ও Activation — বাস্তবায়ন অবস্থা
+
+এই কাজটি Central Admin-এর **নতুন ও আলাদা** Google Apps Script project-এর জন্য। পুরোনো Member Application এবং Digital ID Card project, deployment, Sheet বা URL পরিবর্তন করা হয়নি।
+
+## GitHub-এ যোগ করা ফাইল
+
+- `backend/central-admin/Code.gs` — Firebase token verification, Primary/Sub-Admin ভিত্তি
+- `backend/central-admin/MemberAccess.gs` — Member Sheet-এ মোবাইল নম্বর খোঁজা, Admin-only matching details, একবার ব্যবহারযোগ্য activation code, short-lived activation ticket এবং Firebase UID-র সঙ্গে অনুমোদিত সদস্যের সংযোগ
+- `backend/central-admin/Api.gs` — Central Admin API router
+- `cloudflare/central-admin-worker.js` — Central Admin-এর জন্য আলাদা CORS proxy Worker source
+
+**এগুলো GitHub source code; Google Apps Script বা Cloudflare-এ deploy করা হয়নি।** তাই এখনই live member approval চালু হয়েছে বলা যাবে না।
+
+## পরিকল্পিত সদস্য প্রবেশ
+
+1. সদস্য Member Sheet-এ থাকা মোবাইল নম্বর দিয়ে activation-এর আবেদন করবেন।
+2. Primary Admin/Sub-Admin-এর `members.review` permission থাকলে Admin মোবাইল নম্বরটি Member Sheet-এ খুঁজে matching details দেখতে পারবেন।
+3. Admin একবারের ৮-সংখ্যার activation code তৈরি করবেন। আগের unused code বাতিল হবে। Admin code-টি সদস্যকে ফোনে/সরাসরি দেবেন—SMS service লাগবে না।
+4. সদস্য মোবাইল + code দিয়ে স্বল্পমেয়াদি activation ticket পাবেন। Code একবার ব্যবহার হলেই consumed হবে; ticket-এর মেয়াদ ১০ মিনিট।
+5. সদস্য verified Firebase account তৈরি করার পরে ticket দিয়ে Firebase UID-কে MemberAccounts-এ যুক্ত করা হবে।
+6. এরপর প্রতিবার লগইনে server-side `getMemberAccessStatus` দিয়ে অনুমোদন যাচাই না হওয়া পর্যন্ত Member Home-এর private data দেখানো হবে না।
+
+## সেটআপের আগে যা দরকার
+
+1. Google Apps Script-এ **নতুন standalone project** খুলে এই তিনটি ফাইলের code একই project-এ যোগ করতে হবে: `Code.gs`, `MemberAccess.gs`, `Api.gs`।
+2. যে Google account দিয়ে project চালাবেন, সেই account-কে Restricted Member Sheet পড়ার অনুমতি থাকতে হবে। Member Sheet ID code-এ দেওয়া আছে; tab GID 0 এবং header `Mobile No` ধরে লেখা।
+3. Apps Script editor-এ `setupCentralAdmin()` একবার Run করে permission authorize করতে হবে। এটি private Admin spreadsheet তৈরি করবে; Sheet Restricted-ই রাখবেন।
+4. Web App deploy করতে হবে **Execute as: Me** দিয়ে। Web App URL access setting নির্বাচন করতে হবে যেন API-তে পৌঁছানো যায়; endpoint public URL হলেও প্রতিটি privileged request-এ Firebase token ও server-side role যাচাই হবে। Public pre-auth endpoint শুধু mobile + one-time code যাচাই করে, এবং rate limit প্রয়োগ করে।
+5. Cloudflare-এ আলাদা Worker তৈরি করে `cloudflare/central-admin-worker.js` deploy করতে হবে; Worker-এর `GAS_URL` secret-এ এই নতুন Central Admin Web App URL বসাতে হবে। Shikshar Alo Worker বা তার `GAS_URL` পরিবর্তন করবেন না।
+6. Firebase-এ email verification চালু/পরীক্ষা করতে হবে। বর্তমান login page-এ email/password signup আছে, কিন্তু activation-ticket flow এখনো UI-তে যুক্ত নয়।
+7. Test data দিয়ে code expiry, single-use, wrong-code rate limit, unauthorized Admin denial, revoked Sub-Admin denial এবং member UID binding পরীক্ষা করতে হবে।
+
+## এখনো অসম্পূর্ণ / গুরুত্বপূর্ণ সীমা
+
+- Member activation form এবং Admin approval UI এখনো `admin.js` / `auth.js`-এ যুক্ত হয়নি।
+- Member Home-এ server-side approval API call এখনো wired নয়; শুধু Firebase session check আছে। তাই login হলেই অনুমোদিত সদস্য—এমন ধরে নেওয়া যাবে না।
+- Apps Script token verification এখন Google `tokeninfo` endpoint ব্যবহার করে; quota/availability সীমা আছে। Production launch-এর আগে security ও load test দরকার।
+- Code-এ Member Sheet-এর `Mobile No` header এবং প্রথম tab GID 0 ধরে নেওয়া হয়েছে। Deploy করার আগে header/tab বাস্তবে মিলিয়ে দেখা আবশ্যক।
+- Member Sheet-এর matching row details কেবল server-side Admin lookup-এ ফেরত দেওয়ার উদ্দেশ্যে; public member endpoint তৈরি করা হয়নি।
+- Cloudflare Worker-এর Origin check CORS নিয়ন্ত্রণ মাত্র, authentication নয়। Authorization Apps Script-এ করতে হবে।
+- কোনো Firebase Blaze billing চালু করা হবে না। Firebase Cloud Functions ব্যবহার করা হবে না।
+
+**বর্তমান অবস্থা: backend foundation প্রস্তুত; deployment, API wiring, test এবং live approval এখনো বাকি।**
