@@ -19,7 +19,7 @@ const ACTIONS = new Set([
   "getMemberAccessStatus",
   "listAdmins",
   "createSubAdmin",
-  "setSubAdminActive"
+  "setSubAdminActive", "getApprovalDashboard", "listAnnouncements", "publishAnnouncement", "deactivateAnnouncement", "getActiveAnnouncements"
 ]);
 
 export default {
