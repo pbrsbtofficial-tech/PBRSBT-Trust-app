@@ -7,8 +7,8 @@
 <title>Central Admin — Sanatan Trust</title>
 <link rel="stylesheet" href="style.css">
 <style>
-:root{color-scheme:light}
-.admin-shell{max-width:1100px;margin:24px auto;padding:0 16px 40px}
+:root{color-scheme:light;--navy:#142b4a;--blue:#2563eb;--teal:#0f9d91;--ink:#17263c;--muted:#64748b;--line:#e3eaf2;--soft:#f3f7fb}
+.admin-shell{max-width:1240px;margin:24px auto;padding:0 16px 40px}.hero{background:linear-gradient(120deg,#142b4a,#245b91 65%,#0f9d91)!important}.admin-card{border:1px solid var(--line);border-radius:18px;box-shadow:0 8px 28px #142b4a0b}.admin-stat{color:var(--navy);font-size:2rem}.admin-btn{background:var(--blue);border-radius:10px;font-weight:650}.admin-btn.secondary{background:var(--navy)}.admin-muted{color:var(--muted)}.admin-section-title{color:var(--navy)}.admin-grid .admin-card{margin:0}.admin-table{width:100%;border-collapse:collapse;font-size:.94rem}.admin-table th,.admin-table td{padding:11px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}.admin-table th{color:var(--navy);background:var(--soft)}.admin-field{padding:11px;border:1px solid #ccd8e5;border-radius:10px;font:inherit;width:100%;box-sizing:border-box}.admin-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px}.admin-stat-label{font-size:.9rem;color:var(--muted)}.admin-status{color:var(--ink)}.admin-alert{border-left-color:var(--teal);background:#ecfbf8}
 .admin-top{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}
 .admin-card{background:#fff;border:1px solid #e7d9cc;border-radius:14px;padding:18px;margin:16px 0;box-shadow:0 4px 16px rgba(60,30,10,.05)}
 .admin-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}
@@ -95,7 +95,14 @@
       <div id="pending-list" aria-live="polite"></div>
     </section>
     <section class="admin-card">
-      <h3>Admin ও Permission</h3>
+      <section class="admin-card">
+<div class="admin-top"><div><h3>Approval Analytics</h3><p class="admin-muted">তারিখ অনুযায়ী কতজন সদস্য অনুমোদিত হয়েছেন এবং কে অনুমোদন দিয়েছেন।</p></div><button id="analytics-refresh" class="admin-btn secondary" type="button">রিপোর্ট Refresh</button></div>
+<div class="admin-grid" style="margin:14px 0"><article class="admin-card"><div class="admin-stat-label">আজ অনুমোদিত</div><div id="stat-today" class="admin-stat">—</div></article><article class="admin-card"><div class="admin-stat-label">নির্বাচিত সময়ে অনুমোদিত</div><div id="stat-total" class="admin-stat">—</div></article><article class="admin-card"><div class="admin-stat-label">Pending আবেদন</div><div id="stat-pending" class="admin-stat">—</div></article></div>
+<div class="admin-row"><label>শুরুর তারিখ<input class="admin-field" type="date" id="history-from"></label><label>শেষ তারিখ<input class="admin-field" type="date" id="history-to"></label></div><div id="approval-history" style="overflow:auto;margin-top:14px" aria-live="polite">রিপোর্ট লোড করুন।</div></section>
+<section class="admin-card"><h3>📢 Member Announcement</h3><p class="admin-muted">Publish করলে অনুমোদিত সদস্যদের অ্যাপে Announcement Popup দেখাবে।</p>
+<label>ঘোষণার শিরোনাম<input id="announcement-title" class="admin-field" maxlength="120" placeholder="যেমন: বার্ষিক সভার বিজ্ঞপ্তি"></label>
+<label style="display:block;margin-top:12px">ঘোষণার বিস্তারিত<textarea id="announcement-body" class="admin-field" rows="4" maxlength="2000" placeholder="ঘোষণার সম্পূর্ণ তথ্য লিখুন…"></textarea></label>
+<button id="announcement-publish" class="admin-btn" type="button" style="margin-top:12px">ঘোষণা Publish করুন</button><p id="announcement-message" class="admin-status" aria-live="polite"></p><div id="announcement-list" aria-live="polite"></div></section><h3>Admin ও Permission</h3>
       <p class="admin-muted">Sub-Admin তৈরি, অনুমতি পরিবর্তন ও access বাতিলের server-side API deploy এবং test না হওয়া পর্যন্ত এই নিয়ন্ত্রণ বন্ধ থাকবে।</p>
       <button class="admin-btn" type="button" disabled>Sub-Admin পরিচালনা (শীঘ্রই)</button>
     </section>
