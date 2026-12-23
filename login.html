@@ -1,1 +1,44 @@
-<!doctype html><html lang="bn"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>সদস্য লগইন</title><link rel="stylesheet" href="style.css"></head><body><header class="hero"><h1>সদস্য লগইন</h1></header><article><div class="panel"><h2>সদস্য লগইন ব্যবস্থা</h2><p>সদস্যদের নিরাপদ লগইন চালু করতে Google Sheets-এর সঙ্গে যুক্ত Apps Script ব্যাকএন্ড, সদস্য পরিচয় যাচাই এবং অ্যাডমিন অনুমতির ব্যবস্থা তৈরি করতে হবে।</p><p>নিরাপত্তার কারণে শুধু HTML-এ পাসওয়ার্ড রেখে লগইন চালু করা হবে না।</p><p class="muted">লগইন ব্যাকএন্ড তৈরি না হওয়া পর্যন্ত এই পেজটি তথ্যসূচক।</p></div><a class="back" href="index.html">← মূল পাতায় ফিরুন</a></article></body></html>
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>সদস্য লগইন — Sanatan Trust</title><link rel="stylesheet" href="style.css">
+<style>
+.auth-wrap{max-width:520px;margin:28px auto;padding:0 16px}
+.auth-panel{background:#fff;border:1px solid #ead8c8;border-radius:16px;padding:24px;box-shadow:0 5px 22px #5b2a1510}
+.auth-panel label{display:block;font-weight:600;margin:14px 0 5px}
+.auth-panel input,.auth-panel select{width:100%;padding:12px;border:1px solid #d8c6b7;border-radius:8px;font:inherit}
+.auth-panel button{width:100%;padding:12px;border:0;border-radius:8px;background:#7b1d1d;color:white;font:inherit;font-weight:700;margin-top:14px;cursor:pointer}
+.auth-panel button.secondary{background:#fff;color:#7b1d1d;border:1px solid #7b1d1d}
+.auth-panel button:disabled{opacity:.6;cursor:wait}
+.auth-message{padding:10px 0;color:#245b31;overflow-wrap:anywhere}.auth-message.error{color:#a21e1e}
+.auth-switch{background:none!important;color:#7b1d1d!important;text-decoration:underline}
+</style>
+</head>
+<body>
+<header class="hero"><h1>পশ্চিমবঙ্গ রাজ্য সনাতন ব্রাহ্মণ ট্রাস্ট</h1><p>নিরাপদ সদস্য লগইন</p></header>
+<main class="auth-wrap">
+<section class="auth-panel">
+<h2 id="mode-title">লগইন করুন</h2>
+<form id="auth-form">
+<label for="full-name" id="name-label">আপনার নাম</label>
+<input id="full-name" type="text" autocomplete="name" placeholder="সম্পূর্ণ নাম" hidden>
+<label for="email">ইমেইল</label>
+<input id="email" type="email" autocomplete="email" required placeholder="আপনার ইমেইল">
+<label for="password">পাসওয়ার্ড</label>
+<input id="password" type="password" autocomplete="current-password" minlength="6" required placeholder="কমপক্ষে ৬ অক্ষর">
+<label for="user-role">আপনার বিভাগ (রেজিস্ট্রেশনের সময়)</label>
+<select id="user-role"><option value="general_user">সাধারণ সদস্য</option><option value="student">শিক্ষার্থী</option><option value="teacher">শিক্ষক</option></select>
+<button id="submit-auth" type="submit">লগইন</button>
+</form>
+<button id="google-login" class="secondary" type="button">Google দিয়ে লগইন / রেজিস্ট্রেশন</button>
+<button id="switch-mode" class="auth-switch" type="button">নতুন সদস্য? অ্যাকাউন্ট তৈরি করুন</button>
+<p id="auth-message" class="auth-message" role="status" aria-live="polite"></p>
+<p id="session-status" class="muted">এখন কোনো ব্যবহারকারী লগইন করা নেই।</p>
+<button id="logout" class="secondary" type="button" hidden>লগআউট</button>
+</section>
+<a class="back" href="activate.html">Activation Code দিয়ে সদস্য অ্যাকাউন্ট সক্রিয় করুন</a>
+<a class="back" href="index.html">← মূল পাতায় ফিরুন</a>
+</main>
+<script type="module" src="auth.js"></script>
+</body></html>
