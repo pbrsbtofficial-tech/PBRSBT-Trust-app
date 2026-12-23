@@ -7,12 +7,13 @@
 <title>শিক্ষার আলো | পশ্চিমবঙ্গ রাজ্য সনাতন ব্রাহ্মণ ট্রাস্ট</title>
 <link rel="stylesheet" href="style.css">
 <style>
-.education-hero{background:linear-gradient(135deg,#542020,#a84b21);padding:42px 18px}
-.education-wrap{max-width:900px;margin:28px auto;padding:0 18px}
-.education-panel{background:#fff;border:1px solid #ead8c8;border-radius:18px;padding:24px;box-shadow:0 8px 28px #5b2a1512}
-.education-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px}
-.education-note{padding:14px 16px;border-left:4px solid #a84b21;background:#fff4e7;border-radius:8px;margin-top:18px}
-.education-panel h2{margin-top:0}
+.education-hero{background:linear-gradient(135deg,#542020,#a84b21);padding:30px 18px}
+.education-wrap{width:min(1180px,100%);margin:20px auto;padding:0 12px}
+.education-frame-panel{background:#fff;border:1px solid #ead8c8;border-radius:16px;padding:12px;box-shadow:0 8px 28px #5b2a1512}
+.education-frame{display:block;width:100%;height:calc(100vh - 230px);min-height:650px;border:0;border-radius:10px;background:#fff}
+.education-actions{display:flex;flex-wrap:wrap;gap:10px;margin:12px 0 18px}
+.education-hint{font-size:14px;color:#66574e;margin:8px 4px 2px}
+@media(max-width:600px){.education-frame{height:calc(100vh - 190px);min-height:620px}}
 </style>
 </head>
 <body>
@@ -21,15 +22,20 @@
 <p>শিক্ষা • জ্ঞান • সচেতনতা • আগামী প্রজন্ম</p>
 </header>
 <main class="education-wrap">
-<section class="education-panel">
-<h2>শিক্ষার আলো বিভাগে স্বাগতম</h2>
-<p>এই বিভাগে শিক্ষার্থী ও শিক্ষকদের আবেদন, শিক্ষা সহায়তা, শিক্ষামূলক উদ্যোগ, নোটিশ এবং সচেতনতামূলক তথ্য রাখা হবে।</p>
-<p>শিক্ষার্থী ও শিক্ষকদের তথ্য মূল ট্রাস্টের সদস্য-তথ্য থেকে আলাদা Google Sheet-এ সংরক্ষণের জন্য নির্ধারিত হয়েছে। আবেদন অনুমোদন না হওয়া পর্যন্ত সীমাবদ্ধ সুবিধা চালু হবে না।</p>
 <div class="education-actions">
 <a class="action" href="index.html">← মূল পাতায় ফিরুন</a>
-<a class="action" href="https://script.google.com/macros/s/AKfycbwvZAGhKC0D85xO5eNMzjcgAb-88Xt6q1_HwS12fi7R3Nh1EQTnrGJZQRRPIPfvYjKQ/exec" target="_blank" rel="noopener">Backend status পরীক্ষা</a>
+<a class="action" href="https://script.google.com/macros/s/AKfycbwvZAGhKC0D85xO5eNMzjcgAb-88Xt6q1_HwS12fi7R3Nh1EQTnrGJZQRRPIPfvYjKQ/exec" target="_blank" rel="noopener">নতুন ট্যাবে খুলুন</a>
 </div>
-<div class="education-note"><strong>সেটআপের অবস্থা:</strong> আলাদা Google Sheet ও Backend নির্ধারিত। আবেদন জমা ও কার্যকলাপ লগের সুবিধা চালুর আগে Backend-এ Firebase token যাচাই এবং অনুমতির নিয়ম স্থাপন করতে হবে।</div>
+<section class="education-frame-panel">
+<iframe
+  class="education-frame"
+  src="https://script.google.com/macros/s/AKfycbwvZAGhKC0D85xO5eNMzjcgAb-88Xt6q1_HwS12fi7R3Nh1EQTnrGJZQRRPIPfvYjKQ/exec"
+  title="শিক্ষার আলো আবেদন ও তথ্য"
+  loading="lazy"
+  referrerpolicy="strict-origin-when-cross-origin"
+  allow="clipboard-read; clipboard-write"
+></iframe>
+<p class="education-hint">ফর্মটি এখানে না দেখালে “নতুন ট্যাবে খুলুন” চাপুন। Apps Script-এর doGet-এ HtmlService এবং XFrameOptionsMode.ALLOWALL চালু থাকতে হতে পারে।</p>
 </section>
 </main>
 <footer>পশ্চিমবঙ্গ রাজ্য সনাতন ব্রাহ্মণ ট্রাস্ট</footer>
