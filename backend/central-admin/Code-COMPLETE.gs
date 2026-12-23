@@ -501,3 +501,57 @@ function doPost(e) {
     })).setMimeType(ContentService.MimeType.JSON);
   }
 }
+
+
+/* New member-first approval flow. Sheet photo/details remain admin-only until approval. */
+const MEMBER_REQUEST_HEADERS = ['firebase_uid','email','mobile','status','requested_at','reviewed_at','reviewed_by'];
+function setupMemberRequests_(){
+  const ss=getAdminSpreadsheet_(); let sh=ss.getSheetByName('MemberApprovalRequests');
+  if(!sh){sh=ss.insertSheet('MemberApprovalRequests');sh.getRange(1,1,1,MEMBER_REQUEST_HEADERS.length).setValues([MEMBER_REQUEST_HEADERS]);sh.setFrozenRows(1);}
+  return sh;
+}
+function requestMemberApproval(idToken,mobile){
+  const claims=verifyFirebaseIdToken_(idToken);
+  const email=String(claims.email||'').trim().toLowerCase(), uid=String(claims.sub||'');
+  if(!uid||!email||!(claims.email_verified===true||String(claims.email_verified).toLowerCase()==='true')) throw new Error('আগে Email verification সম্পন্ন করুন।');
+  const normalized=normalizeMemberMobile_(mobile);
+  if(normalized.length!==10) throw new Error('সঠিক ১০ সংখ্যার মোবাইল নম্বর দিন।');
+  const sheet=SpreadsheetApp.openById(MEMBER_ACCESS_CONFIG.MEMBER_SHEET_ID).getSheets().filter(s=>s.getSheetId()===MEMBER_ACCESS_CONFIG.MEMBER_SHEET_GID)[0];
+  if(!sheet) throw new Error('Member Sheet tab পাওয়া যায়নি।');
+  const values=sheet.getDataRange().getDisplayValues(); if(values.length<2) throw new Error('Member Sheet-এ কোনো সদস্য পাওয়া যায়নি।');
+  const headers=values[0].map(v=>String(v).trim()), col=headers.indexOf(MEMBER_ACCESS_CONFIG.MOBILE_HEADER);
+  if(col<0) throw new Error('Mobile No কলাম পাওয়া যায়নি।');
+  let count=0; for(let i=1;i<values.length;i++) if(normalizeMemberMobile_(values[i][col])===normalized) count++;
+  if(count!==1) throw new Error(count?'একাধিক মিল পাওয়া গেছে; Admin-এর সাহায্য নিন।':'এই মোবাইল নম্বর Member Sheet-এ নেই।');
+  const sh=setupMemberRequests_(), rows=sh.getDataRange().getValues();
+  for(let i=1;i<rows.length;i++){
+    if(String(rows[i][0])===uid && String(rows[i][3])==='PENDING') return {success:true,status:'PENDING'};
+    if(String(rows[i][2])===normalized && String(rows[i][3])==='APPROVED') throw new Error('এই মোবাইল নম্বরের সদস্য অ্যাকাউন্ট ইতিমধ্যে যুক্ত আছে।');
+  }
+  sh.appendRow([uid,email,normalized,'PENDING',new Date(),'','']);
+  audit_(email,'MEMBER_APPROVAL_REQUEST',normalized,{firebaseUid:uid});
+  return {success:true,status:'PENDING'};
+}
+function listPendingMemberApprovals(idToken){
+  const actor=getVerifiedAdminContext(idToken); requirePermission_(actor,'members.review');
+  const sh=setupMemberRequests_(); if(sh.getLastRow()<2) return [];
+  const memberSheet=SpreadsheetApp.openById(MEMBER_ACCESS_CONFIG.MEMBER_SHEET_ID).getSheets().filter(s=>s.getSheetId()===MEMBER_ACCESS_CONFIG.MEMBER_SHEET_GID)[0];
+  const values=memberSheet.getDataRange().getDisplayValues(), headers=values[0].map(v=>String(v).trim()), mobileCol=headers.indexOf(MEMBER_ACCESS_CONFIG.MOBILE_HEADER), photoCol=headers.indexOf('Photo');
+  return sh.getRange(2,1,sh.getLastRow()-1,MEMBER_REQUEST_HEADERS.length).getValues().filter(r=>String(r[3])==='PENDING').map(r=>{
+    const found=values.find((v,i)=>i>0&&normalizeMemberMobile_(v[mobileCol])===String(r[2]));
+    return {uid:String(r[0]),email:String(r[1]),mobile:String(r[2]),requestedAt:r[4],photo:found&&photoCol>=0?String(found[photoCol]):'',memberFound:!!found};
+  });
+}
+function approveMemberRequest(idToken,uid){
+  const actor=getVerifiedAdminContext(idToken); requirePermission_(actor,'members.review');
+  uid=String(uid||''); if(!uid) throw new Error('সদস্য UID পাওয়া যায়নি।');
+  const sh=setupMemberRequests_(), rows=sh.getDataRange().getValues(); let row=-1, request=null;
+  for(let i=1;i<rows.length;i++) if(String(rows[i][0])===uid&&String(rows[i][3])==='PENDING'){row=i+1;request=rows[i];break;}
+  if(row<0) throw new Error('Pending request পাওয়া যায়নি।');
+  setupMemberAccess_(); const accounts=getAdminSpreadsheet_().getSheetByName('MemberAccounts'), existing=accounts.getDataRange().getValues();
+  for(let i=1;i<existing.length;i++) if(String(existing[i][0])===uid||String(existing[i][2])===String(request[2])) throw new Error('এই UID বা mobile আগে থেকেই যুক্ত আছে।');
+  accounts.appendRow([uid,String(request[1]),String(request[2]),true,new Date(),actor.email]);
+  sh.getRange(row,4,1,4).setValues([['APPROVED',request[4],new Date(),actor.email]]);
+  audit_(actor.email,'APPROVE_MEMBER',String(request[2]),{firebaseUid:uid});
+  return {success:true};
+}
