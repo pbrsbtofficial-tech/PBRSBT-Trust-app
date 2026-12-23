@@ -20,7 +20,13 @@ function doPost(e) {
       getDashboard: function(a) { return getDashboard.apply(null, a); },
       signDocument: function(a) { return signDocument.apply(null, a); },
       createLiveClass: function(a) { return createLiveClass.apply(null, a); },
-      changePassword: function(a) { return changePassword.apply(null, a); }
+      changePassword: function(a) { return changePassword.apply(null, a); },
+      getPublicContent: function(a) { return getPublicContent.apply(null, a); },
+      adminGetContent: function(a) { return adminGetContent.apply(null, a); },
+      adminSaveAnnouncement: function(a) { return adminSaveAnnouncement.apply(null, a); },
+      adminDeleteAnnouncement: function(a) { return adminDeleteAnnouncement.apply(null, a); },
+      adminSaveOption: function(a) { return adminSaveOption.apply(null, a); },
+      adminDeleteOption: function(a) { return adminDeleteOption.apply(null, a); }
     };
     if (!body || !Object.prototype.hasOwnProperty.call(routes, body.action) || !Array.isArray(body.args)) {
       throw new Error("Invalid API action.");
