@@ -31,14 +31,16 @@
 
 ## এখনো অসম্পূর্ণ / গুরুত্বপূর্ণ সীমা
 
-- `central-admin-config.js`-এ আলাদা Central Admin Cloudflare Worker-এর deploy করা URL বসাতে হবে। বর্তমানে URL ইচ্ছাকৃতভাবে ফাঁকা রাখা হয়েছে; ভুল URL অনুমান করা হয়নি।
+- `central-admin-config.js`-এ আলাদা Central Admin Cloudflare Worker-এর deploy করা URL বসাতে হবে। বর্তমানে URL ফাঁকা; কোনো URL অনুমান করা হয়নি।
+- নতুন Central Admin Apps Script project তৈরি করে `Code-COMPLETE.gs` paste, `setupCentralAdmin()` চালানো, Web App deploy এবং Worker deploy এখনো বাকি।
+- Member activation UI (`activate.html` / `activate.js`) এবং Admin member lookup/Activation Code UI যুক্ত হয়েছে; কিন্তু endpoint deploy না হওয়া পর্যন্ত কাজ করবে না।
+- Member Home এখন server-side approval API থেকে `approved: true` না পেলে service cards দেখায় না। API URL ফাঁকা থাকলেও fail-closed থাকে।
+- Admin dashboard server-side `listAdmins` যাচাই সফল না হলে privileged dashboard দেখায় না। Sub-Admin management UI এখনো placeholder।
+- Apps Script token verification Google `tokeninfo` endpoint ব্যবহার করে; quota/availability সীমা আছে। Production launch-এর আগে security ও load test দরকার।
+- Member Sheet-এর প্রথম tab GID 0 এবং `Mobile No` header বাস্তবে মিলিয়ে নিতে হবে।
+- Cloudflare Worker-এর Origin check CORS নিয়ন্ত্রণ মাত্র, authentication নয়। Authorization Apps Script-এ করতে হবে।
+- Member activation ticket ২৪ ঘণ্টা পর্যন্ত বৈধ এবং একবার ব্যবহারযোগ্য। Frontend ticket-টি শুধু tab session-এ `sessionStorage`-এ রাখে, localStorage-এ নয়।
+- পুরোনো Member Application ও Digital ID Card-এর Apps Script project, Sheet বা deployment পরিবর্তন করা হয়নি।
+- Firebase Spark plan-এই থাকবে; Blaze billing বা Firebase Cloud Functions ব্যবহার করা হবে না।
 
-- Member activation form এবং Admin approval UI এখনো `admin.js` / `auth.js`-এ যুক্ত হয়নি।
-- Member Home-এ server-side approval API call এখনো wired নয়; শুধু Firebase session check আছে। তাই login হলেই অনুমোদিত সদস্য—এমন ধরে নেওয়া যাবে না।
-- Apps Script token verification এখন Google `tokeninfo` endpoint ব্যবহার করে; quota/availability সীমা আছে। Production launch-এর আগে security ও load test দরকার।
-- Code-এ Member Sheet-এর `Mobile No` header এবং প্রথম tab GID 0 ধরে নেওয়া হয়েছে। Deploy করার আগে header/tab বাস্তবে মিলিয়ে দেখা আবশ্যক।
-- Member Sheet-এর matching row details কেবল server-side Admin lookup-এ ফেরত দেওয়ার উদ্দেশ্যে; public member endpoint তৈরি করা হয়নি।
-- Cloudflare Worker-এর Origin check CORS নিয়ন্ত্রণ মাত্র, authentication নয়। Authorization Apps Script-এ করতে হবে।
-- কোনো Firebase Blaze billing চালু করা হবে না। Firebase Cloud Functions ব্যবহার করা হবে না।
-
-**বর্তমান অবস্থা: backend ও frontend source যুক্ত; Apps Script/Worker deployment, `central-admin-config.js`-এ Worker URL বসানো, বাস্তব API test এবং production release এখনো বাকি।**
+**বর্তমান অবস্থা: backend ও frontend source GitHub feature branch-এ আছে; Apps Script/Worker deployment, API URL configure, বাস্তব test এবং production release এখনো বাকি।**
