@@ -450,7 +450,7 @@ function completeMemberActivation(idToken, activationTicket) {
 function getMemberAccessStatus(idToken) {
   const claims = verifyFirebaseIdToken_(idToken);
   const uid = String(claims.sub || '');
-  if (!uid || !(claims.email_verified === true || String(claims.email_verified).toLowerCase() === 'true')) return { approved: false };
+  if (!uid || !String(claims.email || '').trim()) return { approved: false };
   const ss = getAdminSpreadsheet_();
   const sh = ss.getSheetByName('MemberAccounts');
   if (!sh || sh.getLastRow() < 2) return { approved: false };
@@ -542,7 +542,7 @@ function setupMemberRequests_(){
 function requestMemberApproval(idToken,mobile){
   const claims=verifyFirebaseIdToken_(idToken);
   const email=String(claims.email||'').trim().toLowerCase(), uid=String(claims.sub||'');
-  if(!uid||!email||!(claims.email_verified===true||String(claims.email_verified).toLowerCase()==='true')) throw new Error('আগে Email verification সম্পন্ন করুন।');
+  if(!uid||!email) throw new Error('Google account থেকে Email পাওয়া যায়নি। আবার Login করুন।');
   const normalized=normalizeMemberMobile_(mobile);
   if(normalized.length!==10) throw new Error('সঠিক ১০ সংখ্যার মোবাইল নম্বর দিন।');
   const sheet=SpreadsheetApp.openById(MEMBER_ACCESS_CONFIG.MEMBER_SHEET_ID).getSheets().filter(s=>s.getSheetId()===MEMBER_ACCESS_CONFIG.MEMBER_SHEET_GID)[0];
@@ -652,7 +652,13 @@ function deactivateAnnouncement(idToken,id) {
 }
 function getActiveAnnouncements(idToken) {
   const claims=verifyFirebaseIdToken_(idToken);
-  if(!claims.email||!(claims.email_verified===true||String(claims.email_verified).toLowerCase()==='true'))throw new Error('Verified member login প্রয়োজন।');
+  const uid=String(claims.sub||''), email=String(claims.email||'').trim().toLowerCase();
+  if(!uid||!email)throw new Error('Google account login প্রয়োজন।');
+  const accounts=getAdminSpreadsheet_().getSheetByName('MemberAccounts');
+  if(!accounts||accounts.getLastRow()<2) return [];
+  const approved=accounts.getRange(2,1,accounts.getLastRow()-1,MEMBER_ACCESS_HEADERS.MemberAccounts.length).getValues()
+    .some(r=>String(r[0])===uid&&String(r[1]).trim().toLowerCase()===email&&r[3]===true);
+  if(!approved) throw new Error('Admin অনুমোদিত সদস্য অ্যাকাউন্ট প্রয়োজন।');
   const sh=setupAnnouncements_(); if(sh.getLastRow()<2)return [];
   return sh.getRange(2,1,sh.getLastRow()-1,ANNOUNCEMENT_HEADERS.length).getValues()
     .filter(r=>r[3]===true)
