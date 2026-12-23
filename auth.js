@@ -33,7 +33,7 @@ form.addEventListener("submit",async e=>{
 });
 $("google-login").addEventListener("click",async()=>{
  const b=$("google-login");b.disabled=true;
- try{const c=await signInWithPopup(auth,googleProvider);await requestApproval(c.user,$("member-mobile").value.trim());}
+ try{const c=await signInWithPopup(auth,googleProvider);const done=await requestApproval(c.user,$("member-mobile").value.trim());if(done)location.replace("member-home.html");}
  catch(e){say(e.message||"Google login ব্যর্থ হয়েছে।",true);}finally{b.disabled=false;}
 });
 $("logout").addEventListener("click",async()=>{await signOut(auth);say("লগআউট হয়েছে।");});
