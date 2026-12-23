@@ -75,6 +75,67 @@
       .course img{height:190px}
       .btn{padding:11px 13px}
     }
+  
+    /* Shikshar Alo modern app interface */
+    :root{--sa-ink:#17243a;--sa-muted:#64748b;--sa-primary:#155e75;--sa-deep:#12304a;--sa-accent:#d89a42;--sa-line:#e2eaf1;--sa-surface:#fff;--sa-bg:#f4f7fb}
+    html{scroll-behavior:smooth}
+    body{font-family:system-ui,-apple-system,"Noto Sans Bengali",Arial,sans-serif;background:linear-gradient(180deg,#eaf3f8 0,#f5f7fb 360px);color:var(--sa-ink);line-height:1.55}
+    .hero{background:radial-gradient(ellipse at 15% 0%,rgba(255,255,255,.16),transparent 38%),linear-gradient(120deg,#102d50 0%,#155e75 58%,#237f83 100%);padding:34px 18px 30px;box-shadow:0 12px 34px rgba(16,45,80,.18);border-radius:0 0 28px 28px}
+    .hero img{width:82px;height:82px;border:3px solid rgba(255,255,255,.9);box-shadow:0 8px 22px rgba(0,0,0,.18)}
+    .hero h1{font-size:clamp(26px,4vw,38px);letter-spacing:-.5px;font-weight:800}
+    .hero p{color:rgba(255,255,255,.88);font-size:14px}
+    .header-login{border:1px solid rgba(255,255,255,.55);background:rgba(255,255,255,.96);color:#123b5a;border-radius:999px;padding:10px 16px;font-weight:750;box-shadow:0 5px 15px rgba(0,0,0,.12);transition:transform .2s,background .2s}
+    .header-login:hover{background:#fff;transform:translateY(-2px)}
+    .container{max-width:1180px;margin:28px auto;padding:0 18px}
+    .card{background:rgba(255,255,255,.97);border:1px solid rgba(219,230,239,.9);border-radius:20px;padding:clamp(17px,2.5vw,26px);margin-bottom:20px;box-shadow:0 10px 30px rgba(25,55,85,.065)}
+    h2{color:#163e5b;font-size:clamp(20px,2.3vw,25px);font-weight:800;letter-spacing:-.25px}
+    h3{color:#183c57;font-weight:750}
+    .muted{color:#718096;line-height:1.65}
+    .grid{grid-template-columns:repeat(auto-fit,minmax(255px,1fr));gap:18px}
+    .course{border:1px solid #e1eaf1;border-radius:18px;box-shadow:0 5px 16px rgba(23,59,104,.045);overflow:hidden}
+    .course:hover{transform:translateY(-5px);box-shadow:0 15px 32px rgba(23,59,104,.12);border-color:#9bc5d1}
+    .course img{height:178px}
+    .course-body{padding:17px}
+    .course-body h3{font-size:18px;line-height:1.4}
+    .course label{align-items:flex-start;color:#28516a;font-size:14px}
+    input,select,textarea{border:1px solid #d4e0e9;border-radius:10px;padding:12px 13px;background:#fbfdff;transition:border-color .18s,box-shadow .18s}
+    input:focus,select:focus,textarea:focus{outline:none;border-color:#4b9aae;box-shadow:0 0 0 3px rgba(75,154,174,.13);background:#fff}
+    input[type=checkbox]{accent-color:#176b87}
+    label.field{color:#314e63;font-size:13px;margin-top:5px}
+    .btn{border-radius:11px;padding:12px 18px;background:linear-gradient(135deg,#176b87,#155e75);box-shadow:0 5px 12px rgba(21,94,117,.16);transition:transform .18s,box-shadow .18s,filter .18s}
+    .btn:hover{transform:translateY(-1px);box-shadow:0 8px 17px rgba(21,94,117,.2);filter:brightness(1.04)}
+    .btn.green{background:linear-gradient(135deg,#16845e,#0e7655)}
+    .btn.red{background:linear-gradient(135deg,#c34444,#a92d36)}
+    .btn.secondary{background:linear-gradient(135deg,#718096,#596579)}
+    .fee-box{background:linear-gradient(135deg,#edf8fb,#f5fbfc);border:1px solid #d8ebf0;border-radius:16px;padding:17px}
+    .fee-row{padding:7px 2px;color:#39556a}
+    .fee-row.total{color:#087b54;font-size:22px}
+    .tabs{gap:9px}
+    .tab{border:1px solid #d6e1e9;background:#f8fbfd;border-radius:10px;padding:10px 15px;color:#35546a;font-weight:700}
+    .tab.active{background:#173b68;color:white;border-color:#173b68;box-shadow:0 4px 12px rgba(23,59,104,.15)}
+    .notice{background:#fff9e9;border-left:4px solid #d39a22;border-radius:12px;padding:15px}
+    .success,.error{border-radius:12px;padding:14px}
+    .stat{background:linear-gradient(145deg,#edf5fa,#f8fbfd);border:1px solid #e0ebf1;border-radius:15px}
+    .stat b{font-size:26px}
+    .pill{font-weight:700}
+    .qr{border:1px solid #dce6ed;background:#fff;box-shadow:0 5px 18px rgba(0,0,0,.06)}
+    .table-wrap{border:1px solid #e3eaf0;border-radius:12px}
+    th{color:#294a60;background:#eff5f8}
+    td,th{padding:12px}
+    .footer{color:#7b8b99;padding:30px 16px}
+    details{padding:9px 0;color:#486175}
+    summary{cursor:pointer;font-weight:700;color:#176b87}
+    @media(max-width:760px){
+      .hero{padding:76px 12px 24px;border-radius:0 0 20px 20px}
+      .header-actions{top:10px;left:8px;right:8px;gap:6px}
+      .header-login{padding:8px 11px;font-size:11px}
+      .container{margin:16px auto;padding:0 11px}
+      .card{border-radius:16px;padding:16px;margin-bottom:15px}
+      .course img{height:185px}
+      .fee-row{font-size:14px}
+      .btn{width:auto;max-width:100%}
+    }
+
   </style>
 </head>
 <body>
