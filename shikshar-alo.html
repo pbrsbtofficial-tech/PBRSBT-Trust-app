@@ -839,8 +839,8 @@ function loadAdminContent(){
   api.run.withSuccessHandler(r=>{
     if(!r||!r.ok){toast((r&&r.message)||'Admin content লোড হয়নি।','error');return;}
     const notices=r.announcements||[], options=r.options||[];
-    el('announcementAdminList').innerHTML='<h3>ঘোষণার তালিকা</h3>'+ (notices.length?notices.map(n=>'<div class="notice"><b>'+esc(n.Title)+'</b> <span class="pill">'+esc(n.Status)+'</span><p>'+esc(n.Body)+'</p><button class="btn" onclick="editAnnouncement(\\''+esc(n.ID)+'\\')">Edit</button><button class="btn red" onclick="deleteAnnouncement(\\''+esc(n.ID)+'\\')">Delete</button></div>').join(''):'<p class="muted">এখনও কোনো ঘোষণা নেই।</p>');
-    el('optionAdminList').innerHTML='<h3>Option-এর তালিকা</h3>'+ (options.length?options.map(o=>'<div class="notice"><b>'+esc(o.Title)+'</b> <span class="pill">'+esc(o.Status)+'</span><p>'+esc(o.Description||'')+'</p><button class="btn" onclick="editOption(\\''+esc(o.ID)+'\\')">Edit</button><button class="btn red" onclick="deleteOption(\\''+esc(o.ID)+'\\')">Delete</button></div>').join(''):'<p class="muted">এখনও কোনো Option নেই।</p>');
+    el('announcementAdminList').innerHTML='<h3>ঘোষণার তালিকা</h3>'+ (notices.length?notices.map(n=>'<div class="notice"><b>'+esc(n.Title)+'</b> <span class="pill">'+esc(n.Status)+'</span><p>'+esc(n.Body)+'</p><button class="btn" onclick="editAnnouncement(\''+esc(n.ID)+'\')">Edit</button><button class="btn red" onclick="deleteAnnouncement(\''+esc(n.ID)+'\')">Delete</button></div>').join(''):'<p class="muted">এখনও কোনো ঘোষণা নেই।</p>');
+    el('optionAdminList').innerHTML='<h3>Option-এর তালিকা</h3>'+ (options.length?options.map(o=>'<div class="notice"><b>'+esc(o.Title)+'</b> <span class="pill">'+esc(o.Status)+'</span><p>'+esc(o.Description||'')+'</p><button class="btn" onclick="editOption(\''+esc(o.ID)+'\')">Edit</button><button class="btn red" onclick="deleteOption(\''+esc(o.ID)+'\')">Delete</button></div>').join(''):'<p class="muted">এখনও কোনো Option নেই।</p>');
     window.SA_ADMIN_CONTENT=r;
   }).withFailureHandler(e=>toast('Admin content লোড হয়নি: '+(e.message||e),'error')).adminGetContent(TOKEN);
 }
