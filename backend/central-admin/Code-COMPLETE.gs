@@ -257,7 +257,7 @@ function audit_(actor, action, target, details) {
  * getVerifiedAdminContext, verifyFirebaseIdToken_, getAdminSpreadsheet_, audit_
  */
 const MEMBER_ACCESS_CONFIG = Object.freeze({
-  MEMBER_SHEET_ID: '1ULT5Fenc0iOYN0lR1R9dYwzd6JErZzX4ji-2tc489Y',
+  MEMBER_SHEET_ID: '1ULT5Fenc0iOYN0lR1R9dYwzd6J1ErZzX4ji-2tc489Y',
   MEMBER_SHEET_GID: 0,
   MOBILE_HEADER: 'Mobile No',
   CODE_TTL_HOURS: 24,
