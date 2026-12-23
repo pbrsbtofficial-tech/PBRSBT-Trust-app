@@ -200,7 +200,7 @@ function completeMemberActivation(idToken, activationTicket) {
 function getMemberAccessStatus(idToken) {
   const claims = verifyFirebaseIdToken_(idToken);
   const uid = String(claims.sub || '');
-  if (!uid || claims.email_verified !== 'true') return { approved: false };
+  if (!uid || !(claims.email_verified === true || String(claims.email_verified).toLowerCase() === 'true')) return { approved: false };
   const ss = getAdminSpreadsheet_();
   const sh = ss.getSheetByName('MemberAccounts');
   if (!sh || sh.getLastRow() < 2) return { approved: false };
