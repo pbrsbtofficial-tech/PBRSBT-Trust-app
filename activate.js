@@ -13,18 +13,18 @@ form.addEventListener("submit",async(e)=>{
  const mobile=document.getElementById("mobile").value.trim(),code=document.getElementById("code").value.trim();
  const email=document.getElementById("email").value.trim(),password=document.getElementById("password").value;
  try{
-  const verified=await api("verifyMemberActivationCode",[mobile,code]);
+  let ticket=sessionStorage.getItem("pbrsbt_activation_ticket");
+  if(!ticket){const verified=await api("verifyMemberActivationCode",[mobile,code]);ticket=verified.activationTicket;sessionStorage.setItem("pbrsbt_activation_ticket",ticket);}
   let user;
   try{user=(await createUserWithEmailAndPassword(auth,email,password)).user;}
   catch(err){if(err.code!=="auth/email-already-in-use")throw err;user=(await signInWithEmailAndPassword(auth,email,password)).user;}
-  sessionStorage.setItem("pbrsbt_activation_ticket",verified.activationTicket);
   if(!user.emailVerified){
    await sendEmailVerification(user);
    say("অ্যাকাউন্ট তৈরি/লগইন হয়েছে। আপনার ইমেইলে verification link পাঠানো হয়েছে। ইমেইল যাচাই করে এই পেজে ফিরে এসে আবার Submit করুন। Ticket-এর মেয়াদ ২৪ ঘণ্টা।");
    button.disabled=false;return;
   }
   const token=await user.getIdToken(true);
-  const result=await api("completeMemberActivation",[token,verified.activationTicket]);
+  const result=await api("completeMemberActivation",[token,ticket]);
   sessionStorage.removeItem("pbrsbt_activation_ticket");
   say(result.success?"সদস্য অ্যাকাউন্ট সক্রিয় হয়েছে। এখন লগইন করুন।":"Activation সম্পন্ন হয়নি।");
   await signOut(auth);
