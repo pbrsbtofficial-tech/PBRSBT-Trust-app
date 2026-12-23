@@ -598,7 +598,23 @@ function getMemberPhotoForMobile_(mobile){
   if(matches.length!==1) return '';
   const raw=String(matches[0][photoCol]||'').trim();
   const id=(raw.match(/(?:\/d\/|id=)([A-Za-z0-9_-]{10,})/)||[])[1];
-  return id?'https://drive.google.com/uc?export=view&id='+id:raw;
+  if (!raw) return '';
+  // Drive-এর private photo-ও অনুমোদিত সদস্যের জন্য server-side thumbnail হিসেবে পাঠানো হয়।
+  // এতে browser-এ Drive sharing permission-এর কারণে ছবি ভাঙা দেখানোর সমস্যা এড়ানো যায়।
+  if (id) {
+    try {
+      const file=DriveApp.getFileById(id);
+      const thumb=file.getThumbnail();
+      const blob=thumb || (file.getSize()<=2*1024*1024 ? file.getBlob() : null);
+      if (blob) {
+        const mime=blob.getContentType() || 'image/jpeg';
+        if (/^image\//i.test(mime)) return 'data:'+mime+';base64,'+Utilities.base64Encode(blob.getBytes());
+      }
+    } catch (photoError) {
+      console.warn('Member photo could not be read: '+photoError.message);
+    }
+  }
+  return raw;
 }
 
 
