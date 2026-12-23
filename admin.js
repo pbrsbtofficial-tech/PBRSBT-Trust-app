@@ -34,7 +34,8 @@ onAuthStateChanged(auth,async(user)=>{
     const mine=admins.find(a=>String(a.email).toLowerCase()===String(user.email).toLowerCase()&&a.active);
     if(!mine) throw new Error("এই account সক্রিয় Admin তালিকায় নেই।");
     roleLabel.textContent=mine.role;dashboard.classList.remove("admin-hidden");
-    showMessage("Server-side Admin যাচাই সফল।");\n    loadApprovalDashboard(); loadAnnouncements();
+    showMessage("Server-side Admin যাচাই সফল।");
+    loadApprovalDashboard(); loadAnnouncements();
   }catch(e){roleLabel.textContent="Access denied";showMessage(e.message,true);}
 });
 lookupButton.addEventListener("click",async()=>{
