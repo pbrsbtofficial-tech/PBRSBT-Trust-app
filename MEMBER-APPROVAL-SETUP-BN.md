@@ -26,7 +26,7 @@
 3. Apps Script editor-এ `setupCentralAdmin()` একবার Run করে permission authorize করতে হবে। এটি private Admin spreadsheet তৈরি করবে; Sheet Restricted-ই রাখবেন।
 4. Web App deploy করতে হবে **Execute as: Me** দিয়ে। Web App URL access setting নির্বাচন করতে হবে যেন API-তে পৌঁছানো যায়; endpoint public URL হলেও প্রতিটি privileged request-এ Firebase token ও server-side role যাচাই হবে। Public pre-auth endpoint শুধু mobile + one-time code যাচাই করে, এবং rate limit প্রয়োগ করে।
 5. Cloudflare-এ আলাদা Worker তৈরি করে `cloudflare/central-admin-worker.js` deploy করতে হবে; Worker-এর `GAS_URL` secret-এ এই নতুন Central Admin Web App URL বসাতে হবে। Shikshar Alo Worker বা তার `GAS_URL` পরিবর্তন করবেন না।
-6. Firebase-এ email verification চালু/পরীক্ষা করতে হবে। বর্তমান login page-এ email/password signup আছে, কিন্তু activation-ticket flow এখনো UI-তে যুক্ত নয়।
+6. Firebase-এ email verification চালু/পরীক্ষা করতে হবে। Activation UI email verification-এর পরে একবারের ticket দিয়ে Firebase UID-কে সদস্য হিসেবে যুক্ত করে।
 7. Test data দিয়ে code expiry, single-use, wrong-code rate limit, unauthorized Admin denial, revoked Sub-Admin denial এবং member UID binding পরীক্ষা করতে হবে।
 
 ## এখনো অসম্পূর্ণ / গুরুত্বপূর্ণ সীমা
@@ -41,4 +41,4 @@
 - Cloudflare Worker-এর Origin check CORS নিয়ন্ত্রণ মাত্র, authentication নয়। Authorization Apps Script-এ করতে হবে।
 - কোনো Firebase Blaze billing চালু করা হবে না। Firebase Cloud Functions ব্যবহার করা হবে না।
 
-**বর্তমান অবস্থা: backend foundation প্রস্তুত; deployment, API wiring, test এবং live approval এখনো বাকি।**
+**বর্তমান অবস্থা: backend ও frontend source যুক্ত; Apps Script/Worker deployment, `central-admin-config.js`-এ Worker URL বসানো, বাস্তব API test এবং production release এখনো বাকি।**
