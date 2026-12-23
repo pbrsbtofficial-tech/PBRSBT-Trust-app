@@ -329,7 +329,7 @@
 <script>
 // GitHub Pages native frontend -> Cloudflare Worker -> Apps Script JSON API.
 // Set this to your deployed Worker URL after deployment.
-const SHIKSHAR_API_BASE = 'https://YOUR-WORKER-NAME.YOUR-SUBDOMAIN.workers.dev';
+const SHIKSHAR_API_BASE = 'https://shikshar-alo-api.pbrsbtofficial.workers.dev';
 const api = { run: new Proxy({}, {
   get(_target, action) {
     if (action === 'withSuccessHandler') return function(fn) {
