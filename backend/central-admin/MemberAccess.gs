@@ -155,7 +155,7 @@ function completeMemberActivation(idToken, activationTicket) {
   const claims = verifyFirebaseIdToken_(idToken);
   const email = String(claims.email || '').trim().toLowerCase();
   const uid = String(claims.sub || '');
-  if (!uid || !email || claims.email_verified !== 'true') {
+  if (!uid || !email || !(claims.email_verified === true || String(claims.email_verified).toLowerCase() === 'true')) {
     throw new Error('সদস্যের verified Firebase account প্রয়োজন।');
   }
   const ticket = String(activationTicket || '');
