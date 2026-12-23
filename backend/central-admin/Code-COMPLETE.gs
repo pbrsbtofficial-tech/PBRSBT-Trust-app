@@ -510,7 +510,12 @@ function doPost(e) {
       getMemberAccessStatus: function(a) { return getMemberAccessStatus(a[0]); },
       listAdmins: function(a) { return listAdmins(a[0]); },
       createSubAdmin: function(a) { return createSubAdmin(a[0], a[1], a[2]); },
-      setSubAdminActive: function(a) { return setSubAdminActive(a[0], a[1], a[2]); }
+      setSubAdminActive: function(a) { return setSubAdminActive(a[0], a[1], a[2]); },
+      getApprovalDashboard: function(a) { return getApprovalDashboard(a[0], a[1], a[2]); },
+      listAnnouncements: function(a) { return listAnnouncements(a[0]); },
+      publishAnnouncement: function(a) { return publishAnnouncement(a[0], a[1], a[2], a[3]); },
+      deactivateAnnouncement: function(a) { return deactivateAnnouncement(a[0], a[1]); },
+      getActiveAnnouncements: function(a) { return getActiveAnnouncements(a[0]); }
     };
     if (!Object.prototype.hasOwnProperty.call(routes, body.action)) {
       throw new Error('Action not available.');
@@ -594,4 +599,63 @@ function getMemberPhotoForMobile_(mobile){
   const raw=String(matches[0][photoCol]||'').trim();
   const id=(raw.match(/(?:\/d\/|id=)([A-Za-z0-9_-]{10,})/)||[])[1];
   return id?'https://drive.google.com/uc?export=view&id='+id:raw;
+}
+
+
+/* Approval analytics and member announcements */
+const ANNOUNCEMENT_HEADERS = ['id','title','body','active','created_at','created_by','updated_at'];
+function getApprovalDashboard(idToken, fromDate, toDate) {
+  const actor = getVerifiedAdminContext(idToken);
+  requirePermission_(actor, 'members.review');
+  const sh = setupMemberRequests_();
+  const rows = sh.getLastRow() > 1 ? sh.getRange(2,1,sh.getLastRow()-1,MEMBER_REQUEST_HEADERS.length).getValues() : [];
+  const start = fromDate ? new Date(String(fromDate)+'T00:00:00') : new Date(0);
+  const end = toDate ? new Date(String(toDate)+'T23:59:59.999') : new Date('2999-12-31T23:59:59');
+  if (isNaN(start.getTime()) || isNaN(end.getTime())) throw new Error('তারিখ সঠিক নয়।');
+  const approved = rows.filter(r => String(r[3]) === 'APPROVED' && r[5] instanceof Date && r[5] >= start && r[5] <= end)
+    .map(r => ({email:String(r[1]), mobile:String(r[2]), requestedAt:r[4], approvedAt:r[5], approvedBy:String(r[6])}))
+    .sort((a,b)=>b.approvedAt-a.approvedAt);
+  const pending = rows.filter(r=>String(r[3])==='PENDING').length;
+  const today = Utilities.formatDate(new Date(), Session.getScriptTimeZone(), 'yyyy-MM-dd');
+  const todayCount = approved.filter(x=>Utilities.formatDate(x.approvedAt,Session.getScriptTimeZone(),'yyyy-MM-dd')===today).length;
+  return {totalApproved:approved.length,pending:pending,todayApproved:todayCount,history:approved};
+}
+function setupAnnouncements_() {
+  const ss=getAdminSpreadsheet_(); let sh=ss.getSheetByName('Announcements');
+  if(!sh){sh=ss.insertSheet('Announcements');sh.getRange(1,1,1,ANNOUNCEMENT_HEADERS.length).setValues([ANNOUNCEMENT_HEADERS]);sh.setFrozenRows(1);}
+  return sh;
+}
+function listAnnouncements(idToken) {
+  const actor=getVerifiedAdminContext(idToken); requirePermission_(actor,'members.review');
+  const sh=setupAnnouncements_(); if(sh.getLastRow()<2)return [];
+  return sh.getRange(2,1,sh.getLastRow()-1,ANNOUNCEMENT_HEADERS.length).getValues().map(r=>({
+    id:String(r[0]),title:String(r[1]),body:String(r[2]),active:r[3]===true,createdAt:r[4],createdBy:String(r[5]),updatedAt:r[6]
+  })).sort((a,b)=>new Date(b.createdAt)-new Date(a.createdAt));
+}
+function publishAnnouncement(idToken,title,body) {
+  const actor=getVerifiedAdminContext(idToken); requirePermission_(actor,'members.review');
+  title=String(title||'').trim(); body=String(body||'').trim();
+  if(!title||title.length>120||!body||body.length>2000)throw new Error('শিরোনাম (১২০ অক্ষরের মধ্যে) ও ঘোষণা (২০০০ অক্ষরের মধ্যে) লিখুন।');
+  const sh=setupAnnouncements_(), now=new Date(), id=Utilities.getUuid();
+  sh.appendRow([id,title,body,true,now,actor.email,now]);
+  audit_(actor.email,'PUBLISH_ANNOUNCEMENT',id,{title:title});
+  return {success:true,id:id};
+}
+function deactivateAnnouncement(idToken,id) {
+  const actor=getVerifiedAdminContext(idToken); requirePermission_(actor,'members.review');
+  const sh=setupAnnouncements_(); const rows=sh.getLastRow()>1?sh.getRange(2,1,sh.getLastRow()-1,ANNOUNCEMENT_HEADERS.length).getValues():[];
+  for(let i=0;i<rows.length;i++)if(String(rows[i][0])===String(id)){
+    sh.getRange(i+2,4).setValue(false);sh.getRange(i+2,7).setValue(new Date());
+    audit_(actor.email,'DEACTIVATE_ANNOUNCEMENT',String(id),{});return {success:true};
+  }
+  throw new Error('ঘোষণা পাওয়া যায়নি।');
+}
+function getActiveAnnouncements(idToken) {
+  const claims=verifyFirebaseIdToken_(idToken);
+  if(!claims.email||!(claims.email_verified===true||String(claims.email_verified).toLowerCase()==='true'))throw new Error('Verified member login প্রয়োজন।');
+  const sh=setupAnnouncements_(); if(sh.getLastRow()<2)return [];
+  return sh.getRange(2,1,sh.getLastRow()-1,ANNOUNCEMENT_HEADERS.length).getValues()
+    .filter(r=>r[3]===true)
+    .map(r=>({id:String(r[0]),title:String(r[1]),body:String(r[2]),createdAt:r[4]}))
+    .sort((a,b)=>new Date(b.createdAt)-new Date(a.createdAt));
 }
