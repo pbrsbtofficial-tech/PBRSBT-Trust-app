@@ -112,7 +112,7 @@ $("create-password").addEventListener("click", async () => {
     };
     say(friendly[error.code] || error.message || "Password তৈরি করা যায়নি।", true);
   } finally {
-    setBusy(button, false, "Password তৈরি করে Approval Request পাঠান");
+    setBusy(button, false, "Password তৈরি করুন");
   }
 });
 
