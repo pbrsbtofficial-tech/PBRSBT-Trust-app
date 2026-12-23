@@ -82,6 +82,15 @@ function issueMemberActivationCode(idToken, mobile) {
   lock.waitLock(20000);
   try {
     const sh = getAdminSpreadsheet_().getSheetByName('ActivationCodes');
+    // Invalidate any older, still-unused codes for this same mobile.
+    if (sh.getLastRow() > 1) {
+      const prior = sh.getRange(2, 1, sh.getLastRow() - 1, 5).getValues();
+      prior.forEach(function(row, index) {
+        if (String(row[0]) === normalized && !row[4]) {
+          sh.getRange(index + 2, 5).setValue(new Date());
+        }
+      });
+    }
     const raw = Utilities.getUuid().replace(/-/g, '').slice(0, 8);
     const code = String(parseInt(raw, 16) % 100000000).padStart(8, '0');
     const salt = Utilities.getUuid();
@@ -130,6 +139,8 @@ function verifyMemberActivationCode(mobile, activationCode) {
       const ticketSalt = Utilities.getUuid();
       const ticketHash = hashMemberSecret_(ticket + ':' + ticketSalt);
       const ticketExpiry = new Date(Date.now() + MEMBER_ACCESS_CONFIG.TICKET_TTL_MINUTES * 60000);
+      // Consume the human activation code immediately: it can mint only one ticket.
+      sh.getRange(i + 1, 5).setValue(new Date());
       sh.getRange(i + 1, 8, 1, 3).setValues([[ticketHash + ':' + ticketSalt, ticketExpiry, '']]);
       cache.remove(attemptKey);
       return { success: true, activationTicket: ticket, mobile: normalized, expiresAt: ticketExpiry.toISOString() };
@@ -189,7 +200,7 @@ function completeMemberActivation(idToken, activationTicket) {
 function getMemberAccessStatus(idToken) {
   const claims = verifyFirebaseIdToken_(idToken);
   const uid = String(claims.sub || '');
-  if (!uid) return { approved: false };
+  if (!uid || claims.email_verified !== 'true') return { approved: false };
   const ss = getAdminSpreadsheet_();
   const sh = ss.getSheetByName('MemberAccounts');
   if (!sh || sh.getLastRow() < 2) return { approved: false };
