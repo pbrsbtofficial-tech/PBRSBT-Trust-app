@@ -34,16 +34,20 @@ body{min-height:100vh;background:radial-gradient(circle at 12% 10%,#fff0d6,trans
 <form id="auth-form">
 <label for="full-name" id="name-label">আপনার নাম</label>
 <input id="full-name" type="text" autocomplete="name" placeholder="সম্পূর্ণ নাম" hidden>
-<label for="member-mobile">সদস্যপদে থাকা মোবাইল নম্বর</label>
+<label for="member-mobile">সদস্যপদে থাকা মোবাইল নম্বর <span id="mobile-hint">(Approval Request পাঠানোর জন্য)</span></label>
 <input id="member-mobile" type="tel" inputmode="numeric" autocomplete="tel" required placeholder="Member Sheet-এ থাকা ১০ সংখ্যার নম্বর">
 <label for="email">ইমেইল (আপনার নিজের Email)</label>
 <input id="email" type="email" autocomplete="email" required placeholder="আপনার ইমেইল">
 <label for="password">পাসওয়ার্ড</label>
 <input id="password" type="password" autocomplete="current-password" minlength="6" required placeholder="কমপক্ষে ৬ অক্ষর">
+<label for="confirm-password" id="confirm-label" hidden>পাসওয়ার্ড আবার লিখুন</label>
+<input id="confirm-password" type="password" autocomplete="new-password" minlength="6" hidden placeholder="একই পাসওয়ার্ড আবার লিখুন">
+<button id="reset-password" class="auth-switch" type="button">পাসওয়ার্ড ভুলে গেছেন? Reset করুন</button>
 <button id="submit-auth" type="submit">লগইন করুন</button>
 </form>
 <button id="google-login" class="secondary" type="button">Google দিয়ে লগইন / রেজিস্ট্রেশন</button>
 <button id="switch-mode" class="auth-switch" type="button">নতুন সদস্য? অ্যাকাউন্ট তৈরি করুন</button>
+<p class="muted">Admin-এর জন্য আলাদা নিরাপদ প্রবেশ: <a href="admin.html">Central Admin Login</a>। Member password দিয়ে Admin প্রবেশ করা যাবে না।</p>
 <p id="auth-message" class="auth-message" role="status" aria-live="polite"></p>
 <p id="session-status" class="muted">এখন কোনো ব্যবহারকারী লগইন করা নেই।</p>
 <button id="logout" class="secondary" type="button" hidden>লগআউট</button>
