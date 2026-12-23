@@ -184,6 +184,7 @@
       </div>
       <button class="btn green" onclick="continueToAuth()">নির্বাচিত কোর্স নিয়ে পরবর্তী ধাপে যান</button>
       <p class="muted">প্রথমে কোর্স নির্বাচন করুন, তারপর Login অথবা Student Registration করে আবেদন ফর্ম পূরণ করুন।</p>
+      <div id="publicContent"></div>
     </div>
   </section>
 
@@ -287,6 +288,7 @@
       <button class="tab active" onclick="showDashTab('dashMain',this)">Dashboard</button>
       <button class="tab" onclick="showDashTab('dashClasses',this)">Live Classes</button>
       <button class="tab" onclick="showDashTab('dashPassword',this)">Password Change</button>
+      <button class="tab hidden" id="adminContentTab" onclick="showDashTab('dashContent',this);loadAdminContent()">ঘোষণা ও অপশন</button>
     </div>
 
     <div id="dashMain">
@@ -316,6 +318,39 @@
       <label class="field">বর্তমান Password</label><input id="oldPassword" type="password">
       <label class="field">নতুন Password</label><input id="newPassword" type="password">
       <button class="btn" onclick="updatePassword()">Password পরিবর্তন</button>
+    </div>
+    
+    <div id="dashContent" class="hidden">
+      <h2>ঘোষণা ও App Options পরিচালনা</h2>
+      <p class="muted">এখান থেকে শিক্ষার্থীদের জন্য ঘোষণা এবং অ্যাপের নতুন লিংক/অপশন যোগ, পরিবর্তন, প্রকাশ বা মুছে ফেলুন।</p>
+      <div class="card">
+        <h3 id="noticeFormTitle">নতুন ঘোষণা যোগ করুন</h3>
+        <input id="noticeId" type="hidden">
+        <label class="field">শিরোনাম</label><input id="noticeTitle" maxlength="140" placeholder="যেমন: নতুন ব্যাচে ভর্তি চলছে">
+        <label class="field">বিস্তারিত ঘোষণা</label><textarea id="noticeBody" rows="4" placeholder="ঘোষণার বিস্তারিত লিখুন"></textarea>
+        <div class="formgrid">
+          <div><label class="field">প্রকাশের অবস্থা</label><select id="noticeStatus"><option value="Draft">Draft (লুকানো)</option><option value="Published">Published (শিক্ষার্থীরা দেখবে)</option></select></div>
+          <div><label class="field">শুরু (ঐচ্ছিক)</label><input id="noticeStart" type="datetime-local"></div>
+          <div><label class="field">শেষ (ঐচ্ছিক)</label><input id="noticeEnd" type="datetime-local"></div>
+        </div>
+        <button class="btn green" onclick="saveAnnouncement()">ঘোষণা সংরক্ষণ</button>
+        <button class="btn secondary" onclick="resetAnnouncementForm()">নতুন ফর্ম</button>
+        <div id="announcementAdminList"></div>
+      </div>
+      <div class="card">
+        <h3 id="optionFormTitle">নতুন App Option যোগ করুন</h3>
+        <input id="optionId" type="hidden">
+        <label class="field">অপশন / বাটনের নাম</label><input id="optionTitle" maxlength="100" placeholder="যেমন: পরীক্ষার ফলাফল">
+        <label class="field">ছোট বিবরণ</label><textarea id="optionDescription" rows="2" placeholder="এই অপশনটি কী কাজে লাগবে"></textarea>
+        <label class="field">লিংক (ঐচ্ছিক)</label><input id="optionUrl" type="url" placeholder="https://... অথবা /page.html">
+        <div class="formgrid">
+          <div><label class="field">প্রকাশের অবস্থা</label><select id="optionStatus"><option value="Draft">Draft (লুকানো)</option><option value="Published">Published (শিক্ষার্থীরা দেখবে)</option></select></div>
+          <div><label class="field">ক্রম</label><input id="optionSort" type="number" value="0"></div>
+        </div>
+        <button class="btn green" onclick="saveOption()">Option সংরক্ষণ</button>
+        <button class="btn secondary" onclick="resetOptionForm()">নতুন ফর্ম</button>
+        <div id="optionAdminList"></div>
+      </div>
     </div>
 
     <button class="btn red" onclick="doLogout()">Logout</button>
@@ -753,6 +788,7 @@ function renderDashboard(){
   el('dashTitle').textContent=r.role==='Admin'?'Admin Panel':r.role==='Teacher'?'Teacher Panel':'Student Dashboard';
 
   if(r.role==='Admin'){
+    el('adminContentTab').classList.remove('hidden');
     const s=r.stats||{};
     el('stats').innerHTML=[
       ['Students',s.students],['Teachers',s.teachers],
@@ -762,16 +798,93 @@ function renderDashboard(){
     el('adminCreateClass').classList.remove('hidden');
     fillCourseSelect();
   } else if(r.role==='Student'){
+    el('adminContentTab').classList.add('hidden');
     el('stats').innerHTML='';
     el('dashboardContent').innerHTML=studentApplications(r);
     el('adminCreateClass').classList.add('hidden');
   } else {
+    el('adminContentTab').classList.add('hidden');
     el('stats').innerHTML='';
     el('dashboardContent').innerHTML='<p>আপনার Teacher Dashboard-এ স্বাগতম।</p>';
     el('adminCreateClass').classList.remove('hidden');
     fillCourseSelect();
   }
   renderClasses();
+}
+
+
+function renderPublicContent(data){
+  data=data||{};
+  const notices=data.announcements||[], options=data.options||[];
+  let html='';
+  if(notices.length){
+    html+='<div class="card"><h2>📢 গুরুত্বপূর্ণ ঘোষণা</h2>';
+    notices.forEach(n=>{html+='<div class="notice"><h3>'+esc(n.Title)+'</h3><p>'+esc(n.Body)+'</p></div>';});
+    html+='</div>';
+  }
+  if(options.length){
+    html+='<div class="card"><h2>দ্রুত অপশন</h2><div class="tabs">';
+    options.forEach(o=>{
+      const title=esc(o.Title), desc=o.Description?'<p class="muted">'+esc(o.Description)+'</p>':'';
+      const url=String(o.URL||'');
+      html+='<div class="card"><b>'+title+'</b>'+desc+(url?'<a href="'+esc(url)+'" target="_blank" rel="noopener"><button class="btn">খুলুন</button></a>':'')+'</div>';
+    });
+    html+='</div></div>';
+  }
+  el('publicContent').innerHTML=html;
+}
+
+function loadAdminContent(){
+  if(!TOKEN||!CURRENT_USER||CURRENT_USER.role!=='Admin')return;
+  api.run.withSuccessHandler(r=>{
+    if(!r||!r.ok){toast((r&&r.message)||'Admin content লোড হয়নি।','error');return;}
+    const notices=r.announcements||[], options=r.options||[];
+    el('announcementAdminList').innerHTML='<h3>ঘোষণার তালিকা</h3>'+ (notices.length?notices.map(n=>'<div class="notice"><b>'+esc(n.Title)+'</b> <span class="pill">'+esc(n.Status)+'</span><p>'+esc(n.Body)+'</p><button class="btn" onclick="editAnnouncement(\\''+esc(n.ID)+'\\')">Edit</button><button class="btn red" onclick="deleteAnnouncement(\\''+esc(n.ID)+'\\')">Delete</button></div>').join(''):'<p class="muted">এখনও কোনো ঘোষণা নেই।</p>');
+    el('optionAdminList').innerHTML='<h3>Option-এর তালিকা</h3>'+ (options.length?options.map(o=>'<div class="notice"><b>'+esc(o.Title)+'</b> <span class="pill">'+esc(o.Status)+'</span><p>'+esc(o.Description||'')+'</p><button class="btn" onclick="editOption(\\''+esc(o.ID)+'\\')">Edit</button><button class="btn red" onclick="deleteOption(\\''+esc(o.ID)+'\\')">Delete</button></div>').join(''):'<p class="muted">এখনও কোনো Option নেই।</p>');
+    window.SA_ADMIN_CONTENT=r;
+  }).withFailureHandler(e=>toast('Admin content লোড হয়নি: '+(e.message||e),'error')).adminGetContent(TOKEN);
+}
+function resetAnnouncementForm(){
+  ['noticeId','noticeTitle','noticeBody','noticeStart','noticeEnd'].forEach(id=>el(id).value='');
+  el('noticeStatus').value='Draft';el('noticeFormTitle').textContent='নতুন ঘোষণা যোগ করুন';
+}
+function editAnnouncement(id){
+  const n=(window.SA_ADMIN_CONTENT.announcements||[]).find(x=>String(x.ID)===String(id));if(!n)return;
+  el('noticeId').value=n.ID;el('noticeTitle').value=n.Title||'';el('noticeBody').value=n.Body||'';
+  el('noticeStatus').value=n.Status||'Draft';el('noticeStart').value=n.StartAt?new Date(n.StartAt).toISOString().slice(0,16):'';
+  el('noticeEnd').value=n.EndAt?new Date(n.EndAt).toISOString().slice(0,16):'';
+  el('noticeFormTitle').textContent='ঘোষণা Edit করুন';el('dashContent').scrollIntoView({behavior:'smooth'});
+}
+function saveAnnouncement(){
+  const form={id:el('noticeId').value,title:el('noticeTitle').value,body:el('noticeBody').value,status:el('noticeStatus').value,StartAt:el('noticeStart').value,EndAt:el('noticeEnd').value};
+  api.run.withSuccessHandler(r=>{toast(r.message);resetAnnouncementForm();loadAdminContent();loadPublicContent();}).withFailureHandler(e=>toast(e.message,'error')).adminSaveAnnouncement(TOKEN,form);
+}
+function deleteAnnouncement(id){
+  if(!confirm('এই ঘোষণা মুছে ফেলবেন?'))return;
+  api.run.withSuccessHandler(r=>{toast(r.message);loadAdminContent();loadPublicContent();}).withFailureHandler(e=>toast(e.message,'error')).adminDeleteAnnouncement(TOKEN,id);
+}
+function resetOptionForm(){
+  ['optionId','optionTitle','optionDescription','optionUrl'].forEach(id=>el(id).value='');
+  el('optionStatus').value='Draft';el('optionSort').value='0';el('optionFormTitle').textContent='নতুন App Option যোগ করুন';
+}
+function editOption(id){
+  const o=(window.SA_ADMIN_CONTENT.options||[]).find(x=>String(x.ID)===String(id));if(!o)return;
+  el('optionId').value=o.ID;el('optionTitle').value=o.Title||'';el('optionDescription').value=o.Description||'';
+  el('optionUrl').value=o.URL||'';el('optionStatus').value=o.Status||'Draft';el('optionSort').value=o.SortOrder||0;
+  el('optionFormTitle').textContent='App Option Edit করুন';el('dashContent').scrollIntoView({behavior:'smooth'});
+}
+function saveOption(){
+  const form={id:el('optionId').value,title:el('optionTitle').value,description:el('optionDescription').value,url:el('optionUrl').value,status:el('optionStatus').value,sortOrder:el('optionSort').value};
+  api.run.withSuccessHandler(r=>{toast(r.message);resetOptionForm();loadAdminContent();loadPublicContent();}).withFailureHandler(e=>toast(e.message,'error')).adminSaveOption(TOKEN,form);
+}
+function deleteOption(id){
+  if(!confirm('এই Option মুছে ফেলবেন?'))return;
+  api.run.withSuccessHandler(r=>{toast(r.message);loadAdminContent();loadPublicContent();}).withFailureHandler(e=>toast(e.message,'error')).adminDeleteOption(TOKEN,id);
+}
+function loadPublicContent(){
+  api.run.withSuccessHandler(r=>{if(r&&r.ok)renderPublicContent(r);})
+    .withFailureHandler(e=>console.warn('Public content not available yet:',e))
+    .getPublicContent();
 }
 
 function review(id,decision){
@@ -856,6 +969,7 @@ function init(){
     el('paymentQR').src=r.qr;
     renderCourses();
   }).withFailureHandler(e=>toast(e.message,'error')).getPublicData();
+  loadPublicContent();
   el('home').classList.remove('hidden');
 }
 init();
