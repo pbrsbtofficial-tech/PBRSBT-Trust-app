@@ -436,7 +436,7 @@ function getMemberAccessStatus(idToken) {
   const rows = sh.getRange(2, 1, sh.getLastRow() - 1, MEMBER_ACCESS_HEADERS.MemberAccounts.length).getValues();
   for (let i = 0; i < rows.length; i++) {
     if (String(rows[i][0]) === uid && rows[i][3] === true) {
-      return { approved: true, email: String(rows[i][1]), mobile: String(rows[i][2]) };
+      return { approved: true, email: String(rows[i][1]), mobile: String(rows[i][2]), photo: getMemberPhotoForMobile_(String(rows[i][2])) };
     }
   }
   return { approved: false };
@@ -554,4 +554,17 @@ function approveMemberRequest(idToken,uid){
   sh.getRange(row,4,1,4).setValues([['APPROVED',request[4],new Date(),actor.email]]);
   audit_(actor.email,'APPROVE_MEMBER',String(request[2]),{firebaseUid:uid});
   return {success:true};
+}
+
+function getMemberPhotoForMobile_(mobile){
+  const sheet=SpreadsheetApp.openById(MEMBER_ACCESS_CONFIG.MEMBER_SHEET_ID).getSheets().filter(s=>s.getSheetId()===MEMBER_ACCESS_CONFIG.MEMBER_SHEET_GID)[0];
+  if(!sheet) return '';
+  const values=sheet.getDataRange().getDisplayValues(); if(values.length<2) return '';
+  const headers=values[0].map(v=>String(v).trim()), mobileCol=headers.indexOf(MEMBER_ACCESS_CONFIG.MOBILE_HEADER), photoCol=headers.indexOf('Photo');
+  if(mobileCol<0||photoCol<0) return '';
+  const matches=values.slice(1).filter(r=>normalizeMemberMobile_(r[mobileCol])===normalizeMemberMobile_(mobile));
+  if(matches.length!==1) return '';
+  const raw=String(matches[0][photoCol]||'').trim();
+  const id=(raw.match(/(?:\/d\/|id=)([A-Za-z0-9_-]{10,})/)||[])[1];
+  return id?'https://drive.google.com/uc?export=view&id='+id:raw;
 }
