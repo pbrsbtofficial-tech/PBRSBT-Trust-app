@@ -40,7 +40,7 @@ $("google-login").addEventListener("click", async () => {
   try {
     const credential = await signInWithPopup(auth, googleProvider);
     currentUser = credential.user;
-    if (!currentUser.emailVerified) throw new Error("Google account-এর Email verification পাওয়া যায়নি।");
+
     const access = await checkApproval(currentUser);
     if (access && access.approved) {
       location.replace("member-home.html");
