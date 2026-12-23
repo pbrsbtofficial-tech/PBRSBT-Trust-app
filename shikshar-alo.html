@@ -417,26 +417,9 @@ function hideAll(){
 }
 
 function goBack(){
-  const visible=['dashboard','payment','application','auth','home'].find(id=>!el(id).classList.contains('hidden'))||'home';
-  if(visible==='home'){
-    if(window.history.length>1){window.history.back();}
-    return;
-  }
-  if(visible==='dashboard'){
-    hideAll();el('home').classList.remove('hidden');
-    window.scrollTo({top:0,behavior:'smooth'});
-    return;
-  }
-  if(visible==='payment'){
-    if(TOKEN&&CURRENT_USER){loadDashboard();}else{hideAll();el('home').classList.remove('hidden');}
-    return;
-  }
-  if(visible==='application'){
-    if(TOKEN&&CURRENT_USER){loadDashboard();}else{hideAll();el('auth').classList.remove('hidden');showAuth('login');}
-    return;
-  }
-  hideAll();el('home').classList.remove('hidden');
-  window.scrollTo({top:0,behavior:'smooth'});
+  // শিক্ষার আলো থেকে Back করলে সবসময় সদস্য হোমে ফিরবে;
+  // browser history-তে Login page থাকলেও সেখানে ফিরে যাবে না।
+  window.location.href='member-home.html';
 }
 
 function openStudentLogin(){ openRoleLogin('Student'); }
