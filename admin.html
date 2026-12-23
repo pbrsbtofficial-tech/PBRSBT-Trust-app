@@ -76,6 +76,19 @@
       </article>
     </div>
     <section class="admin-card">
+      <h3>সদস্য অনুমোদন</h3>
+      <p class="admin-muted">Member Sheet-এ থাকা মোবাইল নম্বর খুঁজুন। মিল পাওয়া গেলে তথ্য যাচাই করে একবারের Activation Code তৈরি করুন। Code সদস্যকে ফোনে/সরাসরি দিন।</p>
+      <label for="member-mobile">সদস্যের মোবাইল নম্বর</label>
+      <input id="member-mobile" type="tel" inputmode="numeric" autocomplete="tel" placeholder="১০ সংখ্যার মোবাইল নম্বর" style="width:100%;max-width:420px;padding:11px;border:1px solid #d8c6b7;border-radius:8px;font:inherit">
+      <div class="admin-top" style="justify-content:flex-start;margin-top:12px">
+        <button id="member-lookup" class="admin-btn" type="button">সদস্য খুঁজুন</button>
+        <button id="member-issue-code" class="admin-btn secondary" type="button" disabled>Activation Code তৈরি</button>
+      </div>
+      <p id="member-result" class="admin-status" role="status" aria-live="polite"></p>
+      <pre id="member-details" style="white-space:pre-wrap;overflow-wrap:anywhere;background:#faf7f3;padding:12px;border-radius:8px;max-height:320px;overflow:auto"></pre>
+      <p class="admin-muted">সদস্যের ব্যক্তিগত তথ্য কেবল অনুমোদিত Admin-দের জন্য। স্ক্রিনশট/শেয়ার করবেন না।</p>
+    </section>
+    <section class="admin-card">
       <h3>Admin ও Permission</h3>
       <p class="admin-muted">Sub-Admin তৈরি, অনুমতি পরিবর্তন ও access বাতিলের server-side API deploy এবং test না হওয়া পর্যন্ত এই নিয়ন্ত্রণ বন্ধ থাকবে।</p>
       <button class="admin-btn" type="button" disabled>Sub-Admin পরিচালনা (শীঘ্রই)</button>
