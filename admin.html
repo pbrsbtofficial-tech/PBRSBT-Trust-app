@@ -51,7 +51,7 @@
       <span id="role-label" class="admin-pill">Role যাচাই বাকি</span>
     </div>
     <div class="admin-alert">
-      <strong>গুরুত্বপূর্ণ:</strong> এটি Dashboard UI-এর প্রাথমিক সংস্করণ। Google login কাজ করলেও server-side Admin API এখনো Apps Script-এ deploy ও সংযুক্ত হয়নি। তাই নিচের পরিসংখ্যান ও ব্যবস্থাপনা এখনো Live Data নয়; কোনো সদস্যের তথ্য দেখানো বা পরিবর্তন করা হচ্ছে না।
+      <strong>নিরাপত্তা:</strong> এই ড্যাশবোর্ডে প্রবেশের আগে সার্ভার Firebase পরিচয় ও Admin অনুমতি যাচাই করে। সদস্য অনুমোদনের জন্য নিচের Pending Member Approval অংশ ব্যবহার করুন। অন্যান্য হিসাব, শিক্ষা ও রিপোর্ট মডিউল এই Central Admin API-তে এখনও যুক্ত নয়।
     </div>
     <div class="admin-grid">
       <article class="admin-card">
@@ -101,10 +101,10 @@
     </section>
     <section class="admin-card">
       <h3>নিরাপত্তা ও Audit Log</h3>
-      <p class="admin-muted">সার্ভার-যাচাইকৃত Admin role ও audit log সংযোগের অপেক্ষায়।</p>
+      <p class="admin-muted">Admin role ও কার্যকলাপের Audit Log সার্ভারে সংরক্ষিত হয়।</p>
     </section>
   </section>
-  <p class="admin-footer"><a href="index.html">← মূল ওয়েবসাইটে ফিরুন</a> · এই পৃষ্ঠা শুধু GitHub branch-এ; প্রকাশিত production system নয়।</p>
+  <p class="admin-footer"><a href="index.html">← মূল ওয়েবসাইটে ফিরুন</a> · সদস্য অনুমোদন ও Admin access সার্ভার দ্বারা যাচাই করা হয়।</p>
 </main>
 <script type="module" src="admin.js"></script>
 </body>
