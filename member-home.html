@@ -16,7 +16,7 @@
 .notice{background:#fff0d8;border-radius:12px;padding:13px;margin-top:18px;line-height:1.6}
 @keyframes fadein{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-</style>
+.notice-modal{position:fixed;inset:0;background:#0b1b32b8;display:none;place-items:center;padding:18px;z-index:1000}.notice-modal.open{display:grid}.notice-dialog{width:min(520px,100%);max-height:82vh;overflow:auto;background:#fff;border-radius:20px;padding:24px;box-shadow:0 24px 70px #07162c55;border-top:5px solid #0f9d91}.notice-dialog h2{color:#142b4a;margin-top:0}.notice-item{padding:14px 0;border-bottom:1px solid #e3eaf2;line-height:1.65}.notice-item:last-child{border-bottom:0}.notice-close{border:0;border-radius:10px;padding:11px 18px;background:#142b4a;color:white;font:inherit;cursor:pointer;width:100%;margin-top:14px}@media(prefers-reduced-motion:no-preference){.notice-dialog{animation:fadein .25s ease}}\n</style>
 </head>
 <body>
 <header class="hero"><h1>সনাতন ট্রাস্ট — সদস্য পরিষেবা</h1><p>আপনার প্রয়োজনীয় বিভাগ বেছে নিন</p></header>
@@ -37,5 +37,5 @@
 <p id="access-notice" class="notice" role="status" aria-live="polite">সার্ভার থেকে সদস্য অনুমোদন যাচাই হচ্ছে…</p>
 <p class="notice"><strong>নোট:</strong> এই পৃষ্ঠার লগইন-গেট শুধু ওয়েবসাইটের প্রবেশপথ নিয়ন্ত্রণ করে। Digital ID Card-এর আলাদা Apps Script URL-এ সার্ভার-সাইড সদস্য যাচাই এখনও সম্পন্ন হয়নি; তাই সেখানে ব্যক্তিগত তথ্যের নিরাপত্তা নিশ্চিত বলে দাবি করা হচ্ছে না। পুরোনো আবেদন ও ID Card কোড পরিবর্তন করা হয়নি।</p>
 </main>
-<script type="module" src="member-home.js"></script>
+<div id="announcement-modal" class="notice-modal" role="dialog" aria-modal="true" aria-labelledby="announcement-heading"><section class="notice-dialog"><h2 id="announcement-heading">📢 ট্রাস্টের ঘোষণা</h2><div id="announcement-items"></div><button id="announcement-close" class="notice-close" type="button">বুঝেছি</button></section></div>\n<script type="module" src="member-home.js"></script>
 </body></html>
