@@ -1,0 +1,503 @@
+
+
+/************************************************************
+ * INCLUDED SOURCE: backend/central-admin/Code.gs
+ ************************************************************/
+
+/**
+ * PBRSBT Central Admin — Google Apps Script backend foundation
+ *
+ * IMPORTANT:
+ * - This is a NEW, separate project. Do not paste into either legacy project.
+ * - Run setupCentralAdmin() manually once from this project.
+ * - Deploy only after reviewing the companion setup guide and testing.
+ * - Firebase ID tokens are checked server-side through Google's tokeninfo endpoint.
+ *   This is suitable as a lightweight Spark-compatible bootstrap, but should be
+ *   monitored for quota/availability and is not a substitute for a dedicated
+ *   production identity-verification service.
+ */
+
+const CENTRAL_ADMIN_CONFIG = Object.freeze({
+  FIREBASE_PROJECT_ID: 'sanatan-trust-app',
+  PRIMARY_ADMINS: [
+    'pbrsbtofficial@gmail.com',
+    'sanjoyartofliving@gmail.com'
+  ],
+  SPREADSHEET_PROPERTY: 'CENTRAL_ADMIN_SPREADSHEET_ID',
+  TOKENINFO_URL: 'https://oauth2.googleapis.com/tokeninfo?id_token='
+});
+
+const ADMIN_HEADERS = {
+  Admins: ['email', 'role', 'active', 'permissions_json', 'created_at', 'created_by', 'updated_at'],
+  AuditLog: ['timestamp', 'actor_email', 'action', 'target_email', 'details_json'],
+  Settings: ['key', 'value', 'updated_at']
+};
+
+const DEFAULT_PERMISSIONS = [
+  'members.view',
+  'members.review',
+  'education.view',
+  'education.manage',
+  'donations.view',
+  'donations.manage',
+  'events.manage',
+  'reports.view',
+  'admins.manage'
+];
+
+function setupCentralAdmin() {
+  const props = PropertiesService.getScriptProperties();
+  let id = props.getProperty(CENTRAL_ADMIN_CONFIG.SPREADSHEET_PROPERTY);
+  let ss;
+
+  if (id) {
+    ss = SpreadsheetApp.openById(id);
+  } else {
+    ss = SpreadsheetApp.create('PBRSBT Central Admin — Private');
+    props.setProperty(CENTRAL_ADMIN_CONFIG.SPREADSHEET_PROPERTY, ss.getId());
+  }
+
+  Object.keys(ADMIN_HEADERS).forEach(function(name) {
+    let sheet = ss.getSheetByName(name);
+    if (!sheet) sheet = ss.insertSheet(name);
+    if (sheet.getLastRow() === 0) {
+      sheet.getRange(1, 1, 1, ADMIN_HEADERS[name].length)
+        .setValues([ADMIN_HEADERS[name]]);
+      sheet.setFrozenRows(1);
+    }
+  });
+
+  const admins = ss.getSheetByName('Admins');
+  const existing = admins.getLastRow() > 1
+    ? admins.getRange(2, 1, admins.getLastRow() - 1, 1).getDisplayValues().flat()
+    : [];
+
+  CENTRAL_ADMIN_CONFIG.PRIMARY_ADMINS.forEach(function(email) {
+    if (existing.indexOf(email) === -1) {
+      admins.appendRow([
+        email, 'PRIMARY_ADMIN', true,
+        JSON.stringify(DEFAULT_PERMISSIONS),
+        new Date(), 'SYSTEM_BOOTSTRAP', new Date()
+      ]);
+    }
+  });
+
+  audit_('SYSTEM_BOOTSTRAP', 'setupCentralAdmin', '', {
+    spreadsheetId: ss.getId()
+  });
+  return 'Central Admin spreadsheet ready: ' + ss.getUrl();
+}
+
+/**
+ * Call this from a server-side Apps Script function, never trust a role sent
+ * by the browser. The token audience, issuer, expiry and verified email are
+ * checked before reading the role table.
+ */
+function getVerifiedAdminContext(idToken) {
+  const claims = verifyFirebaseIdToken_(idToken);
+  const email = String(claims.email || '').toLowerCase();
+  if (!email || claims.email_verified !== 'true') {
+    throw new Error('A verified Google/Firebase email is required.');
+  }
+
+  const ss = getAdminSpreadsheet_();
+  const sheet = ss.getSheetByName('Admins');
+  if (!sheet || sheet.getLastRow() < 2) throw new Error('Admin setup is incomplete.');
+
+  const rows = sheet.getRange(2, 1, sheet.getLastRow() - 1, ADMIN_HEADERS.Admins.length).getValues();
+  for (let i = 0; i < rows.length; i++) {
+    if (String(rows[i][0]).toLowerCase() === email && rows[i][2] === true) {
+      return {
+        email: email,
+        role: String(rows[i][1]),
+        permissions: JSON.parse(rows[i][3] || '[]')
+      };
+    }
+  }
+  throw new Error('এই অ্যাকাউন্টের Central Admin access নেই।');
+}
+
+function verifyFirebaseIdToken_(idToken) {
+  if (!idToken || typeof idToken !== 'string') throw new Error('Missing Firebase ID token.');
+
+  const response = UrlFetchApp.fetch(
+    CENTRAL_ADMIN_CONFIG.TOKENINFO_URL + encodeURIComponent(idToken),
+    { muteHttpExceptions: true }
+  );
+  if (response.getResponseCode() !== 200) throw new Error('Firebase token verification failed.');
+
+  const claims = JSON.parse(response.getContentText());
+  const now = Math.floor(Date.now() / 1000);
+  if (claims.aud !== CENTRAL_ADMIN_CONFIG.FIREBASE_PROJECT_ID) throw new Error('Invalid token audience.');
+  if (claims.iss !== 'https://securetoken.google.com/' + CENTRAL_ADMIN_CONFIG.FIREBASE_PROJECT_ID) {
+    throw new Error('Invalid token issuer.');
+  }
+  if (!claims.sub || Number(claims.exp) <= now || Number(claims.iat) > now + 60) {
+    throw new Error('Expired or invalid Firebase token.');
+  }
+  return claims;
+}
+
+function listAdmins(idToken) {
+  const actor = getVerifiedAdminContext(idToken);
+  requirePermission_(actor, 'admins.manage');
+  const sheet = getAdminSpreadsheet_().getSheetByName('Admins');
+  if (sheet.getLastRow() < 2) return [];
+  return sheet.getRange(2, 1, sheet.getLastRow() - 1, ADMIN_HEADERS.Admins.length)
+    .getValues()
+    .map(function(r) {
+      return {
+        email: r[0], role: r[1], active: r[2] === true,
+        permissions: JSON.parse(r[3] || '[]'),
+        createdAt: r[4]
+      };
+    });
+}
+
+function createSubAdmin(idToken, email, permissions) {
+  const actor = getVerifiedAdminContext(idToken);
+  if (actor.role !== 'PRIMARY_ADMIN') throw new Error('শুধু Primary Admin Sub-Admin তৈরি করতে পারবেন.');
+
+  email = String(email || '').trim().toLowerCase();
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) throw new Error('সঠিক email দিন।');
+  if (CENTRAL_ADMIN_CONFIG.PRIMARY_ADMINS.indexOf(email) !== -1) {
+    throw new Error('এই email Primary Admin allowlist-এ আছে।');
+  }
+
+  const allowed = DEFAULT_PERMISSIONS.filter(function(p) { return p !== 'admins.manage'; });
+  const selected = Array.isArray(permissions)
+    ? permissions.filter(function(p) { return allowed.indexOf(p) !== -1; })
+    : [];
+  const lock = LockService.getScriptLock();
+  lock.waitLock(20000);
+  try {
+    const sheet = getAdminSpreadsheet_().getSheetByName('Admins');
+    const rows = sheet.getLastRow() > 1
+      ? sheet.getRange(2, 1, sheet.getLastRow() - 1, 3).getValues()
+      : [];
+    const found = rows.some(function(r) { return String(r[0]).toLowerCase() === email; });
+    if (found) throw new Error('এই email আগে থেকেই তালিকায় আছে।');
+    sheet.appendRow([email, 'SUB_ADMIN', true, JSON.stringify(selected), new Date(), actor.email, new Date()]);
+    audit_(actor.email, 'CREATE_SUB_ADMIN', email, { permissions: selected });
+    return { success: true };
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+function setSubAdminActive(idToken, email, active) {
+  const actor = getVerifiedAdminContext(idToken);
+  if (actor.role !== 'PRIMARY_ADMIN') throw new Error('শুধু Primary Admin এই কাজ করতে পারবেন.');
+  email = String(email || '').trim().toLowerCase();
+  const sheet = getAdminSpreadsheet_().getSheetByName('Admins');
+  if (sheet.getLastRow() < 2) throw new Error('কোনো Admin পাওয়া যায়নি।');
+  const rows = sheet.getRange(2, 1, sheet.getLastRow() - 1, 2).getValues();
+  for (let i = 0; i < rows.length; i++) {
+    if (String(rows[i][0]).toLowerCase() === email && rows[i][1] === 'SUB_ADMIN') {
+      sheet.getRange(i + 2, 3).setValue(active === true);
+      sheet.getRange(i + 2, 7).setValue(new Date());
+      audit_(actor.email, active === true ? 'ACTIVATE_SUB_ADMIN' : 'REVOKE_SUB_ADMIN', email, {});
+      return { success: true };
+    }
+  }
+  throw new Error('Sub-Admin পাওয়া যায়নি।');
+}
+
+function requirePermission_(actor, permission) {
+  if (actor.role === 'PRIMARY_ADMIN') return;
+  if (actor.permissions.indexOf(permission) === -1) throw new Error('এই কাজের অনুমতি নেই।');
+}
+
+function getAdminSpreadsheet_() {
+  const id = PropertiesService.getScriptProperties()
+    .getProperty(CENTRAL_ADMIN_CONFIG.SPREADSHEET_PROPERTY);
+  if (!id) throw new Error('প্রথমে setupCentralAdmin() চালান।');
+  return SpreadsheetApp.openById(id);
+}
+
+function audit_(actor, action, target, details) {
+  const ss = getAdminSpreadsheet_();
+  const sheet = ss.getSheetByName('AuditLog');
+  if (sheet) sheet.appendRow([new Date(), actor, action, target, JSON.stringify(details || {})]);
+}
+
+
+
+/************************************************************
+ * INCLUDED SOURCE: backend/central-admin/MemberAccess.gs
+ ************************************************************/
+
+/**
+ * Member approval and one-time activation foundation.
+ * Keep this file in the NEW Central Admin Apps Script project only.
+ * It does not modify either legacy Member Application or Digital ID project.
+ *
+ * Depends on helpers in Code.gs:
+ * getVerifiedAdminContext, verifyFirebaseIdToken_, getAdminSpreadsheet_, audit_
+ */
+const MEMBER_ACCESS_CONFIG = Object.freeze({
+  MEMBER_SHEET_ID: '1ULT5Fenc0iOYN0lR1R9dYwzd6JErZzX4ji-2tc489Y',
+  MEMBER_SHEET_GID: 0,
+  MOBILE_HEADER: 'Mobile No',
+  CODE_TTL_HOURS: 24,
+  TICKET_TTL_MINUTES: 10,
+  MAX_CODE_ATTEMPTS_PER_WINDOW: 5
+});
+
+const MEMBER_ACCESS_HEADERS = {
+  ActivationCodes: ['mobile', 'code_hash', 'salt', 'expires_at', 'consumed_at', 'created_at', 'created_by', 'ticket_hash', 'ticket_expires_at', 'ticket_consumed_at'],
+  MemberAccounts: ['firebase_uid', 'email', 'mobile', 'active', 'activated_at', 'activation_by']
+};
+
+function setupMemberAccess_() {
+  const ss = getAdminSpreadsheet_();
+  Object.keys(MEMBER_ACCESS_HEADERS).forEach(function(name) {
+    let sh = ss.getSheetByName(name);
+    if (!sh) sh = ss.insertSheet(name);
+    if (sh.getLastRow() === 0) {
+      sh.getRange(1, 1, 1, MEMBER_ACCESS_HEADERS[name].length)
+        .setValues([MEMBER_ACCESS_HEADERS[name]]);
+      sh.setFrozenRows(1);
+    }
+  });
+  return 'Member access tables ready.';
+}
+
+function findMemberForApproval(idToken, mobile) {
+  const actor = getVerifiedAdminContext(idToken);
+  requirePermission_(actor, 'members.review');
+  const normalized = normalizeMemberMobile_(mobile);
+  if (normalized.length < 10) throw new Error('সঠিক মোবাইল নম্বর দিন।');
+
+  const sheet = SpreadsheetApp.openById(MEMBER_ACCESS_CONFIG.MEMBER_SHEET_ID)
+    .getSheets().filter(function(s) {
+      return s.getSheetId() === MEMBER_ACCESS_CONFIG.MEMBER_SHEET_GID;
+    })[0];
+  if (!sheet) throw new Error('Member Sheet tab পাওয়া যায়নি।');
+
+  const values = sheet.getDataRange().getDisplayValues();
+  if (values.length < 2) return { found: false };
+  const headers = values[0].map(function(v) { return String(v).trim(); });
+  const mobileCol = headers.indexOf(MEMBER_ACCESS_CONFIG.MOBILE_HEADER);
+  if (mobileCol < 0) throw new Error('Member Sheet-এ Mobile No header পাওয়া যায়নি।');
+
+  const matches = [];
+  for (let r = 1; r < values.length; r++) {
+    if (normalizeMemberMobile_(values[r][mobileCol]) === normalized) {
+      const record = {};
+      headers.forEach(function(h, i) {
+        if (h) record[h] = values[r][i];
+      });
+      matches.push({ rowNumber: r + 1, details: record });
+    }
+  }
+  audit_(actor.email, 'MEMBER_LOOKUP', normalized, { matchCount: matches.length });
+  return { found: matches.length > 0, matches: matches };
+}
+
+function issueMemberActivationCode(idToken, mobile) {
+  const actor = getVerifiedAdminContext(idToken);
+  requirePermission_(actor, 'members.review');
+  const normalized = normalizeMemberMobile_(mobile);
+  if (normalized.length < 10) throw new Error('সঠিক মোবাইল নম্বর দিন.');
+
+  const lookup = findMemberForApproval(idToken, normalized);
+  if (!lookup.found || lookup.matches.length !== 1) {
+    throw new Error('এই নম্বরে একটিমাত্র Member Sheet record নিশ্চিত করা যায়নি।');
+  }
+
+  setupMemberAccess_();
+  const lock = LockService.getScriptLock();
+  lock.waitLock(20000);
+  try {
+    const sh = getAdminSpreadsheet_().getSheetByName('ActivationCodes');
+    // Invalidate any older, still-unused codes for this same mobile.
+    if (sh.getLastRow() > 1) {
+      const prior = sh.getRange(2, 1, sh.getLastRow() - 1, 5).getValues();
+      prior.forEach(function(row, index) {
+        if (String(row[0]) === normalized && !row[4]) {
+          sh.getRange(index + 2, 5).setValue(new Date());
+        }
+      });
+    }
+    const raw = Utilities.getUuid().replace(/-/g, '').slice(0, 8);
+    const code = String(parseInt(raw, 16) % 100000000).padStart(8, '0');
+    const salt = Utilities.getUuid();
+    const digest = hashMemberSecret_(normalized + ':' + code + ':' + salt);
+    const expires = new Date(Date.now() + MEMBER_ACCESS_CONFIG.CODE_TTL_HOURS * 3600000);
+    sh.appendRow([normalized, digest, salt, expires, '', new Date(), actor.email, '', '', '']);
+    audit_(actor.email, 'ISSUE_MEMBER_ACTIVATION_CODE', normalized, { expiresAt: expires.toISOString() });
+    // Display this code once to the authorized Admin and deliver it offline.
+    return { success: true, mobile: normalized, activationCode: code, expiresAt: expires.toISOString() };
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+/**
+ * Public pre-auth step. A correct code is exchanged for a short-lived ticket.
+ * The ticket is bound to the mobile and can be consumed once after Firebase
+ * account creation. Do not log or store the returned ticket in browser storage.
+ */
+function verifyMemberActivationCode(mobile, activationCode) {
+  const normalized = normalizeMemberMobile_(mobile);
+  const code = String(activationCode || '').replace(/\D/g, '');
+  if (normalized.length < 10 || code.length !== 8) throw new Error('মোবাইল বা activation code সঠিক নয়।');
+
+  const cache = CacheService.getScriptCache();
+  const attemptKey = 'member-code-attempt:' + hashMemberSecret_(normalized).slice(0, 24);
+  const attempts = Number(cache.get(attemptKey) || 0);
+  if (attempts >= MEMBER_ACCESS_CONFIG.MAX_CODE_ATTEMPTS_PER_WINDOW) {
+    throw new Error('অনেকবার চেষ্টা হয়েছে। কিছুক্ষণ পরে আবার চেষ্টা করুন।');
+  }
+  cache.put(attemptKey, String(attempts + 1), 900);
+
+  setupMemberAccess_();
+  const lock = LockService.getScriptLock();
+  lock.waitLock(20000);
+  try {
+    const sh = getAdminSpreadsheet_().getSheetByName('ActivationCodes');
+    const rows = sh.getDataRange().getValues();
+    for (let i = rows.length - 1; i >= 1; i--) {
+      const r = rows[i];
+      if (String(r[0]) !== normalized || r[4]) continue;
+      if (!(r[3] instanceof Date) || r[3].getTime() <= Date.now()) continue;
+      if (hashMemberSecret_(normalized + ':' + code + ':' + String(r[2])) !== String(r[1])) continue;
+
+      const ticket = Utilities.getUuid() + Utilities.getUuid();
+      const ticketSalt = Utilities.getUuid();
+      const ticketHash = hashMemberSecret_(ticket + ':' + ticketSalt);
+      const ticketExpiry = new Date(Date.now() + MEMBER_ACCESS_CONFIG.TICKET_TTL_MINUTES * 60000);
+      // Consume the human activation code immediately: it can mint only one ticket.
+      sh.getRange(i + 1, 5).setValue(new Date());
+      sh.getRange(i + 1, 8, 1, 3).setValues([[ticketHash + ':' + ticketSalt, ticketExpiry, '']]);
+      cache.remove(attemptKey);
+      return { success: true, activationTicket: ticket, mobile: normalized, expiresAt: ticketExpiry.toISOString() };
+    }
+  } finally {
+    lock.releaseLock();
+  }
+  throw new Error('মোবাইল বা activation code সঠিক নয়, অথবা code-এর মেয়াদ শেষ।');
+}
+
+function completeMemberActivation(idToken, activationTicket) {
+  const claims = verifyFirebaseIdToken_(idToken);
+  const email = String(claims.email || '').trim().toLowerCase();
+  const uid = String(claims.sub || '');
+  if (!uid || !email || claims.email_verified !== 'true') {
+    throw new Error('সদস্যের verified Firebase account প্রয়োজন।');
+  }
+  const ticket = String(activationTicket || '');
+  if (ticket.length < 40) throw new Error('Activation ticket সঠিক নয়.');
+
+  setupMemberAccess_();
+  const lock = LockService.getScriptLock();
+  lock.waitLock(20000);
+  try {
+    const codes = getAdminSpreadsheet_().getSheetByName('ActivationCodes');
+    const rows = codes.getDataRange().getValues();
+    let mobile = '';
+    for (let i = rows.length - 1; i >= 1; i--) {
+      const r = rows[i];
+      if (r[9]) continue;
+      if (!(r[8] instanceof Date) || r[8].getTime() <= Date.now()) continue;
+      const stored = String(r[7] || '').split(':');
+      if (stored.length !== 2) continue;
+      if (hashMemberSecret_(ticket + ':' + stored[1]) === stored[0]) {
+        mobile = String(r[0]);
+        codes.getRange(i + 1, 10).setValue(new Date());
+        break;
+      }
+    }
+    if (!mobile) throw new Error('Activation ticket মেয়াদোত্তীর্ণ বা ব্যবহার করা হয়েছে।');
+
+    const accounts = getAdminSpreadsheet_().getSheetByName('MemberAccounts');
+    const accountRows = accounts.getDataRange().getValues();
+    for (let j = 1; j < accountRows.length; j++) {
+      if (String(accountRows[j][0]) === uid || String(accountRows[j][2]) === mobile) {
+        throw new Error('এই Firebase account বা mobile আগে থেকেই যুক্ত আছে।');
+      }
+    }
+    accounts.appendRow([uid, email, mobile, true, new Date(), 'ACTIVATION_CODE']);
+    audit_(email, 'MEMBER_ACTIVATED', mobile, { firebaseUid: uid });
+    return { success: true };
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+function getMemberAccessStatus(idToken) {
+  const claims = verifyFirebaseIdToken_(idToken);
+  const uid = String(claims.sub || '');
+  if (!uid || claims.email_verified !== 'true') return { approved: false };
+  const ss = getAdminSpreadsheet_();
+  const sh = ss.getSheetByName('MemberAccounts');
+  if (!sh || sh.getLastRow() < 2) return { approved: false };
+  const rows = sh.getRange(2, 1, sh.getLastRow() - 1, MEMBER_ACCESS_HEADERS.MemberAccounts.length).getValues();
+  for (let i = 0; i < rows.length; i++) {
+    if (String(rows[i][0]) === uid && rows[i][3] === true) {
+      return { approved: true, email: String(rows[i][1]), mobile: String(rows[i][2]) };
+    }
+  }
+  return { approved: false };
+}
+
+function normalizeMemberMobile_(value) {
+  const digits = String(value || '')
+    .replace(/[০-৯]/g, function(d) { return String('০১২৩৪৫৬৭৮৯'.indexOf(d)); })
+    .replace(/\D/g, '');
+  return digits.length > 10 ? digits.slice(-10) : digits;
+}
+
+function hashMemberSecret_(value) {
+  const bytes = Utilities.computeDigest(
+    Utilities.DigestAlgorithm.SHA_256,
+    String(value),
+    Utilities.Charset.UTF_8
+  );
+  return bytes.map(function(b) {
+    const v = (b < 0 ? b + 256 : b).toString(16);
+    return v.length === 1 ? '0' + v : v;
+  }).join('');
+}
+
+
+
+/************************************************************
+ * INCLUDED SOURCE: backend/central-admin/Api.gs
+ ************************************************************/
+
+/**
+ * JSON API router for the NEW Central Admin Apps Script project.
+ * Copy into that same project with Code.gs and MemberAccess.gs.
+ * The legacy Member Application and Digital ID projects are not involved.
+ */
+function doPost(e) {
+  try {
+    var body = JSON.parse((e && e.postData && e.postData.contents) || '{}');
+    if (!body || typeof body.action !== 'string' || !Array.isArray(body.args)) {
+      throw new Error('Invalid request.');
+    }
+    var routes = {
+      findMemberForApproval: function(a) { return findMemberForApproval(a[0], a[1]); },
+      issueMemberActivationCode: function(a) { return issueMemberActivationCode(a[0], a[1]); },
+      verifyMemberActivationCode: function(a) { return verifyMemberActivationCode(a[0], a[1]); },
+      completeMemberActivation: function(a) { return completeMemberActivation(a[0], a[1]); },
+      getMemberAccessStatus: function(a) { return getMemberAccessStatus(a[0]); },
+      listAdmins: function(a) { return listAdmins(a[0]); },
+      createSubAdmin: function(a) { return createSubAdmin(a[0], a[1], a[2]); },
+      setSubAdminActive: function(a) { return setSubAdminActive(a[0], a[1], a[2]); }
+    };
+    if (!Object.prototype.hasOwnProperty.call(routes, body.action)) {
+      throw new Error('Action not available.');
+    }
+    var result = routes[body.action](body.args);
+    return ContentService.createTextOutput(JSON.stringify({ ok: true, data: result }))
+      .setMimeType(ContentService.MimeType.JSON);
+  } catch (err) {
+    return ContentService.createTextOutput(JSON.stringify({
+      ok: false,
+      message: (err && err.message) ? err.message : 'Server error.'
+    })).setMimeType(ContentService.MimeType.JSON);
+  }
+}
