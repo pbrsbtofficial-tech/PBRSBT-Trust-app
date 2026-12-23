@@ -89,6 +89,12 @@
       <p class="admin-muted">সদস্যের ব্যক্তিগত তথ্য কেবল অনুমোদিত Admin-দের জন্য। স্ক্রিনশট/শেয়ার করবেন না।</p>
     </section>
     <section class="admin-card">
+      <h3>Pending Member Approval</h3>
+      <p class="admin-muted">Email verification সম্পন্ন সদস্যদের অনুরোধ এখানে দেখা যাবে। Sheet-এর Photo কেবল Admin-এর জন্য দেখানো হবে।</p>
+      <button id="pending-refresh" class="admin-btn" type="button">Pending Request দেখুন</button>
+      <div id="pending-list" aria-live="polite"></div>
+    </section>
+    <section class="admin-card">
       <h3>Admin ও Permission</h3>
       <p class="admin-muted">Sub-Admin তৈরি, অনুমতি পরিবর্তন ও access বাতিলের server-side API deploy এবং test না হওয়া পর্যন্ত এই নিয়ন্ত্রণ বন্ধ থাকবে।</p>
       <button class="admin-btn" type="button" disabled>Sub-Admin পরিচালনা (শীঘ্রই)</button>
