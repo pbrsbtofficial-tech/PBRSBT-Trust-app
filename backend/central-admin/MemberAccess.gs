@@ -108,7 +108,7 @@ function issueMemberActivationCode(idToken, mobile) {
 /**
  * Public pre-auth step. A correct code is exchanged for a short-lived, single-use ticket (24-hour window to allow email verification).
  * The ticket is bound to the mobile and can be consumed once after Firebase
- * account creation. Do not log or store the returned ticket in browser storage.
+ * account creation. The frontend temporarily keeps the ticket in sessionStorage so the member can return after email verification; avoid localStorage and never log or transmit it elsewhere.
  */
 function verifyMemberActivationCode(mobile, activationCode) {
   const normalized = normalizeMemberMobile_(mobile);
