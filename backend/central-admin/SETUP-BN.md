@@ -40,3 +40,4 @@
 - কোনো অবস্থাতেই Firebase Blaze billing চালু করবেন না।
 
 **গুরুত্বপূর্ণ:** এই কোডটি GitHub-এ রাখা হয়েছে মাত্র। Google Apps Script-এ স্বয়ংক্রিয়ভাবে তৈরি বা deploy হয়নি, কারণ এই সংযোগে আপনার Google Apps Script অ্যাকাউন্টে deploy করার অনুমতি নেই।
+\n\nসদস্য অনুমোদন workflow-এর জন্য `Code-COMPLETE.gs` এবং `MEMBER-APPROVAL-SETUP-BN.md` দেখুন।
