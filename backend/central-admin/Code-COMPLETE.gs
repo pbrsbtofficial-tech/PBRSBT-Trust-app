@@ -549,7 +549,10 @@ function requestMemberApproval(idToken,mobile){
   if(count!==1) throw new Error(count?'একাধিক মিল পাওয়া গেছে; Admin-এর সাহায্য নিন।':'এই মোবাইল নম্বর Member Sheet-এ নেই।');
   const sh=setupMemberRequests_(), rows=sh.getDataRange().getValues();
   for(let i=1;i<rows.length;i++){
-    if(String(rows[i][0])===uid && String(rows[i][3])==='PENDING') return {success:true,status:'PENDING'};
+    if(String(rows[i][0])===uid && String(rows[i][3])==='PENDING') {
+      if(String(rows[i][2])!==normalized) throw new Error('এই Google account-এর জন্য অন্য Mobile Number দিয়ে আবেদন Pending আছে। Admin-এর সাহায্য নিন।');
+      return {success:true,status:'PENDING'};
+    }
     if(String(rows[i][2])===normalized && String(rows[i][3])==='APPROVED') throw new Error('এই মোবাইল নম্বরের সদস্য অ্যাকাউন্ট ইতিমধ্যে যুক্ত আছে।');
   }
   sh.appendRow([uid,email,normalized,'PENDING',new Date(),'','']);
