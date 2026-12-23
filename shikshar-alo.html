@@ -3,41 +3,29 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#7b1d1d">
+<meta name="theme-color" content="#102d50">
 <title>শিক্ষার আলো | পশ্চিমবঙ্গ রাজ্য সনাতন ব্রাহ্মণ ট্রাস্ট</title>
-<link rel="stylesheet" href="style.css">
 <style>
-.education-hero{background:linear-gradient(135deg,#542020,#a84b21);padding:30px 18px}
-.education-wrap{width:min(1180px,100%);margin:20px auto;padding:0 12px}
-.education-frame-panel{background:#fff;border:1px solid #ead8c8;border-radius:16px;padding:12px;box-shadow:0 8px 28px #5b2a1512}
-.education-frame{display:block;width:100%;height:calc(100vh - 230px);min-height:650px;border:0;border-radius:10px;background:#fff}
-.education-actions{display:flex;flex-wrap:wrap;gap:10px;margin:12px 0 18px}
-.education-hint{font-size:14px;color:#66574e;margin:8px 4px 2px}
-@media(max-width:600px){.education-frame{height:calc(100vh - 190px);min-height:620px}}
+*{box-sizing:border-box}
+html,body{margin:0;width:100%;min-height:100%;background:#f3f6fb;font-family:Arial,"Noto Sans Bengali",sans-serif}
+.app-shell{width:100%;min-height:100vh}
+.education-app{display:block;width:100%;height:100vh;min-height:760px;border:0;background:#f3f6fb}
+.fallback{padding:8px 12px;text-align:center;font-size:13px;color:#64748b}
+.fallback a{color:#176b87;font-weight:700}
+@media(max-width:760px){.education-app{height:100dvh;min-height:700px}}
 </style>
 </head>
 <body>
-<header class="hero education-hero">
-<h1>📚 শিক্ষার আলো</h1>
-<p>শিক্ষা • জ্ঞান • সচেতনতা • আগামী প্রজন্ম</p>
-</header>
-<main class="education-wrap">
-<div class="education-actions">
-<a class="action" href="index.html">← মূল পাতায় ফিরুন</a>
-<a class="action" href="https://script.google.com/macros/s/AKfycbwvZAGhKC0D85xO5eNMzjcgAb-88Xt6q1_HwS12fi7R3Nh1EQTnrGJZQRRPIPfvYjKQ/exec" target="_blank" rel="noopener">নতুন ট্যাবে খুলুন</a>
-</div>
-<section class="education-frame-panel">
-<iframe
-  class="education-frame"
-  src="https://script.google.com/macros/s/AKfycbwvZAGhKC0D85xO5eNMzjcgAb-88Xt6q1_HwS12fi7R3Nh1EQTnrGJZQRRPIPfvYjKQ/exec"
-  title="শিক্ষার আলো আবেদন ও তথ্য"
-  loading="lazy"
-  referrerpolicy="strict-origin-when-cross-origin"
-  allow="clipboard-read; clipboard-write"
-></iframe>
-<p class="education-hint">ফর্মটি এখানে না দেখালে “নতুন ট্যাবে খুলুন” চাপুন। Apps Script-এর doGet-এ HtmlService এবং XFrameOptionsMode.ALLOWALL চালু থাকতে হতে পারে।</p>
-</section>
+<main class="app-shell">
+  <iframe
+    class="education-app"
+    src="https://script.google.com/macros/s/AKfycbwvZAGhKC0D85xO5eNMzjcgAb-88Xt6q1_HwS12fi7R3Nh1EQTnrGJZQRRPIPfvYjKQ/exec"
+    title="শিক্ষার আলো — কোর্স, রেজিস্ট্রেশন, লগইন ও আবেদন"
+    loading="eager"
+    referrerpolicy="strict-origin-when-cross-origin"
+    allow="clipboard-read; clipboard-write"
+  ></iframe>
+  <p class="fallback">পেজটি লোড না হলে <a href="https://script.google.com/macros/s/AKfycbwvZAGhKC0D85xO5eNMzjcgAb-88Xt6q1_HwS12fi7R3Nh1EQTnrGJZQRRPIPfvYjKQ/exec" target="_blank" rel="noopener">এখানে খুলুন</a>।</p>
 </main>
-<footer>পশ্চিমবঙ্গ রাজ্য সনাতন ব্রাহ্মণ ট্রাস্ট</footer>
 </body>
 </html>
