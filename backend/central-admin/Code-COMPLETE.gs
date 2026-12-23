@@ -384,7 +384,7 @@ function completeMemberActivation(idToken, activationTicket) {
   const claims = verifyFirebaseIdToken_(idToken);
   const email = String(claims.email || '').trim().toLowerCase();
   const uid = String(claims.sub || '');
-  if (!uid || !email || claims.email_verified !== 'true') {
+  if (!uid || !email || !(claims.email_verified === true || String(claims.email_verified).toLowerCase() === 'true')) {
     throw new Error('সদস্যের verified Firebase account প্রয়োজন।');
   }
   const ticket = String(activationTicket || '');
@@ -429,7 +429,7 @@ function completeMemberActivation(idToken, activationTicket) {
 function getMemberAccessStatus(idToken) {
   const claims = verifyFirebaseIdToken_(idToken);
   const uid = String(claims.sub || '');
-  if (!uid || claims.email_verified !== 'true') return { approved: false };
+  if (!uid || !(claims.email_verified === true || String(claims.email_verified).toLowerCase() === 'true')) return { approved: false };
   const ss = getAdminSpreadsheet_();
   const sh = ss.getSheetByName('MemberAccounts');
   if (!sh || sh.getLastRow() < 2) return { approved: false };
