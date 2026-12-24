@@ -18,6 +18,14 @@ onAuthStateChanged(auth,async(user)=>{
  try{
   const access=await checkApproval(user);
   if(!access.approved){notice.textContent="আপনার Approval Request Admin-এর পর্যালোচনায় আছে। অনুমোদনের পর সদস্য পরিষেবা চালু হবে।";return;}
+  const profile=document.querySelector("#member-profile-details");
+  const profileName=document.querySelector("#member-profile-name");
+  const profileAddress=document.querySelector("#member-profile-address");
+  const profileBlock=document.querySelector("#member-profile-block");
+  if(access.memberName){nameNode.textContent="স্বাগতম, "+access.memberName;if(profileName)profileName.textContent=access.memberName;}
+  if(profileAddress)profileAddress.textContent=access.address||"তথ্য দেওয়া নেই";
+  if(profileBlock)profileBlock.textContent=access.block||"তথ্য দেওয়া নেই";
+  if(profile)profile.hidden=false;
   const photo=document.querySelector("#member-photo");
   if(photo&&access.photo){
    photo.onload=()=>{photo.hidden=false;};
