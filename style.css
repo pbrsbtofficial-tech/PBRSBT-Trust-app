@@ -18,3 +18,57 @@ button:hover,.action:hover,.home-btn:hover{filter:brightness(1.06);transform:tra
 :focus-visible{outline:3px solid #d7b36a;outline-offset:3px}
 @media(max-width:560px){.trust-brandbar{gap:10px;padding:10px 12px}.trust-brandbar img{width:62px;height:62px}.trust-brandcopy span{font-size:11px}.hero{padding-left:12px;padding-right:12px}}
 @media(prefers-reduced-motion:reduce){.trust-brandbar img{animation:none}*,*::before,*::after{scroll-behavior:auto!important;transition:none!important}}
+
+
+/* PBRSBT premium brand system — consistent across all linked pages */
+:root{
+  --trust-maroon:#681c2b;--trust-maroon-2:#8d3040;--trust-gold:#d7b36a;
+  --trust-ink:#263244;--trust-muted:#667085;--trust-paper:#fbf8f2;
+  --trust-line:#eadfce;--trust-card:#fffefa;
+}
+html{scroll-behavior:smooth}
+body{font-family:system-ui,"Noto Sans Bengali","Hind Siliguri",sans-serif;letter-spacing:.005em;
+ background:radial-gradient(ellipse at 8% 0%,#f4e5ce 0,transparent 32%),
+ radial-gradient(ellipse at 100% 32%,#f7eee1 0,transparent 30%),
+ linear-gradient(180deg,#fffdf9 0%,#f6f2eb 100%);color:var(--trust-ink)}
+.hero{position:relative;isolation:isolate;overflow:hidden;
+ background:radial-gradient(circle at 12% 5%,#ffffff20,transparent 28%),
+ linear-gradient(125deg,#421725 0%,#702535 54%,#985331 100%);
+ border-bottom:3px solid var(--trust-gold)}
+.hero:after{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;opacity:.18;
+ background-image:linear-gradient(45deg,transparent 48%,#f5dfb0 49%,transparent 50%),
+ linear-gradient(-45deg,transparent 48%,#f5dfb0 49%,transparent 50%);background-size:34px 34px}
+.hero h1{font-weight:800;line-height:1.35;text-shadow:0 2px 16px #18070b35}
+.hero p{opacity:.92}
+.trust-brandbar{position:relative;z-index:1;gap:13px;padding:10px 16px 13px;max-width:1050px}
+.trust-brandbar img{width:64px;height:64px;flex:0 0 64px;border:2px solid var(--trust-gold);
+ background:#fff;border-radius:18px;padding:4px;object-fit:contain;box-shadow:0 8px 24px #16080b38;animation:trustLogoPulse 6s ease-in-out infinite}
+.trust-brandcopy strong{font-weight:800;letter-spacing:.01em;text-shadow:0 1px 10px #18070b20}
+.trust-brandcopy span{letter-spacing:.08em;font-weight:600;color:#f5e8d2}
+.login-card,.auth-panel,.home-card,.activate-card,.admin-card,.panel,.card,.notice-dialog{
+ border:1px solid var(--trust-line);border-radius:20px;background:var(--trust-card);
+ box-shadow:0 14px 38px #43271912}
+article{max-width:960px;padding:26px 22px;background:#fffefaeb;border:1px solid var(--trust-line);
+ border-radius:20px;box-shadow:0 14px 38px #4327190d}
+article h2,article h3,.wrap h2{color:var(--trust-maroon);font-weight:800;line-height:1.4}
+h1,h2,h3{letter-spacing:.005em}
+p{line-height:1.8}
+button,.action,.home-btn,.admin-btn{border-radius:11px;font-weight:700;box-shadow:0 5px 14px #40162012}
+button:not(:disabled):hover,.action:hover,.home-btn:hover,.admin-btn:hover{transform:translateY(-2px);box-shadow:0 9px 20px #40162020}
+input,select,textarea,.admin-field{border:1px solid #d9cbbb;border-radius:11px;background:#fffefa;color:var(--trust-ink);min-height:44px}
+input:focus,select:focus,textarea:focus{outline:3px solid #d7b36a55;border-color:#b78d47}
+.back{font-weight:700;text-decoration:none;border-bottom:1px solid #d7b36a;padding-bottom:3px}
+.card,.home-card,.panel{transition:transform .22s ease,box-shadow .22s ease,border-color .22s ease}
+.card:hover,.home-card:hover,.panel:hover{border-color:#d7b36a;transform:translateY(-2px)}
+footer{background:linear-gradient(120deg,#421725,#702535)!important;border-top:3px solid var(--trust-gold)}
+@media(max-width:560px){
+ .trust-brandbar{gap:10px;padding:9px 10px 12px}
+ .trust-brandbar img{width:54px;height:54px;flex-basis:54px;border-radius:15px}
+ .trust-brandcopy strong{font-size:16px;line-height:1.35}
+ .trust-brandcopy span{font-size:10px}
+ article{margin:18px 10px;padding:20px 16px}
+}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.trust-brandbar img{animation:none}}
+/* The sign-in emblem is intentionally compact so the organisation name remains prominent. */
+.login-card .brand img{width:92px;height:92px;padding:5px;border-radius:22px}
+.login-card .brand:before{width:108px;height:108px;border-radius:26px}
