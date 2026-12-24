@@ -124,3 +124,37 @@ $("announcement-publish")?.addEventListener("click",async()=>{
  }catch(e){msg.textContent=e.message||"ঘোষণা Publish হয়নি।";}
  finally{btn.disabled=false;}
 });
+
+
+// Confidential grievance inbox for authorized administrators.
+async function loadGrievances(){
+ const host=$("grievance-list");if(!host)return;host.textContent="অভিযোগ লোড হচ্ছে…";
+ try{
+  const items=await api("listGrievances",[]);host.replaceChildren();
+  if(!items.length){host.textContent="এখনও কোনো অভিযোগ জমা পড়েনি।";return;}
+  items.forEach(item=>{
+   const card=document.createElement("article");card.className="admin-card";
+   const heading=document.createElement("h4");heading.textContent=item.subject+" · "+item.category;
+   const meta=document.createElement("p");meta.className="admin-muted";meta.textContent="রেফারেন্স: "+item.id+" | "+item.email+" | "+item.mobile+" | "+fmtDate(item.submittedAt);
+   const details=document.createElement("p");details.style.whiteSpace="pre-wrap";details.textContent=item.details;
+   const extra=document.createElement("p");extra.style.whiteSpace="pre-wrap";extra.textContent=[
+    item.incidentDate?"ঘটনার তারিখ: "+item.incidentDate:"",
+    item.location?"স্থান: "+item.location:"",
+    item.against?"অভিযোগের বিষয়/ব্যক্তি: "+item.against:"",
+    item.requestedAction?"প্রত্যাশিত ব্যবস্থা: "+item.requestedAction:"",
+    item.contactPreference?"যোগাযোগ: "+item.contactPreference:"",
+    item.adminNote?"Admin নোট: "+item.adminNote:""
+   ].filter(Boolean).join("\\n");
+   card.append(heading,meta,details,extra);
+   if(item.evidenceUrl){const link=document.createElement("a");link.href=item.evidenceUrl;link.target="_blank";link.rel="noopener noreferrer";link.textContent="সংযুক্ত প্রমাণ খুলুন";card.appendChild(link);}
+   const row=document.createElement("div");row.className="admin-row";row.style.marginTop="12px";
+   const select=document.createElement("select");select.className="admin-field";
+   [["RECEIVED","নতুন"],["IN_REVIEW","পর্যালোচনায়"],["RESOLVED","সমাধান হয়েছে"],["CLOSED","বন্ধ"]].forEach(([v,t])=>{const o=document.createElement("option");o.value=v;o.textContent=t;select.appendChild(o);});select.value=item.status||"RECEIVED";
+   const note=document.createElement("textarea");note.className="admin-field";note.rows=2;note.maxLength=2000;note.placeholder="Admin-এর অভ্যন্তরীণ নোট (ঐচ্ছিক)";note.value=item.adminNote||"";
+   const save=document.createElement("button");save.type="button";save.className="admin-btn";save.textContent="অবস্থা সংরক্ষণ";
+   save.addEventListener("click",async()=>{save.disabled=true;try{await api("updateGrievanceStatus",[item.id,select.value,note.value]);await loadGrievances();}catch(e){details.textContent+="\\n"+e.message;save.disabled=false;}});
+   row.append(select,save);card.append(row,note);host.appendChild(card);
+  });
+ }catch(e){host.textContent=e.message||"অভিযোগ লোড করা যায়নি।";}
+}
+$("grievance-refresh")?.addEventListener("click",loadGrievances);
