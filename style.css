@@ -139,3 +139,9 @@ footer{background:linear-gradient(120deg,#351421,#672638)!important;border-top:3
 .trust-brandbar .trust-brandcopy strong,.trust-brandbar .trust-brandcopy span{display:block!important;text-align:center!important}
 .trust-brandbar .trust-brandcopy span{font-size:clamp(17px,2.8vw,22px)!important;font-weight:800!important;letter-spacing:.09em!important;line-height:1.5!important;margin-top:8px!important;color:#ffe5b4!important;opacity:1!important}
 @media(max-width:560px){.trust-brandbar .trust-brandcopy span{font-size:17px!important}.trust-brandbar{gap:5px!important}}
+
+/* Shared responsive copyright footer */
+.trust-copyright{max-width:none;margin:42px 0 0;padding:24px 18px 22px;text-align:center;color:#fff;background:linear-gradient(120deg,#351421,#672638);border-top:3px solid var(--trust-gold,#c9a45e);font-size:14px;line-height:1.75}
+.trust-copyright p{max-width:900px;margin:6px auto;line-height:1.75}
+.trust-copyright .trust-copyright-motto{font-size:16px;font-weight:800;letter-spacing:.08em;color:#ffe5b4}
+@media(max-width:560px){.trust-copyright{margin-top:28px;padding:20px 14px 18px;font-size:12px}.trust-copyright .trust-copyright-motto{font-size:15px}}
