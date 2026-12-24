@@ -131,3 +131,11 @@ footer{background:linear-gradient(120deg,#351421,#672638)!important;border-top:3
 .trust-brandbar .trust-brandcopy span{display:block!important;text-align:center!important;font-size:clamp(17px,2.8vw,22px)!important;font-weight:800!important;letter-spacing:.09em!important;line-height:1.5!important;margin-top:8px!important;color:#ffe5b4!important;opacity:1!important}
 @media(max-width:560px){.trust-brandbar .trust-brandcopy span{font-size:17px!important}.trust-brandbar{gap:5px!important}}
 /* Keep the organisation name in the top brand area only, not repeated as the page title. */
+
+
+/* Shared header: motto centred and prominent directly below organisation name. */
+.trust-brandbar{flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:7px!important;text-align:center!important;padding:12px 14px 14px!important;margin:0 auto 8px!important}
+.trust-brandbar .trust-brandcopy{width:100%!important;max-width:100%!important;text-align:center!important}
+.trust-brandbar .trust-brandcopy strong,.trust-brandbar .trust-brandcopy span{display:block!important;text-align:center!important}
+.trust-brandbar .trust-brandcopy span{font-size:clamp(17px,2.8vw,22px)!important;font-weight:800!important;letter-spacing:.09em!important;line-height:1.5!important;margin-top:8px!important;color:#ffe5b4!important;opacity:1!important}
+@media(max-width:560px){.trust-brandbar .trust-brandcopy span{font-size:17px!important}.trust-brandbar{gap:5px!important}}
