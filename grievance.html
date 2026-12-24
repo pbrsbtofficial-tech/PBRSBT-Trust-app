@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="bn"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#651d30"><title>অভিযোগ ও অনিয়ম জানানো — পশ্চিমবঙ্গ রাজ্য সনাতন ব্রাহ্মণ ট্রাস্ট</title><link rel="stylesheet" href="style.css">
+<style>
+.grievance-wrap{max-width:820px;margin:26px auto;padding:0 16px 42px}.grievance-card{background:#fffefa;border:1px solid #e8dece;border-radius:20px;padding:clamp(18px,3vw,30px);box-shadow:0 16px 42px #38251b12}
+.grievance-card label{display:block;font-weight:700;margin:13px 0 5px;color:#344054}.grievance-card input,.grievance-card select,.grievance-card textarea{width:100%;padding:11px 12px;border:1px solid #d9cdbd;border-radius:11px;font:inherit;background:#fff}.grievance-card textarea{min-height:130px;resize:vertical}.grievance-card button{border:0;border-radius:12px;padding:12px 20px;background:#681c2b;color:#fff;font:inherit;font-weight:750;cursor:pointer;margin-top:16px}.grievance-card button:disabled{opacity:.6;cursor:wait}.hint{padding:13px 15px;border-radius:12px;background:#f8f0e2;border-left:4px solid #c9a45e;line-height:1.75}.required{color:#a12622}.status{margin-top:14px;white-space:pre-wrap;line-height:1.7}.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}@media(max-width:600px){.grid2{grid-template-columns:1fr}}
+</style></head><body>
+<header class="hero"><div class="trust-brandbar"><img src="trust-logo.webp" alt="ট্রাস্টের লোগো"><div class="trust-brandcopy"><strong>পশ্চিমবঙ্গ রাজ্য সনাতন ব্রাহ্মণ ট্রাস্ট</strong><span>সেবা • সংস্কৃতি • ঐক্য</span></div></div><h1>অভিযোগ ও অনিয়ম জানানো</h1><p>Grievance — অভিযোগ বা অসন্তোষ জানানোর ব্যবস্থা</p></header>
+<main class="grievance-wrap"><section class="grievance-card">
+<p class="hint"><strong>আপনার কথা গুরুত্বসহকারে শোনা হবে।</strong> সত্য ও যথাসম্ভব নির্দিষ্ট তথ্য দিন। অভিযোগ জমা হলে একটি রেফারেন্স নম্বর পাবেন। এই ফর্ম শুধু Admin-অনুমোদিত সদস্যদের জন্য। জরুরি বিপদ বা তাৎক্ষণিক নিরাপত্তা-ঝুঁকিতে সংশ্লিষ্ট জরুরি পরিষেবার সাহায্য নিন।</p>
+<form id="grievance-form">
+<label for="category">অভিযোগের ধরন <span class="required">*</span></label><select id="category" required><option value="">বেছে নিন</option><option>দুর্নীতি / আর্থিক অনিয়ম</option><option>প্রশাসনিক অনিয়ম</option><option>হয়রানি / অসদাচরণ</option><option>সদস্য-সংক্রান্ত সমস্যা</option><option>পরিষেবা বা ব্যবস্থাপনা</option><option>অন্যান্য</option></select>
+<label for="subject">অভিযোগের সংক্ষিপ্ত বিষয় <span class="required">*</span></label><input id="subject" maxlength="150" minlength="5" required placeholder="যেমন: তহবিল ব্যবহারে অনিয়মের অভিযোগ">
+<label for="details">ঘটনার সম্পূর্ণ বিবরণ <span class="required">*</span></label><textarea id="details" minlength="30" maxlength="8000" required placeholder="কী ঘটেছে, কীভাবে জানলেন, কারা জড়িত (যদি জানা থাকে)—তারিখ ও ঘটনার ক্রমসহ লিখুন।"></textarea>
+<div class="grid2"><div><label for="incident-date">ঘটনার তারিখ (জানা থাকলে)</label><input id="incident-date" type="date"></div><div><label for="location">ঘটনার স্থান / বিভাগ</label><input id="location" maxlength="1000" placeholder="স্থান বা সংশ্লিষ্ট বিভাগ"></div></div>
+<label for="against">যার/যে বিভাগের বিরুদ্ধে অভিযোগ (জানা থাকলে)</label><input id="against" maxlength="1000" placeholder="নাম বা দায়িত্ব / বিভাগ; জানা না থাকলে ফাঁকা রাখুন">
+<label for="requested-action">আপনি কী ব্যবস্থা আশা করছেন?</label><textarea id="requested-action" maxlength="1000" style="min-height:85px" placeholder="যেমন: নিরপেক্ষ তদন্ত, হিসাব যাচাই, সমস্যা সমাধান"></textarea>
+<label for="evidence-url">প্রমাণের লিংক (ঐচ্ছিক)</label><input id="evidence-url" type="url" maxlength="1000" placeholder="শুধু অনুমোদিত Drive/ডকুমেন্টের https:// লিংক দিন">
+<p class="muted">সংবেদনশীল প্রমাণের লিংক এমনভাবে শেয়ার করবেন না যাতে অননুমোদিত ব্যক্তি দেখতে পারেন। এই ফর্মে ফাইল আপলোড নেই।</p>
+<label for="contact">যোগাযোগের সুবিধাজনক উপায় (ঐচ্ছিক)</label><input id="contact" maxlength="1000" placeholder="যেমন: নিবন্ধিত মোবাইলে যোগাযোগ">
+<label style="display:flex;gap:9px;align-items:flex-start;font-weight:500"><input id="truth" type="checkbox" required style="width:auto;min-height:auto;margin-top:6px">আমি জেনে-বুঝে সঠিক তথ্য দিচ্ছি এবং ইচ্ছাকৃত মিথ্যা অভিযোগ করছি না। <span class="required">*</span></label>
+<button id="submit-grievance" type="submit">অভিযোগ জমা দিন</button><p id="grievance-status" class="status" role="status" aria-live="polite"></p>
+</form><a class="back" href="member-home.html">← সদস্য হোমে ফিরুন</a>
+</section></main><script type="module" src="grievance.js"></script></body></html>
