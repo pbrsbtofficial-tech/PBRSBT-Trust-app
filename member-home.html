@@ -43,6 +43,7 @@
 .service p{font-size:.91rem;line-height:1.65;color:#5d6472!important}
 .service[href]:hover{transform:translateY(-5px);border-color:#c9a45e!important;box-shadow:0 18px 36px #35142120!important}
 .service .details-hint{color:#936b32}
+.member-profile-details{margin-top:12px;padding:10px 14px;background:#fbf6ed;border:1px solid #ead8c8;border-radius:12px;max-width:520px;color:#49333a}.member-profile-details p{margin:5px 0;line-height:1.55}.member-profile-details strong{color:#6b2034}
 .service-details summary{padding:22px}
 @media(max-width:560px){.service{min-height:165px;padding:18px!important}.service .emoji{width:52px;height:52px;border-radius:16px}}
 </style>
@@ -51,7 +52,8 @@
 <header class="hero"><div class="trust-brandbar"><img src="trust-logo.webp" alt="পশ্চিমবঙ্গ রাজ্য সনাতন ব্রাহ্মণ ট্রাস্টের লোগো"><div class="trust-brandcopy"><strong>পশ্চিমবঙ্গ রাজ্য সনাতন ব্রাহ্মণ ট্রাস্ট</strong><span>সেবা • সংস্কৃতি • ঐক্য</span></div></div><h1>সদস্য পরিষেবা</h1><p>আপনার প্রয়োজনীয় বিভাগ বেছে নিন</p></header>
 <main class="home-wrap">
 <section class="home-head home-card">
-<div><h2 id="welcome-name">স্বাগতম</h2><p id="member-email" class="muted">লগইন যাচাই হচ্ছে…</p><img id="member-photo" alt="সদস্যের ছবি" hidden style="width:88px;height:88px;object-fit:cover;border-radius:50%;border:3px solid #ead8c8"></div>
+<div><h2 id="welcome-name">স্বাগতম</h2><p id="member-email" class="muted">লগইন যাচাই হচ্ছে…</p><img id="member-photo" alt="সদস্যের ছবি" hidden style="width:88px;height:88px;object-fit:cover;border-radius:50%;border:3px solid #ead8c8">
+<div id="member-profile-details" class="member-profile-details" hidden aria-live="polite"><p><strong>সদস্যের নাম:</strong> <span id="member-profile-name">—</span></p><p><strong>ঠিকানা:</strong> <span id="member-profile-address">—</span></p><p><strong>ব্লক:</strong> <span id="member-profile-block">—</span></p></div></div>
 <button id="logout" class="home-btn" type="button">লগআউট</button>
 </section>
 <section id="services-grid" class="home-grid" aria-label="সদস্য পরিষেবা" hidden>
