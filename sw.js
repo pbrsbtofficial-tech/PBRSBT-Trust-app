@@ -1,4 +1,4 @@
-const CACHE_NAME = "pbrsbt-pwa-v3";
+const CACHE_NAME = "pbrsbt-pwa-v4";
 const APP_SHELL = [
   "./",
   "./index.html",
@@ -8,7 +8,8 @@ const APP_SHELL = [
   "./pwa-install.js",
   "./trust-logo.webp",
   "./trust-icon-192.png",
-  "./trust-icon-512.png"
+  "./trust-icon-512.png",
+  "./pbrsbt-app-icon.svg"
 ];
 
 self.addEventListener("install", event => {
