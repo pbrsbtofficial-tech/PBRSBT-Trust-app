@@ -287,14 +287,47 @@ function approveMemberRequest(idToken,uid){
 }
 
 function getMemberPhotoForMobile_(mobile){
-  const sheet=SpreadsheetApp.openById(MEMBER_ACCESS_CONFIG.MEMBER_SHEET_ID).getSheets().filter(s=>s.getSheetId()===MEMBER_ACCESS_CONFIG.MEMBER_SHEET_GID)[0];
+  const sheet=SpreadsheetApp.openById(MEMBER_ACCESS_CONFIG.MEMBER_SHEET_ID).getSheets().filter(function(s){return s.getSheetId()===MEMBER_ACCESS_CONFIG.MEMBER_SHEET_GID;})[0];
   if(!sheet) return '';
-  const values=sheet.getDataRange().getDisplayValues(); if(values.length<2) return '';
-  const headers=values[0].map(v=>String(v).trim()), mobileCol=headers.indexOf(MEMBER_ACCESS_CONFIG.MOBILE_HEADER), photoCol=headers.indexOf('Photo');
+  const range=sheet.getDataRange();
+  const values=range.getDisplayValues();
+  if(values.length<2) return '';
+  const headers=values[0].map(function(v){return String(v).trim();});
+  const mobileCol=headers.indexOf(MEMBER_ACCESS_CONFIG.MOBILE_HEADER);
+  const photoCol=headers.indexOf('Photo');
   if(mobileCol<0||photoCol<0) return '';
-  const matches=values.slice(1).filter(r=>normalizeMemberMobile_(r[mobileCol])===normalizeMemberMobile_(mobile));
+  const matches=[];
+  for(let r=1;r<values.length;r++){
+    if(normalizeMemberMobile_(values[r][mobileCol])===normalizeMemberMobile_(mobile)) matches.push(r);
+  }
   if(matches.length!==1) return '';
-  const raw=String(matches[0][photoCol]||'').trim();
-  const id=(raw.match(/(?:\/d\/|id=)([A-Za-z0-9_-]{10,})/)||[])[1];
-  return id?'https://drive.google.com/uc?export=view&id='+id:raw;
+  const row=matches[0];
+  let raw=String(values[row][photoCol]||'').trim();
+  // Support linked cells and IMAGE()/HYPERLINK() formulas as well as plain Drive IDs.
+  try{
+    const rich=range.getCell(row+1,photoCol+1).getRichTextValue();
+    if(rich&&rich.getLinkUrl()) raw=rich.getLinkUrl();
+  }catch(_){}
+  try{
+    const formula=range.getCell(row+1,photoCol+1).getFormula();
+    const match=String(formula||'').match(/(?:IMAGE|HYPERLINK)\s*\(\s*"([^"]+)"/i);
+    if(match&&match[1]) raw=match[1];
+  }catch(_){}
+  if(!raw) return '';
+  if(/^data:image\//i.test(raw)||/^https?:\/\//i.test(raw)&&!/(?:drive\.google\.com|docs\.google\.com)/i.test(raw)) return raw;
+  const idMatch=raw.match(/(?:\/d\/|[?&]id=|\/file\/d\/)([A-Za-z0-9_-]{10,})/)||(/^[-A-Za-z0-9_]{20,}$/.test(raw)?[raw,raw]:null);
+  if(!idMatch) return raw;
+  const id=idMatch[1];
+  try{
+    const file=DriveApp.getFileById(id);
+    const thumb=file.getThumbnail();
+    const blob=thumb||(file.getSize()<=5*1024*1024?file.getBlob():null);
+    if(blob){
+      const mime=blob.getContentType()||'image/jpeg';
+      if(/^image\//i.test(mime)) return 'data:'+mime+';base64,'+Utilities.base64Encode(blob.getBytes());
+    }
+  }catch(photoError){
+    console.warn('Member photo could not be read: '+photoError.message);
+  }
+  return 'https://drive.google.com/thumbnail?id='+encodeURIComponent(id)+'&sz=w800';
 }
