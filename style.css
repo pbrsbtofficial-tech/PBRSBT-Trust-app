@@ -172,3 +172,8 @@ footer{background:linear-gradient(120deg,#351421,#672638)!important;border-top:3
 .member-photo-brand img{display:block;width:20px;height:20px;object-fit:contain;border:1px solid #c9a45e;border-radius:50%;background:#fff;padding:1px}
 .member-photo-brand span{color:#651d30;font-size:8px;font-weight:950;letter-spacing:.07em;white-space:nowrap}
 @media(max-width:560px){.member-photo-brand{left:50%;right:auto;top:-11px;transform:translateX(-50%);gap:2px;padding:2px 5px 2px 2px}.member-photo-brand img{width:17px;height:17px}.member-photo-brand span{font-size:7px}}
+
+
+/* Raise the trust logo further above the member photo */
+.member-photo-brand{top:-22px}
+@media(max-width:560px){.member-photo-brand{top:-19px}}
