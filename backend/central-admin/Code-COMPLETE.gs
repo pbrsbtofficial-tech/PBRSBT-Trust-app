@@ -765,3 +765,41 @@ function updateGrievanceStatus(idToken,id,status,note){
   }
   throw new Error('অভিযোগ পাওয়া যায়নি।');
 }
+
+
+/* Approved-member applications for events, volunteering and programme reports. */
+const SERVICE_SHEETS_={
+ EventRegistrations:['id','submitted_at','firebase_uid','email','mobile','member_name','event_name','event_date','attendees','attendance_type','contact_preference','special_needs','status'],
+ VolunteerApplications:['id','submitted_at','firebase_uid','email','mobile','member_name','work_type','area','availability','skills','contribution','status'],
+ ProgramReports:['id','submitted_at','firebase_uid','email','mobile','member_name','program_name','program_date','location','description','photo_urls','photo_consent','status']
+};
+function serviceSheet_(name){
+ if(!Object.prototype.hasOwnProperty.call(SERVICE_SHEETS_,name))throw new Error('আবেদনের বিভাগ সঠিক নয়।');
+ const ss=getAdminSpreadsheet_();let sh=ss.getSheetByName(name);
+ if(!sh){sh=ss.insertSheet(name);sh.getRange(1,1,1,SERVICE_SHEETS_[name].length).setValues([SERVICE_SHEETS_[name]]);sh.setFrozenRows(1);}
+ return sh;
+}
+function serviceText_(v,label,min,max,required){
+ const s=String(v==null?'':v).trim();
+ if(required&&(s.length<min||s.length>max))throw new Error(label+' '+min+' থেকে '+max+' অক্ষরের মধ্যে লিখুন।');
+ if(!required&&s.length>max)throw new Error(label+' '+max+' অক্ষরের মধ্যে রাখুন。');
+ return s;
+}
+function serviceDate_(v,label){
+ const s=String(v||'').trim();if(s&&!/^\\d{4}-\\d{2}-\\d{2}$/.test(s))throw new Error(label+' সঠিক নয়।');return s;
+}
+function submitEventRegistration(token,d){
+ const m=requireApprovedMember_(token);if(!d||typeof d!=='object')throw new Error('আবেদনের তথ্য পাওয়া যায়নি।');
+ const name=serviceText_(d.memberName,'সদস্যের নাম',2,120,true),event=serviceText_(d.eventName,'অনুষ্ঠানের নাম',2,180,true);
+ const date=serviceDate_(d.eventDate,'অনুষ্ঠানের তারিখ'),count=Number(d.attendees);
+ if(!Number.isInteger(count)||count<1||count>30)throw new Error('অংশগ্রহণকারীর সংখ্যা ১ থেকে ৩০-এর মধ্যে দিন।');
+ const type=String(d.attendanceType||'সশরীরে');if(['সশরীরে','অনলাইন'].indexOf(type)<0)throw new Error('অংশগ্রহণের ধরন সঠিক নয়।');
+ const id=Utilities.getUuid();serviceSheet_('EventRegistrations').appendRow([id,new Date(),m.uid,m.email,m.mobile,name,event,date,count,type,serviceText_(d.contactPreference,'যোগাযোগ',0,40,false),serviceText_(d.specialNeeds,'বিশেষ প্রয়োজন',0,1000,false),'PENDING_REVIEW']);
+ audit_(m.email,'SUBMIT_EVENT_REGISTRATION',id,{event:event});return {success:true,reference:id};
+}
+function submitVolunteerApplication(token,d){
+ const m=requireApprovedMember_(token);if(!d||typeof d!=='object')throw new Error('আবেদনের তথ্য পাওয়া যায়নি।');
+ const name=serviceText_(d.memberName,'সদস্যের নাম',2,120,true),work=serviceText_(d.workType,'কাজের ধরন',2,100,true),area=serviceText_(d.area,'এলাকা',2,180,true),availability=serviceText_(d.availability,'সময় দেওয়ার সুবিধা',2,80,true);
+ const id=Utilities.getUuid();serviceSheet_('VolunteerApplications').appendRow([id,new Date(),m.uid,m.email,m.mobile,name,work,area,availability,serviceText_(d.skills,'দক্ষতা',0,1200,false),serviceText_(d.contribution,'সহযোগিতা',0,1200,false),'PENDING_REVIEW']);
+ audit_(m.email,'SUBMIT_VOLUNTEER_APPLICATION',id,{workType:work});return {success:true,reference:id};
+}
