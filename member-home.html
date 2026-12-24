@@ -14,14 +14,14 @@
 .home-grid[hidden]{display:none!important}.home-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:15px;margin-top:20px}
 .service{display:block;color:inherit;text-decoration:none;transition:transform .2s,box-shadow .2s;animation:none}
 .service:hover{transform:translateY(-4px);box-shadow:0 10px 25px #5b2a151b}
-.service .emoji{font-size:30px}.service h3{margin:8px 0;color:#7b1d1d}.service p{margin:0;color:#66574e;font-size:.94rem}
+.service .emoji{display:grid;place-items:center;width:58px;height:58px;margin-bottom:10px;border-radius:18px;background:linear-gradient(145deg,#fff5e5,#f4dfbd);border:1px solid #ead2ad;box-shadow:0 4px 12px #7b1d1d12;font-size:30px;line-height:1}.service h3{margin:8px 0;color:#7b1d1d}.service p{margin:0;color:#66574e;font-size:.94rem}
 .home-btn{border:0;border-radius:9px;padding:10px 15px;background:#7b1d1d;color:white;font:inherit;cursor:pointer}
 .notice{background:#fff0d8;border-radius:12px;padding:13px;margin-top:18px;line-height:1.6}
 @keyframes fadein{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 .notice-modal{position:fixed;inset:0;background:#0b1b32b8;display:none;place-items:center;padding:18px;z-index:1000}.notice-modal.open{display:grid}.notice-dialog{width:min(520px,100%);max-height:82vh;overflow:auto;background:#fff;border-radius:20px;padding:24px;box-shadow:0 24px 70px #07162c55;border-top:5px solid #0f9d91}.notice-dialog h2{color:#142b4a;margin-top:0}.notice-item{padding:14px 0;border-bottom:1px solid #e3eaf2;line-height:1.65}.notice-item:last-child{border-bottom:0}.notice-close{border:0;border-radius:10px;padding:11px 18px;background:#142b4a;color:white;font:inherit;cursor:pointer;width:100%;margin-top:14px}@media(prefers-reduced-motion:no-preference){.notice-dialog{animation:fadein .25s ease}}\n
 .service-details{padding:0;overflow:hidden}
-.service-details summary{list-style:none;cursor:pointer;padding:19px;position:relative}
+.service-details summary{list-style:none;cursor:pointer;padding:19px;position:relative;transition:background .2s}.service-details summary:hover{background:#fffaf1}.service-details summary:focus-visible{outline:3px solid #c79a55;outline-offset:-3px;border-radius:14px}
 .service-details summary::-webkit-details-marker{display:none}
 .service-details summary:after{content:"＋";position:absolute;right:18px;top:18px;font-size:23px;font-weight:800;color:#8a5a25}
 .service-details[open] summary:after{content:"−"}
