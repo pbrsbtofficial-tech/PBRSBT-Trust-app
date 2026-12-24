@@ -518,7 +518,7 @@ function doPost(e) {
       getActiveAnnouncements: function(a) { return getActiveAnnouncements(a[0]); },
       submitGrievance: function(a) { return submitGrievance(a[0], a[1]); },
       listGrievances: function(a) { return listGrievances(a[0]); },
-      updateGrievanceStatus: function(a) { return updateGrievanceStatus(a[0], a[1], a[2], a[3]); }
+      updateGrievanceStatus: function(a) { return updateGrievanceStatus(a[0], a[1], a[2], a[3]); },
       submitEventRegistration: function(a) { return submitEventRegistration(a[0], a[1]); },
       submitVolunteerApplication: function(a) { return submitVolunteerApplication(a[0], a[1]); },
       submitProgramReport: function(a) { return submitProgramReport(a[0], a[1]); }
