@@ -457,7 +457,8 @@ function getMemberAccessStatus(idToken) {
   const rows = sh.getRange(2, 1, sh.getLastRow() - 1, MEMBER_ACCESS_HEADERS.MemberAccounts.length).getValues();
   for (let i = 0; i < rows.length; i++) {
     if (String(rows[i][0]) === uid && rows[i][3] === true) {
-      return { approved: true, email: String(rows[i][1]), mobile: String(rows[i][2]), photo: getMemberPhotoForMobile_(String(rows[i][2])) };
+      const profile = getMemberProfileForMobile_(String(rows[i][2]));
+      return { approved: true, email: String(rows[i][1]), mobile: String(rows[i][2]), photo: profile.photo, memberName: profile.memberName, address: profile.address, block: profile.block };
     }
   }
   return { approved: false };
@@ -592,6 +593,31 @@ function approveMemberRequest(idToken,uid){
   sh.getRange(row,4,1,4).setValues([['APPROVED',request[4],new Date(),actor.email]]);
   audit_(actor.email,'APPROVE_MEMBER',String(request[2]),{firebaseUid:uid});
   return {success:true};
+}
+
+function getMemberProfileForMobile_(mobile){
+  const sheet=SpreadsheetApp.openById(MEMBER_ACCESS_CONFIG.MEMBER_SHEET_ID).getSheets().filter(function(s){return s.getSheetId()===MEMBER_ACCESS_CONFIG.MEMBER_SHEET_GID;})[0];
+  if(!sheet) return {photo:'',memberName:'',address:'',block:''};
+  const range=sheet.getDataRange(),values=range.getDisplayValues();
+  if(values.length<2) return {photo:'',memberName:'',address:'',block:''};
+  const headers=values[0].map(function(v){return String(v).trim().toLowerCase();});
+  function findColumn(aliases){
+    for(var i=0;i<aliases.length;i++){var at=headers.indexOf(aliases[i]);if(at>=0)return at;}
+    return -1;
+  }
+  const mobileCol=findColumn(['mobile no','mobile number','mobile','মোবাইল নম্বর','মোবাইল নং']);
+  if(mobileCol<0)return {photo:'',memberName:'',address:'',block:''};
+  const matches=[];
+  for(var r=1;r<values.length;r++) if(normalizeMemberMobile_(values[r][mobileCol])===normalizeMemberMobile_(mobile))matches.push(r);
+  if(matches.length!==1)return {photo:'',memberName:'',address:'',block:''};
+  const row=matches[0];
+  function value(aliases){const col=findColumn(aliases);return col<0?'':String(values[row][col]||'').trim();}
+  return {
+    photo:getMemberPhotoForMobile_(mobile),
+    memberName:value(['member name','name','full name','নাম','সদস্যের নাম','সদস্য নাম']),
+    address:value(['address','full address','present address','ঠিকানা','সম্পূর্ণ ঠিকানা','বর্তমান ঠিকানা']),
+    block:value(['block','block name','development block','ব্লক','ব্লকের নাম','উন্নয়ন ব্লক'])
+  };
 }
 
 function getMemberPhotoForMobile_(mobile){
