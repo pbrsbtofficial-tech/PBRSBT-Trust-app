@@ -1,7 +1,7 @@
 {
-  "name": "পশ্চিমবঙ্গ রাজ্য সনাতন ব্রাহ্মণ ট্রাস্ট",
-  "short_name": "সনাতন ট্রাস্ট",
-  "description": "পশ্চিমবঙ্গ রাজ্য সনাতন ব্রাহ্মণ ট্রাস্টের সদস্য পরিষেবা, আবেদন ও কার্যক্রম",
+  "name": "PBRSBT",
+  "short_name": "PBRSBT",
+  "description": "PBRSBT — পশ্চিমবঙ্গ রাজ্য সনাতন ব্রাহ্মণ ট্রাস্টের সদস্য পরিষেবা ও কার্যক্রম",
   "lang": "bn",
   "start_url": "./index.html",
   "scope": "./",
@@ -25,18 +25,6 @@
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any"
-    },
-    {
-      "src": "./trust-icon-192.png",
-      "sizes": "192x192",
-      "type": "image/png",
-      "purpose": "maskable"
-    },
-    {
-      "src": "./trust-icon-512.png",
-      "sizes": "512x512",
-      "type": "image/png",
-      "purpose": "maskable"
     }
   ]
 }
