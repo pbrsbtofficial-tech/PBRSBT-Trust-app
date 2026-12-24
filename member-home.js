@@ -22,11 +22,9 @@ onAuthStateChanged(auth,async(user)=>{
   const profileName=document.querySelector("#member-profile-name");
   const profileAddress=document.querySelector("#member-profile-address");
   const profileBlock=document.querySelector("#member-profile-block");
-  const profileDistrict=document.querySelector("#member-profile-district");
   if(access.memberName){nameNode.textContent="স্বাগতম, "+access.memberName;if(profileName)profileName.textContent=access.memberName;}
   if(profileAddress)profileAddress.textContent=access.address||"তথ্য দেওয়া নেই";
   if(profileBlock)profileBlock.textContent=access.block||"তথ্য দেওয়া নেই";
-  if(profileDistrict)profileDistrict.textContent=access.district||"তথ্য দেওয়া নেই";
   if(profile)profile.hidden=false;
   const photo=document.querySelector("#member-photo");
   if(photo&&access.photo){
