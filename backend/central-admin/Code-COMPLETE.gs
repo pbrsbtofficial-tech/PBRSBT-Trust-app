@@ -789,7 +789,7 @@ function serviceDate_(v,label){
  const s=String(v||'').trim();if(s&&!/^\\d{4}-\\d{2}-\\d{2}$/.test(s))throw new Error(label+' সঠিক নয়।');return s;
 }
 function submitEventRegistration(token,d){
- const m=requireApprovedMember_(token);if(!d||typeof d!=='object')throw new Error('আবেদনের তথ্য পাওয়া যায়নি।');
+ const m=requireApprovedMember_(token);if(!d||typeof d!=='object')throw new Error('আবেদনের তথ্য পাওয়া যায়নি।');if(String(d.consent)!=='true')throw new Error('আবেদনের সম্মতি নিশ্চিত করুন।');
  const name=serviceText_(d.memberName,'সদস্যের নাম',2,120,true),event=serviceText_(d.eventName,'অনুষ্ঠানের নাম',2,180,true);
  const date=serviceDate_(d.eventDate,'অনুষ্ঠানের তারিখ'),count=Number(d.attendees);
  if(!Number.isInteger(count)||count<1||count>30)throw new Error('অংশগ্রহণকারীর সংখ্যা ১ থেকে ৩০-এর মধ্যে দিন।');
@@ -813,7 +813,7 @@ function servicePhotoFolder_(){
  return folder;
 }
 function submitProgramReport(token,d){
- const m=requireApprovedMember_(token);if(!d||typeof d!=='object')throw new Error('কর্মসূচির তথ্য পাওয়া যায়নি।');
+ const m=requireApprovedMember_(token);if(!d||typeof d!=='object')throw new Error('কর্মসূচির তথ্য পাওয়া যায়নি।');if(String(d.consent)!=='true')throw new Error('আবেদনের সম্মতি নিশ্চিত করুন।');
  const name=serviceText_(d.memberName,'সদস্যের নাম',2,120,true),program=serviceText_(d.programName,'কর্মসূচির নাম',2,180,true);
  const date=serviceDate_(d.programDate,'কর্মসূচির তারিখ');if(!date)throw new Error('কর্মসূচির তারিখ দিন।');
  const location=serviceText_(d.location,'স্থান',2,180,true),description=serviceText_(d.description,'বিবরণ',20,3000,true);
