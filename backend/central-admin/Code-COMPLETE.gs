@@ -803,3 +803,30 @@ function submitVolunteerApplication(token,d){
  const id=Utilities.getUuid();serviceSheet_('VolunteerApplications').appendRow([id,new Date(),m.uid,m.email,m.mobile,name,work,area,availability,serviceText_(d.skills,'দক্ষতা',0,1200,false),serviceText_(d.contribution,'সহযোগিতা',0,1200,false),'PENDING_REVIEW']);
  audit_(m.email,'SUBMIT_VOLUNTEER_APPLICATION',id,{workType:work});return {success:true,reference:id};
 }
+
+
+function servicePhotoFolder_(){
+ const props=PropertiesService.getScriptProperties(),key='SERVICE_UPLOAD_FOLDER_ID';let folder=null;
+ const id=props.getProperty(key);
+ if(id){try{folder=DriveApp.getFolderById(id);}catch(e){folder=null;}}
+ if(!folder){folder=DriveApp.createFolder('PBRSBT Member Program Photos');props.setProperty(key,folder.getId());}
+ return folder;
+}
+function submitProgramReport(token,d){
+ const m=requireApprovedMember_(token);if(!d||typeof d!=='object')throw new Error('কর্মসূচির তথ্য পাওয়া যায়নি।');
+ const name=serviceText_(d.memberName,'সদস্যের নাম',2,120,true),program=serviceText_(d.programName,'কর্মসূচির নাম',2,180,true);
+ const date=serviceDate_(d.programDate,'কর্মসূচির তারিখ');if(!date)throw new Error('কর্মসূচির তারিখ দিন।');
+ const location=serviceText_(d.location,'স্থান',2,180,true),description=serviceText_(d.description,'বিবরণ',20,3000,true);
+ const consent=String(d.photoConsent||'');if(['হ্যাঁ','প্রযোজ্য নয়'].indexOf(consent)<0)throw new Error('ছবির অনুমতি সম্পর্কে উত্তর দিন।');
+ const photos=Array.isArray(d.photos)?d.photos:[];if(photos.length<1||photos.length>3)throw new Error('১ থেকে ৩টি ছবি জমা দিন।');
+ const folder=servicePhotoFolder_(),urls=[];
+ photos.forEach((p,i)=>{
+  if(!p||!/^image\\/(jpeg|png|webp)$/.test(String(p.mimeType||'')))throw new Error('শুধু JPG, PNG বা WebP ছবি গ্রহণ করা হবে।');
+  const raw=Utilities.base64Decode(String(p.data||''));if(raw.length>2*1024*1024)throw new Error('প্রতিটি ছবি ২ MB-এর মধ্যে হতে হবে।');
+  const safe=String(p.name||'program-photo').replace(/[^a-zA-Z0-9._-]/g,'_').slice(0,80);
+  const blob=Utilities.newBlob(raw,p.mimeType,safe||('program-'+(i+1)));
+  const file=folder.createFile(blob);urls.push(file.getUrl());
+ });
+ const id=Utilities.getUuid();serviceSheet_('ProgramReports').appendRow([id,new Date(),m.uid,m.email,m.mobile,name,program,date,location,description,urls.join('\\n'),consent,'PENDING_REVIEW']);
+ audit_(m.email,'SUBMIT_PROGRAM_REPORT',id,{program:program,photoCount:urls.length});return {success:true,reference:id};
+}
