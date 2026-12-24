@@ -18,7 +18,12 @@ onAuthStateChanged(auth,async(user)=>{
  try{
   const access=await checkApproval(user);
   if(!access.approved){notice.textContent="আপনার Approval Request Admin-এর পর্যালোচনায় আছে। অনুমোদনের পর সদস্য পরিষেবা চালু হবে।";return;}
-  const photo=document.querySelector("#member-photo");if(photo&&access.photo){photo.src=access.photo;photo.hidden=false;}
+  const photo=document.querySelector("#member-photo");
+  if(photo&&access.photo){
+   photo.onload=()=>{photo.hidden=false;};
+   photo.onerror=()=>{photo.hidden=true;notice.textContent="আপনার সদস্যপদ অনুমোদিত। তবে Member Sheet-এর Photo লিংক/ফাইলটি পড়া যাচ্ছে না; Admin-কে Photo কলামটি পরীক্ষা করতে বলুন।";};
+   photo.src=access.photo;
+  }
   services.hidden=false;notice.textContent="আপনার সদস্য অ্যাকাউন্ট Admin দ্বারা অনুমোদিত হয়েছে।";
   try{
    const token=await user.getIdToken();
