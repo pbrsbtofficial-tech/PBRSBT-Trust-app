@@ -1,1 +1,20 @@
 *{box-sizing:border-box}body{margin:0;background:#fffaf2;color:#30221b;font-family:system-ui,'Noto Sans Bengali',sans-serif;line-height:1.65}.hero{background:linear-gradient(135deg,#741b1b,#a84b21);color:white;text-align:center;padding:30px 16px 26px}.logo{width:116px;height:116px;object-fit:contain;background:#fff;border-radius:50%;padding:5px}.hero h1{font-size:clamp(22px,4vw,34px);margin:12px 0 2px}.hero p{margin:0}.wrap{max-width:1000px;margin:28px auto;padding:0 16px}.wrap h2{text-align:center;color:#7b1d1d}.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:15px}.card{display:flex;flex-direction:column;gap:7px;padding:20px;background:white;border:1px solid #ead8c8;border-radius:15px;text-decoration:none;color:inherit;box-shadow:0 3px 12px #5b2a1510;min-height:145px}.card span{font-size:28px}.card b{font-size:19px;color:#7b1d1d}.card small{font-size:14px;color:#66574e}.card:hover{transform:translateY(-2px);box-shadow:0 6px 18px #5b2a1520}.notice{margin:22px 0;padding:12px;background:#fff0d8;border-radius:10px}article{max-width:900px;margin:28px auto;padding:0 18px}article h2,article h3{color:#7b1d1d}footer{text-align:center;background:#4b1717;color:#fff;padding:20px;margin-top:40px}.back{display:inline-block;margin:20px;color:#7b1d1d}.action{display:inline-block;background:#7b1d1d;color:white;padding:10px 16px;border-radius:8px;text-decoration:none;margin:8px 8px 8px 0}.muted{color:#66574e}.panel{background:#fff;border:1px solid #ead8c8;border-radius:12px;padding:18px;margin:18px 0}
+
+/* Shared identity and polished responsive design */
+:root{--trust-maroon:#76202b;--trust-gold:#d7b36a;--trust-ink:#263244;--trust-paper:#fffaf2}
+body{background:radial-gradient(ellipse at 12% 0%,#f8ecd9 0,transparent 34%),linear-gradient(180deg,#fffaf2 0%,#f7f4ee 100%);color:var(--trust-ink)}
+.trust-brandbar{display:flex;align-items:center;justify-content:center;gap:14px;padding:13px 18px 15px;margin:0 auto 12px;max-width:980px}
+.trust-brandbar img{width:76px;height:76px;object-fit:contain;background:#fff;border:2px solid var(--trust-gold);border-radius:50%;padding:4px;box-shadow:0 7px 22px #24130e24;animation:trustLogoPulse 5s ease-in-out infinite}
+.trust-brandcopy{text-align:left;max-width:720px}
+.trust-brandcopy strong{display:block;font-size:clamp(17px,3vw,25px);line-height:1.35;letter-spacing:.1px}
+.trust-brandcopy span{display:block;margin-top:3px;font-size:13px;opacity:.82;letter-spacing:.5px}
+@keyframes trustLogoPulse{0%,100%{transform:translateY(0);box-shadow:0 7px 22px #24130e24}50%{transform:translateY(-3px);box-shadow:0 11px 28px #d7b36a55}}
+.hero{background:radial-gradient(circle at 15% 0%,#ffffff28,transparent 34%),linear-gradient(125deg,#4d1828 0%,#812c35 52%,#a65b32 100%);padding:18px 16px 25px;box-shadow:0 12px 32px #3e18221c}
+.hero h1{letter-spacing:.1px;text-wrap:balance}
+.card,.panel,.home-card,.auth-panel,.activate-card{box-shadow:0 10px 30px #4a2c1710;transition:transform .22s ease,box-shadow .22s ease}
+.card:hover,.panel:hover,.home-card:hover{box-shadow:0 14px 34px #4a2c1718}
+button,.action,.home-btn{transition:transform .18s ease,filter .18s ease,box-shadow .18s ease}
+button:hover,.action:hover,.home-btn:hover{filter:brightness(1.06);transform:translateY(-1px)}
+:focus-visible{outline:3px solid #d7b36a;outline-offset:3px}
+@media(max-width:560px){.trust-brandbar{gap:10px;padding:10px 12px}.trust-brandbar img{width:62px;height:62px}.trust-brandcopy span{font-size:11px}.hero{padding-left:12px;padding-right:12px}}
+@media(prefers-reduced-motion:reduce){.trust-brandbar img{animation:none}*,*::before,*::after{scroll-behavior:auto!important;transition:none!important}}
