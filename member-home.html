@@ -52,8 +52,19 @@
 <header class="hero"><div class="trust-brandbar"><img src="trust-logo.webp" alt="পশ্চিমবঙ্গ রাজ্য সনাতন ব্রাহ্মণ ট্রাস্টের লোগো"><div class="trust-brandcopy"><strong>পশ্চিমবঙ্গ রাজ্য সনাতন ব্রাহ্মণ ট্রাস্ট</strong><span>সেবা • সংস্কৃতি • ঐক্য</span></div></div><h1>সদস্য পরিষেবা</h1><p>আপনার প্রয়োজনীয় বিভাগ বেছে নিন</p></header>
 <main class="home-wrap">
 <section class="home-head home-card">
-<div><h2 id="welcome-name">স্বাগতম</h2><p id="member-email" class="muted">লগইন যাচাই হচ্ছে…</p><img id="member-photo" alt="সদস্যের ছবি" hidden style="width:88px;height:88px;object-fit:cover;border-radius:50%;border:3px solid #ead8c8">
-<div id="member-profile-details" class="member-profile-details" hidden aria-live="polite"><p><strong>সদস্যের নাম:</strong> <span id="member-profile-name">—</span></p><p><strong>ঠিকানা:</strong> <span id="member-profile-address">—</span></p><p><strong>ব্লক:</strong> <span id="member-profile-block">—</span></p></div></div>
+<div class="member-profile-card" id="member-profile-card" hidden>
+ <div class="member-photo-frame"><img id="member-photo" alt="সদস্যের ছবি" hidden><div id="member-photo-placeholder" class="member-photo-placeholder" aria-hidden="true">সদস্য</div></div>
+ <div class="member-profile-content">
+  <span class="member-profile-kicker">সদস্য পরিচিতি</span>
+  <h2 id="welcome-name">স্বাগতম</h2>
+  <p id="member-email" class="member-profile-email">লগইন যাচাই হচ্ছে…</p>
+  <div id="member-profile-details" class="member-profile-details" hidden aria-live="polite">
+   <p><span class="profile-label">ঠিকানা</span><strong id="member-profile-address">তথ্য দেওয়া নেই</strong></p>
+   <p><span class="profile-label">উন্নয়ন ব্লক</span><strong id="member-profile-block">তথ্য দেওয়া নেই</strong></p>
+  </div>
+ </div>
+ <div class="member-profile-seal" aria-hidden="true">PBRSBT</div>
+</div>
 <button id="logout" class="home-btn" type="button">লগআউট</button>
 </section>
 <section id="services-grid" class="home-grid" aria-label="সদস্য পরিষেবা" hidden>
