@@ -735,8 +735,8 @@ function submitGrievance(idToken,data){
   const date=String(data.incidentDate||'').trim(),location=String(data.location||'').trim();
   const against=String(data.against||'').trim(),requested=String(data.requestedAction||'').trim();
   const contact=String(data.contactPreference||'').trim(),evidence=String(data.evidenceUrl||'').trim();
-  if(date&&!/^\\d{4}-\\d{2}-\\d{2}$/.test(date))throw new Error('ঘটনার তারিখ সঠিক নয়।');
-  if(evidence&&(evidence.length>1000||!/^https:\\/\\//i.test(evidence)))throw new Error('প্রমাণের লিংকটি https:// দিয়ে শুরু হতে হবে।');
+  if(date&&!/^\d{4}-\d{2}-\d{2}$/.test(date))throw new Error('ঘটনার তারিখ সঠিক নয়।');
+  if(evidence&&(evidence.length>1000||!/^https:\/\//i.test(evidence)))throw new Error('প্রমাণের লিংকটি https:// দিয়ে শুরু হতে হবে।');
   if([location,against,requested,contact].some(x=>x.length>1000))throw new Error('কোনো একটি অতিরিক্ত তথ্য অনেক বড় হয়েছে।');
   const id=Utilities.getUuid(),sh=setupGrievances_();
   sh.appendRow([id,new Date(),member.uid,member.email,member.mobile,category,subject,details,date,location,against,requested,contact,evidence,'RECEIVED','','','']);
@@ -786,7 +786,7 @@ function serviceText_(v,label,min,max,required){
  return s;
 }
 function serviceDate_(v,label){
- const s=String(v||'').trim();if(s&&!/^\\d{4}-\\d{2}-\\d{2}$/.test(s))throw new Error(label+' সঠিক নয়।');return s;
+ const s=String(v||'').trim();if(s&&!/^\d{4}-\d{2}-\d{2}$/.test(s))throw new Error(label+' সঠিক নয়।');return s;
 }
 function submitEventRegistration(token,d){
  const m=requireApprovedMember_(token);if(!d||typeof d!=='object')throw new Error('আবেদনের তথ্য পাওয়া যায়নি।');if(String(d.consent)!=='true')throw new Error('আবেদনের সম্মতি নিশ্চিত করুন।');
@@ -821,7 +821,7 @@ function submitProgramReport(token,d){
  const photos=Array.isArray(d.photos)?d.photos:[];if(photos.length<1||photos.length>3)throw new Error('১ থেকে ৩টি ছবি জমা দিন।');
  const folder=servicePhotoFolder_(),urls=[];
  photos.forEach((p,i)=>{
-  if(!p||!/^image\\/(jpeg|png|webp)$/.test(String(p.mimeType||'')))throw new Error('শুধু JPG, PNG বা WebP ছবি গ্রহণ করা হবে।');
+  if(!p||!/^image\/(jpeg|png|webp)$/.test(String(p.mimeType||'')))throw new Error('শুধু JPG, PNG বা WebP ছবি গ্রহণ করা হবে।');
   const raw=Utilities.base64Decode(String(p.data||''));if(raw.length>2*1024*1024)throw new Error('প্রতিটি ছবি ২ MB-এর মধ্যে হতে হবে।');
   const safe=String(p.name||'program-photo').replace(/[^a-zA-Z0-9._-]/g,'_').slice(0,80);
   const blob=Utilities.newBlob(raw,p.mimeType,safe||('program-'+(i+1)));
