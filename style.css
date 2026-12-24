@@ -164,3 +164,11 @@ footer{background:linear-gradient(120deg,#351421,#672638)!important;border-top:3
 .member-profile-details strong{color:#382b31;font-size:14px;font-weight:750;overflow-wrap:anywhere}
 .member-profile-seal{position:absolute;right:18px;top:14px;color:#9b7a43;font-size:9px;font-weight:900;letter-spacing:.16em;opacity:.65}
 @media(max-width:560px){.member-profile-card{grid-template-columns:84px minmax(0,1fr);gap:14px;padding:18px 15px;border-radius:20px}.member-photo-frame{width:82px;height:82px;border-radius:21px;padding:4px}.member-photo-frame img,.member-photo-placeholder{border-radius:17px}.member-photo-placeholder{font-size:13px}.member-profile-content h2{font-size:19px}.member-profile-details{grid-template-columns:1fr;gap:7px}.member-profile-details p{padding:8px 10px}.member-profile-seal{right:12px;top:8px;font-size:8px}}
+
+
+/* Trust emblem integrated with the member portrait */
+.member-photo-frame{isolation:isolate}
+.member-photo-brand{position:absolute;right:-13px;bottom:-10px;z-index:3;display:flex;align-items:center;gap:5px;padding:4px 8px 4px 4px;border:1px solid #d7b36a;border-radius:999px;background:linear-gradient(135deg,#fffdf7ed,#f4e7d1f2);box-shadow:0 5px 15px #35142130;backdrop-filter:blur(5px)}
+.member-photo-brand img{display:block;width:29px;height:29px;object-fit:contain;border:1px solid #c9a45e;border-radius:50%;background:#fff;padding:2px}
+.member-photo-brand span{color:#651d30;font-size:9px;font-weight:950;letter-spacing:.09em;white-space:nowrap}
+@media(max-width:560px){.member-photo-brand{right:-10px;bottom:-8px;gap:3px;padding:3px 6px 3px 3px}.member-photo-brand img{width:23px;height:23px}.member-photo-brand span{font-size:8px}}
