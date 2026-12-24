@@ -1,7 +1,7 @@
 import { auth } from "./firebase-config.js";
 import { onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
 import { CENTRAL_ADMIN_API_URL } from "./central-admin-config.js";
-const nameNode=document.querySelector("#welcome-name"),emailNode=document.querySelector("#member-email");
+const nameNode=document.querySelector("#welcome-name"),emailNode=document.querySelector("#member-email"),profileCard=document.querySelector("#member-profile-card");
 const logoutButton=document.querySelector("#logout"),services=document.querySelector("#services-grid"),notice=document.querySelector("#access-notice");
 async function checkApproval(user){
  if(!CENTRAL_ADMIN_API_URL)throw new Error("সদস্য অনুমোদন সার্ভার এখনো সংযুক্ত হয়নি।");
@@ -18,6 +18,7 @@ onAuthStateChanged(auth,async(user)=>{
  try{
   const access=await checkApproval(user);
   if(!access.approved){notice.textContent="আপনার Approval Request Admin-এর পর্যালোচনায় আছে। অনুমোদনের পর সদস্য পরিষেবা চালু হবে।";return;}
+  if(profileCard)profileCard.hidden=false;
   const profile=document.querySelector("#member-profile-details");
   const profileName=document.querySelector("#member-profile-name");
   const profileAddress=document.querySelector("#member-profile-address");
@@ -27,9 +28,10 @@ onAuthStateChanged(auth,async(user)=>{
   if(profileBlock)profileBlock.textContent=access.block||"তথ্য দেওয়া নেই";
   if(profile)profile.hidden=false;
   const photo=document.querySelector("#member-photo");
+  const photoPlaceholder=document.querySelector("#member-photo-placeholder");
   if(photo&&access.photo){
-   photo.onload=()=>{photo.hidden=false;};
-   photo.onerror=()=>{photo.hidden=true;notice.textContent="আপনার সদস্যপদ অনুমোদিত। তবে Member Sheet-এর Photo লিংক/ফাইলটি পড়া যাচ্ছে না; Admin-কে Photo কলামটি পরীক্ষা করতে বলুন।";};
+   photo.onload=()=>{photo.hidden=false;if(photoPlaceholder)photoPlaceholder.hidden=true;};
+   photo.onerror=()=>{photo.hidden=true;if(photoPlaceholder)photoPlaceholder.hidden=false;notice.textContent="আপনার সদস্যপদ অনুমোদিত। তবে Member Sheet-এর Photo লিংক/ফাইলটি পড়া যাচ্ছে না; Admin-কে Photo কলামটি পরীক্ষা করতে বলুন।";};
    photo.src=access.photo;
   }
   services.hidden=false;notice.textContent="আপনার সদস্য অ্যাকাউন্ট Admin দ্বারা অনুমোদিত হয়েছে।";
