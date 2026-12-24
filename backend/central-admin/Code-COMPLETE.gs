@@ -597,19 +597,19 @@ function approveMemberRequest(idToken,uid){
 
 function getMemberProfileForMobile_(mobile){
   const sheet=SpreadsheetApp.openById(MEMBER_ACCESS_CONFIG.MEMBER_SHEET_ID).getSheets().filter(function(s){return s.getSheetId()===MEMBER_ACCESS_CONFIG.MEMBER_SHEET_GID;})[0];
-  if(!sheet) return {photo:'',memberName:'',address:'',block:'',district:''};
+  if(!sheet) return {photo:'',memberName:'',address:'',block:''};
   const range=sheet.getDataRange(),values=range.getDisplayValues();
-  if(values.length<2) return {photo:'',memberName:'',address:'',block:'',district:''};
+  if(values.length<2) return {photo:'',memberName:'',address:'',block:''};
   const headers=values[0].map(function(v){return String(v).trim().toLowerCase();});
   function findColumn(aliases){
     for(var i=0;i<aliases.length;i++){var at=headers.indexOf(aliases[i]);if(at>=0)return at;}
     return -1;
   }
   const mobileCol=findColumn(['mobile no','mobile number','mobile','মোবাইল নম্বর','মোবাইল নং']);
-  if(mobileCol<0)return {photo:'',memberName:'',address:'',block:'',district:''};
+  if(mobileCol<0)return {photo:'',memberName:'',address:'',block:''};
   const matches=[];
   for(var r=1;r<values.length;r++) if(normalizeMemberMobile_(values[r][mobileCol])===normalizeMemberMobile_(mobile))matches.push(r);
-  if(matches.length!==1)return {photo:'',memberName:'',address:'',block:'',district:''};
+  if(matches.length!==1)return {photo:'',memberName:'',address:'',block:''};
   const row=matches[0];
   function value(aliases){const col=findColumn(aliases);return col<0?'':String(values[row][col]||'').trim();}
   return {
@@ -617,7 +617,6 @@ function getMemberProfileForMobile_(mobile){
     memberName:value(['member name','name','full name','নাম','সদস্যের নাম','সদস্য নাম']),
     address:value(['address','full address','present address','ঠিকানা','সম্পূর্ণ ঠিকানা','বর্তমান ঠিকানা']),
     block:value(['block','block name','development block','ব্লক','ব্লকের নাম','উন্নয়ন ব্লক']),
-    district:value(['district','district name','জেলা','জেলার নাম'])
   };
 }
 
