@@ -76,4 +76,15 @@
 </main>
 <div id="announcement-modal" class="notice-modal" role="dialog" aria-modal="true" aria-labelledby="announcement-heading"><section class="notice-dialog"><h2 id="announcement-heading">📢 ট্রাস্টের ঘোষণা</h2><div id="announcement-items"></div><button id="announcement-close" class="notice-close" type="button">বুঝেছি</button></section></div>
 <script type="module" src="member-home.js"></script>
+<footer class="trust-copyright" role="contentinfo">
+  <p>© <span class="trust-copyright-year"></span> পশ্চিমবঙ্গ রাজ্য সনাতন ব্রাহ্মণ ট্রাস্ট। সর্বস্বত্ব সংরক্ষিত।</p>
+  <p class="trust-copyright-motto">সেবা • সংস্কৃতি • ঐক্য</p>
+  <p>এই ওয়েবসাইটের লেখা, ছবি, লোগো, ডিজাইন ও অন্যান্য বিষয়বস্তু ট্রাস্টের নিজস্ব সম্পত্তি। পূর্বানুমতি ছাড়া কোনও বিষয়বস্তু সম্পূর্ণ বা আংশিকভাবে অনুলিপি, পুনঃপ্রকাশ, বিতরণ বা বাণিজ্যিক কাজে ব্যবহার করা যাবে না।</p>
+  <p>পরিচালনা ও রক্ষণাবেক্ষণ: পশ্চিমবঙ্গ রাজ্য সনাতন ব্রাহ্মণ ট্রাস্ট।</p>
+</footer>
+<script>
+  document.querySelectorAll('.trust-copyright-year').forEach(function(node){
+    node.textContent = new Date().getFullYear();
+  });
+</script>
 </body></html>
