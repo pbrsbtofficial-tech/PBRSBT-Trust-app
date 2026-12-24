@@ -736,7 +736,7 @@ function submitGrievance(idToken,data){
   const against=String(data.against||'').trim(),requested=String(data.requestedAction||'').trim();
   const contact=String(data.contactPreference||'').trim(),evidence=String(data.evidenceUrl||'').trim();
   if(date&&!/^\d{4}-\d{2}-\d{2}$/.test(date))throw new Error('ঘটনার তারিখ সঠিক নয়।');
-  if(evidence&&(evidence.length>1000||!/^https:\/\//i.test(evidence)))throw new Error('প্রমাণের লিংকটি https:// দিয়ে শুরু হতে হবে।');
+  if(evidence&&(evidence.length>1000||evidence.toLowerCase().indexOf('https://')!==0))throw new Error('প্রমাণের লিংকটি https:// দিয়ে শুরু হতে হবে।');
   if([location,against,requested,contact].some(x=>x.length>1000))throw new Error('কোনো একটি অতিরিক্ত তথ্য অনেক বড় হয়েছে।');
   const id=Utilities.getUuid(),sh=setupGrievances_();
   sh.appendRow([id,new Date(),member.uid,member.email,member.mobile,category,subject,details,date,location,against,requested,contact,evidence,'RECEIVED','','','']);
