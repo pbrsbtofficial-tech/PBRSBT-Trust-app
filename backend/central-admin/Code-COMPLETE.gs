@@ -515,7 +515,10 @@ function doPost(e) {
       listAnnouncements: function(a) { return listAnnouncements(a[0]); },
       publishAnnouncement: function(a) { return publishAnnouncement(a[0], a[1], a[2], a[3]); },
       deactivateAnnouncement: function(a) { return deactivateAnnouncement(a[0], a[1]); },
-      getActiveAnnouncements: function(a) { return getActiveAnnouncements(a[0]); }
+      getActiveAnnouncements: function(a) { return getActiveAnnouncements(a[0]); },
+      submitGrievance: function(a) { return submitGrievance(a[0], a[1]); },
+      listGrievances: function(a) { return listGrievances(a[0]); },
+      updateGrievanceStatus: function(a) { return updateGrievanceStatus(a[0], a[1], a[2], a[3]); }
     };
     if (!Object.prototype.hasOwnProperty.call(routes, body.action)) {
       throw new Error('Action not available.');
@@ -697,4 +700,65 @@ function getActiveAnnouncements(idToken) {
     .filter(r=>r[3]===true)
     .map(r=>({id:String(r[0]),title:String(r[1]),body:String(r[2]),createdAt:r[4]}))
     .sort((a,b)=>new Date(b.createdAt)-new Date(a.createdAt));
+}
+
+
+/* Confidential grievance intake and Admin review. */
+const GRIEVANCE_HEADERS_ = ['id','submitted_at','firebase_uid','member_email','member_mobile','category','subject','details','incident_date','incident_location','against_person','requested_action','contact_preference','evidence_url','status','admin_note','reviewed_at','reviewed_by'];
+function setupGrievances_(){
+  const ss=getAdminSpreadsheet_();let sh=ss.getSheetByName('Grievances');
+  if(!sh){sh=ss.insertSheet('Grievances');sh.getRange(1,1,1,GRIEVANCE_HEADERS_.length).setValues([GRIEVANCE_HEADERS_]);sh.setFrozenRows(1);}
+  return sh;
+}
+function requireApprovedMember_(idToken){
+  const claims=verifyFirebaseIdToken_(idToken);
+  const uid=String(claims.sub||''),email=String(claims.email||'').trim().toLowerCase();
+  if(!uid||!email)throw new Error('প্রথমে Google account দিয়ে লগইন করুন।');
+  const ss=getAdminSpreadsheet_(),sh=ss.getSheetByName('MemberAccounts');
+  if(!sh||sh.getLastRow()<2)throw new Error('সদস্য অনুমোদন পাওয়া যায়নি।');
+  const rows=sh.getDataRange().getValues();
+  const account=rows.slice(1).find(r=>String(r[0])===uid&&String(r[1]).trim().toLowerCase()===email&&r[3]===true);
+  if(!account)throw new Error('শুধু Admin-অনুমোদিত সদস্য অভিযোগ জমা দিতে পারবেন।');
+  return {uid:uid,email:email,mobile:String(account[2]||'')};
+}
+function submitGrievance(idToken,data){
+  const member=requireApprovedMember_(idToken);
+  if(!data||typeof data!=='object')throw new Error('অভিযোগের তথ্য পাওয়া যায়নি।');
+  const allowed=['দুর্নীতি / আর্থিক অনিয়ম','প্রশাসনিক অনিয়ম','হয়রানি / অসদাচরণ','সদস্য-সংক্রান্ত সমস্যা','পরিষেবা বা ব্যবস্থাপনা','অন্যান্য'];
+  const category=String(data.category||'').trim(),subject=String(data.subject||'').trim(),details=String(data.details||'').trim();
+  if(allowed.indexOf(category)<0)throw new Error('সঠিক অভিযোগের ধরন বেছে নিন।');
+  if(subject.length<5||subject.length>150)throw new Error('বিষয় ৫ থেকে ১৫০ অক্ষরের মধ্যে লিখুন।');
+  if(details.length<30||details.length>8000)throw new Error('বিস্তারিত বিবরণ ৩০ থেকে ৮০০০ অক্ষরের মধ্যে লিখুন।');
+  const date=String(data.incidentDate||'').trim(),location=String(data.location||'').trim();
+  const against=String(data.against||'').trim(),requested=String(data.requestedAction||'').trim();
+  const contact=String(data.contactPreference||'').trim(),evidence=String(data.evidenceUrl||'').trim();
+  if(date&&!/^\\d{4}-\\d{2}-\\d{2}$/.test(date))throw new Error('ঘটনার তারিখ সঠিক নয়।');
+  if(evidence&&(evidence.length>1000||!/^https:\\/\\//i.test(evidence)))throw new Error('প্রমাণের লিংকটি https:// দিয়ে শুরু হতে হবে।');
+  if([location,against,requested,contact].some(x=>x.length>1000))throw new Error('কোনো একটি অতিরিক্ত তথ্য অনেক বড় হয়েছে।');
+  const id=Utilities.getUuid(),sh=setupGrievances_();
+  sh.appendRow([id,new Date(),member.uid,member.email,member.mobile,category,subject,details,date,location,against,requested,contact,evidence,'RECEIVED','','','']);
+  audit_(member.email,'SUBMIT_GRIEVANCE',id,{category:category});
+  return {success:true,reference:id};
+}
+function listGrievances(idToken){
+  const actor=getVerifiedAdminContext(idToken);requirePermission_(actor,'members.review');
+  const sh=setupGrievances_();if(sh.getLastRow()<2)return [];
+  return sh.getRange(2,1,sh.getLastRow()-1,GRIEVANCE_HEADERS_.length).getValues().map(r=>({
+    id:String(r[0]),submittedAt:r[1],email:String(r[3]),mobile:String(r[4]),category:String(r[5]),subject:String(r[6]),
+    details:String(r[7]),incidentDate:String(r[8]),location:String(r[9]),against:String(r[10]),requestedAction:String(r[11]),
+    contactPreference:String(r[12]),evidenceUrl:String(r[13]),status:String(r[14]),adminNote:String(r[15])
+  })).sort((a,b)=>new Date(b.submittedAt)-new Date(a.submittedAt));
+}
+function updateGrievanceStatus(idToken,id,status,note){
+  const actor=getVerifiedAdminContext(idToken);requirePermission_(actor,'members.review');
+  id=String(id||'').trim();status=String(status||'').trim();
+  const allowed=['RECEIVED','IN_REVIEW','RESOLVED','CLOSED'];
+  if(!id||allowed.indexOf(status)<0)throw new Error('অভিযোগের অবস্থা সঠিক নয়।');
+  note=String(note||'').trim();if(note.length>2000)throw new Error('Admin মন্তব্য ২০০০ অক্ষরের মধ্যে রাখুন।');
+  const sh=setupGrievances_(),rows=sh.getLastRow()>1?sh.getRange(2,1,sh.getLastRow()-1,GRIEVANCE_HEADERS_.length).getValues():[];
+  for(let i=0;i<rows.length;i++)if(String(rows[i][0])===id){
+    sh.getRange(i+2,15,1,4).setValues([[status,note,new Date(),actor.email]]);
+    audit_(actor.email,'UPDATE_GRIEVANCE',id,{status:status});return {success:true};
+  }
+  throw new Error('অভিযোগ পাওয়া যায়নি।');
 }
