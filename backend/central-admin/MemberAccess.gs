@@ -331,3 +331,62 @@ function getMemberPhotoForMobile_(mobile){
   }
   return 'https://drive.google.com/thumbnail?id='+encodeURIComponent(id)+'&sz=w800';
 }
+
+
+/**
+ * Automatic member activation without an admin review.
+ * IMPORTANT: this matches only the submitted mobile number against the private
+ * member sheet. It does not prove possession of that phone number.
+ */
+function activateMemberByMobile(idToken, mobile) {
+  const claims = verifyFirebaseIdToken_(idToken);
+  const email = String(claims.email || '').trim().toLowerCase();
+  const uid = String(claims.sub || '');
+  if (!uid || !email || !(claims.email_verified === true || String(claims.email_verified).toLowerCase() === 'true')) {
+    throw new Error('Google account-এর verified email প্রয়োজন।');
+  }
+  const normalized = normalizeMemberMobile_(mobile);
+  if (normalized.length !== 10) throw new Error('সঠিক ১০ সংখ্যার মোবাইল নম্বর দিন।');
+
+  const source = SpreadsheetApp.openById(MEMBER_ACCESS_CONFIG.MEMBER_SHEET_ID)
+    .getSheets().filter(function(s) { return s.getSheetId() === MEMBER_ACCESS_CONFIG.MEMBER_SHEET_GID; })[0];
+  if (!source) throw new Error('Member Sheet tab পাওয়া যায়নি।');
+  const values = source.getDataRange().getDisplayValues();
+  if (values.length < 2) throw new Error('Member Sheet-এ কোনো সদস্য পাওয়া যায়নি।');
+  const headers = values[0].map(function(v) { return String(v).trim(); });
+  const mobileCol = headers.indexOf(MEMBER_ACCESS_CONFIG.MOBILE_HEADER);
+  if (mobileCol < 0) throw new Error('Member Sheet-এ Mobile No কলাম পাওয়া যায়নি।');
+
+  let matches = 0;
+  for (let i = 1; i < values.length; i++) {
+    if (normalizeMemberMobile_(values[i][mobileCol]) === normalized) matches++;
+  }
+  if (matches !== 1) {
+    throw new Error(matches > 1
+      ? 'এই মোবাইল নম্বর একাধিক সদস্যের সঙ্গে মিলেছে। ট্রাস্ট অফিসে যোগাযোগ করুন।'
+      : 'এই মোবাইল নম্বর Member Sheet-এ পাওয়া যায়নি।');
+  }
+
+  setupMemberAccess_();
+  const lock = LockService.getScriptLock();
+  lock.waitLock(20000);
+  try {
+    const accounts = getAdminSpreadsheet_().getSheetByName('MemberAccounts');
+    const rows = accounts.getDataRange().getValues();
+    for (let i = 1; i < rows.length; i++) {
+      const rowUid = String(rows[i][0] || '');
+      const rowMobile = normalizeMemberMobile_(rows[i][2]);
+      if (rowUid === uid && rowMobile === normalized && rows[i][3] === true) {
+        return { success: true, approved: true, alreadyActive: true };
+      }
+      if (rowUid === uid || rowMobile === normalized) {
+        throw new Error('এই Google account অথবা মোবাইল নম্বর আগে থেকেই অন্য সদস্য অ্যাকাউন্টে যুক্ত আছে।');
+      }
+    }
+    accounts.appendRow([uid, email, normalized, true, new Date(), 'AUTO_MOBILE_MATCH']);
+    audit_(email, 'AUTO_ACTIVATE_MEMBER', normalized, { firebaseUid: uid, method: 'mobile_sheet_match_no_otp' });
+    return { success: true, approved: true, alreadyActive: false };
+  } finally {
+    lock.releaseLock();
+  }
+}
