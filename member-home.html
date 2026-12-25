@@ -52,9 +52,47 @@
 <style>
 .home-card{border-color:#e1e7df}.service{background:linear-gradient(145deg,#fffefa,#f1f5ef)!important;border-color:#dfe7df!important}.service .emoji{background:linear-gradient(145deg,#155047,#397365)!important;border-color:#d3b16b!important}.service h3{color:#123c3a!important}.notice{background:#f4ecd9;color:#554729}.notice-dialog{border-top-color:#d3b16b}.notice-dialog h2{color:#123c3a}.notice-close{background:#155047;color:#fff}
 </style>
+
+<style id="zettero-inspired-home">
+/* Zettero-inspired home dashboard: bold hero, clean cards and responsive composition */
+:root{--z-deep:#0d302f;--z-green:#155047;--z-mint:#eaf2ec;--z-gold:#d3b16b;--z-ink:#193b38}
+body{background:#f5f7f3;color:var(--z-ink);font-family:system-ui,"Noto Sans Bengali","Hind Siliguri",sans-serif}
+.hero{padding:10px 18px 25px;background:linear-gradient(120deg,#0b2c2c 0%,#155047 58%,#397365 100%);border:0;border-radius:0 0 34px 34px;box-shadow:0 18px 38px #0d302f22;position:relative;overflow:hidden}
+.hero:after{content:"";position:absolute;width:330px;height:330px;border:1px solid #ffffff20;border-radius:50%;right:-110px;top:-170px;box-shadow:0 0 0 34px #ffffff08,0 0 0 70px #ffffff06;pointer-events:none}
+.trust-brandbar{position:relative;z-index:1;padding:8px 12px 12px!important;gap:5px!important}
+.trust-brandbar img{width:58px;height:58px;border-radius:17px;border:2px solid var(--z-gold);box-shadow:0 8px 22px #061d1c66}
+.trust-brandcopy strong{font-size:clamp(16px,2.6vw,23px);color:#fff}
+.trust-brandcopy span{color:#f7e8c5!important;font-size:13px!important}
+.hero>h1{font-size:clamp(22px,3.4vw,30px);color:#fff;margin:8px 0 2px;font-weight:850}
+.hero>p{color:#e0eee8;font-size:14px}
+.zettero-welcome{max-width:1120px;margin:26px auto 0;padding:clamp(24px,4vw,48px);display:grid;grid-template-columns:minmax(0,1.3fr) minmax(210px,.7fr);align-items:center;gap:24px;position:relative;overflow:hidden;border-radius:28px;background:linear-gradient(115deg,#fff 0%,#f0f6f0 100%);border:1px solid #dce8df;box-shadow:0 18px 45px #123c3a12}
+.zettero-copy{position:relative;z-index:1}.zettero-eyebrow{display:inline-block;padding:7px 13px;border-radius:99px;background:#e5efe8;color:#155047;font-size:12px;font-weight:850;letter-spacing:.04em}
+.zettero-copy h2{margin:15px 0 10px;color:#173b37;font-size:clamp(25px,4vw,42px);font-weight:900;line-height:1.35;letter-spacing:-.02em}.zettero-copy h2 em{font-style:normal;color:#b07835}.zettero-copy p{max-width:590px;margin:0;color:#62736d;font-size:15px;line-height:1.9}
+.zettero-actions{display:flex;gap:11px;flex-wrap:wrap;margin-top:22px}.zettero-actions a{display:inline-flex;align-items:center;gap:12px;padding:12px 18px;border-radius:12px;background:#155047;color:#fff;text-decoration:none;font-weight:800;box-shadow:0 8px 18px #15504722}.zettero-actions a span{font-size:20px;line-height:1}.zettero-actions a.zettero-secondary{background:#f2e7d2;color:#60451f;border:1px solid #e4d0aa;box-shadow:none}
+.zettero-art{position:relative;display:grid;place-items:center;min-height:220px}.zettero-orbit{position:absolute;width:min(240px,90%);aspect-ratio:1;border-radius:50%;border:1px solid #d3b16b;box-shadow:0 0 0 18px #d3b16b18,0 0 0 42px #15504708}.zettero-art img{position:relative;width:clamp(130px,18vw,190px);height:clamp(130px,18vw,190px);object-fit:contain;border-radius:32px;background:#fff;padding:9px;border:3px solid #d3b16b;box-shadow:0 18px 38px #173b3725}.zettero-art>span{position:absolute;bottom:10px;padding:5px 15px;border-radius:99px;background:#155047;color:#fff;font-size:11px;font-weight:900;letter-spacing:.2em}
+.home-wrap{max-width:1120px;margin:28px auto;padding:0 18px 48px}.home-head{border:0!important;border-radius:20px!important;background:#fff!important;box-shadow:0 8px 28px #123c3a0c!important;padding:16px 20px!important}
+.home-grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,235px),1fr));gap:17px;margin-top:22px}
+.service{min-height:205px!important;padding:23px!important;border:1px solid #e1e9e2!important;border-radius:21px!important;background:#fff!important;box-shadow:0 9px 26px #163b3510!important;transition:transform .22s ease,box-shadow .22s ease,border-color .22s ease!important}
+.service:before{content:"";position:absolute;left:0;top:0;width:4px;height:0;background:linear-gradient(#155047,#d3b16b);transition:height .22s ease}.service:hover:before{height:100%}
+.service:after{background:#1550470b!important}.service .emoji{width:58px!important;height:58px!important;border-radius:18px!important;background:linear-gradient(145deg,#155047,#397365)!important;border:1px solid #d3b16b!important;box-shadow:0 8px 17px #15504725!important;color:white!important}
+.service h3{font-size:17px!important;color:#123c3a!important;font-weight:850!important}.service p{color:#66756f!important;font-size:13px!important;line-height:1.8!important}
+.service[href]:hover{transform:translateY(-6px)!important;border-color:#c8a35e!important;box-shadow:0 18px 34px #123c3a18!important}
+#access-notice{max-width:1120px;margin:20px auto 0;background:#eaf2ec;color:#28584d;border:1px solid #d8e6da;border-radius:14px;padding:14px 17px}
+.app-bottom-nav{position:sticky;bottom:0;z-index:80;display:flex;justify-content:space-around;gap:6px;margin:22px auto 0;padding:10px max(12px,env(safe-area-inset-right)) calc(10px + env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left));background:#fff;border-top:1px solid #e2e9e2;box-shadow:0 -8px 24px #173b3710}
+.app-bottom-nav a{display:flex;flex-direction:column;align-items:center;gap:2px;min-width:54px;padding:5px 9px;border-radius:12px;color:#64746e;text-decoration:none}.app-bottom-nav a.active{background:#eaf2ec;color:#155047}.app-bottom-nav a span{font-size:22px;line-height:1.2}.app-bottom-nav a small{font-size:10px;font-weight:800}
+.trust-copyright{margin-top:0!important}
+@media(max-width:700px){.zettero-welcome{grid-template-columns:1fr;margin:18px 12px 0;padding:24px 20px;border-radius:23px;gap:10px}.zettero-copy h2{font-size:27px}.zettero-copy p{font-size:14px}.zettero-art{min-height:155px;margin-top:8px}.zettero-orbit{width:145px}.zettero-art img{width:112px;height:112px;border-radius:24px}.zettero-art>span{bottom:0}.home-wrap{margin:20px auto;padding:0 12px 30px}.home-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}.service{min-height:180px!important;padding:16px!important;border-radius:17px!important}.service .emoji{width:48px!important;height:48px!important;border-radius:15px!important}.service .emoji svg{width:25px;height:25px}.service h3{font-size:14px!important;line-height:1.5!important}.service p{font-size:11px!important;line-height:1.65!important}.app-bottom-nav{margin-top:16px;padding-top:8px}.app-bottom-nav a{min-width:0;flex:1;padding:5px 2px}.app-bottom-nav a span{font-size:20px}.app-bottom-nav a small{font-size:9px}}
+@media(max-width:370px){.home-grid{grid-template-columns:1fr}.service{min-height:145px!important}.zettero-actions a{padding:11px 13px;font-size:13px}}
+@media(prefers-reduced-motion:reduce){.service:before{transition:none}}
+</style>
 </head>
 <body>
 <header class="hero"><div class="trust-brandbar"><img src="trust-logo.webp" alt="পশ্চিমবঙ্গ রাজ্য সনাতন ব্রাহ্মণ ট্রাস্টের লোগো"><div class="trust-brandcopy"><strong>পশ্চিমবঙ্গ রাজ্য সনাতন ব্রাহ্মণ ট্রাস্ট</strong><span>সেবা • সংস্কৃতি • ঐক্য</span></div></div><h1>সদস্য পরিষেবা</h1><p>আপনার প্রয়োজনীয় বিভাগ বেছে নিন</p></header>
+
+<section class="zettero-welcome" aria-label="ট্রাস্টের পরিচিতি">
+ <div class="zettero-copy"><span class="zettero-eyebrow">পশ্চিমবঙ্গ রাজ্য সনাতন ব্রাহ্মণ ট্রাস্ট</span><h2>সেবা, সংস্কৃতি ও ঐক্যের পথে<br><em>আপনাকে স্বাগতম</em></h2><p>ট্রাস্টের কার্যক্রম, সদস্য পরিষেবা, শিক্ষা ও সমাজকল্যাণমূলক উদ্যোগ এক জায়গায়।</p><div class="zettero-actions"><a href="about.html">ট্রাস্ট সম্পর্কে জানুন <span>→</span></a><a class="zettero-secondary" href="https://script.google.com/macros/s/AKfycbwKTR-WpD6GbE3GgWQQkLsa2Jtiu5MN2gTyG06uRylAluFkChNwl31Jmo8SaSPrxbI/exec">সদস্য আবেদন</a></div></div>
+ <div class="zettero-art" aria-hidden="true"><div class="zettero-orbit"></div><img src="trust-logo.webp" alt=""><span>PBRSBT</span></div>
+</section>
 <main class="home-wrap">
 <section class="home-head home-card">
 <div class="member-profile-card" id="member-profile-card" hidden>
