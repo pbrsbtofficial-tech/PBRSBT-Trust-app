@@ -5,9 +5,7 @@ import { CENTRAL_ADMIN_API_URL } from "./central-admin-config.js";
 const $ = (id) => document.getElementById(id);
 const loginButton=$("login"), logoutButton=$("logout"), accountStatus=$("account-status");
 const message=$("message"), dashboard=$("dashboard"), roleLabel=$("role-label");
-const lookupButton=$("member-lookup"), issueButton=$("member-issue-code");
-const mobileInput=$("member-mobile"), resultNode=$("member-result"), detailsNode=$("member-details");
-let currentUser=null, matchedMobile="";
+let currentUser=null;
 
 function showMessage(t,err=false){message.textContent=t;message.style.color=err?"#a12622":"";}
 async function api(action,args){
@@ -35,66 +33,11 @@ onAuthStateChanged(auth,async(user)=>{
     if(!mine) throw new Error("এই account সক্রিয় Admin তালিকায় নেই।");
     roleLabel.textContent=mine.role;dashboard.classList.remove("admin-hidden");
     showMessage("Server-side Admin যাচাই সফল।");
-    loadApprovalDashboard(); loadAnnouncements();
+    loadAnnouncements();
   }catch(e){roleLabel.textContent="Access denied";showMessage(e.message,true);}
 });
-lookupButton.addEventListener("click",async()=>{
-  lookupButton.disabled=true;issueButton.disabled=true;detailsNode.textContent="";matchedMobile="";
-  try{
-    const mobile=mobileInput.value.trim();const data=await api("findMemberForApproval",[mobile]);
-    if(!data.found||!data.matches?.length){resultNode.textContent="এই নম্বরে কোনো সদস্যের রেকর্ড পাওয়া যায়নি।";return;}
-    if(data.matches.length!==1){resultNode.textContent="একাধিক রেকর্ড পাওয়া গেছে। নিরাপত্তার কারণে Code তৈরি বন্ধ রাখা হয়েছে।";detailsNode.textContent=JSON.stringify(data.matches.map(x=>({rowNumber:x.rowNumber,details:x.details})),null,2);return;}
-    matchedMobile=mobile;detailsNode.textContent=JSON.stringify(data.matches[0].details,null,2);
-    resultNode.textContent="একটি রেকর্ড পাওয়া গেছে। তথ্য যাচাই করে তারপর Activation Code তৈরি করুন।";issueButton.disabled=false;
-  }catch(e){resultNode.textContent=e.message;}finally{lookupButton.disabled=false;}
-});
-issueButton.addEventListener("click",async()=>{
-  issueButton.disabled=true;
-  try{
-    const data=await api("issueMemberActivationCode",[matchedMobile]);
-    resultNode.textContent="Activation Code: "+data.activationCode+" | মেয়াদ: "+new Date(data.expiresAt).toLocaleString("bn-BD")+". Code সদস্যকে ব্যক্তিগতভাবে দিন; এটি আবার দেখানো হবে না।";
-    detailsNode.textContent="";matchedMobile="";
-  }catch(e){resultNode.textContent=e.message;issueButton.disabled=false;}
-});
-
-const pendingRefresh=$("pending-refresh"),pendingList=$("pending-list");
-if(pendingRefresh) pendingRefresh.addEventListener("click",async()=>{
- pendingRefresh.disabled=true;pendingList.textContent="লোড হচ্ছে…";
- try{
-  const items=await api("listPendingMemberApprovals",[]);
-  pendingList.textContent="";
-  if(!items.length){pendingList.textContent="কোনো Pending request নেই।";return;}
-  items.forEach(item=>{
-   const card=document.createElement("article");card.className="admin-card";
-   const info=document.createElement("p");info.textContent=item.email+" · "+item.mobile+" · "+(item.memberFound?"Sheet record matched":"Sheet record missing");
-   card.appendChild(info);
-   if(item.photo){const link=document.createElement("a");link.href=item.photo;link.target="_blank";link.rel="noopener noreferrer";link.textContent="সদস্যের Photo দেখুন";card.appendChild(link);}
-   const approve=document.createElement("button");approve.className="admin-btn";approve.type="button";approve.textContent="Approve";
-   approve.addEventListener("click",async()=>{approve.disabled=true;try{await api("approveMemberRequest",[item.uid]);card.remove();}catch(e){showMessage(e.message,true);approve.disabled=false;}});
-   card.appendChild(approve);pendingList.appendChild(card);
-  });
- }catch(e){pendingList.textContent=e.message;}finally{pendingRefresh.disabled=false;}
-});
-
-
 // Approval report and announcement manager
 const fmtDate = value => value ? new Date(value).toLocaleString('bn-BD',{dateStyle:'medium',timeStyle:'short'}) : '—';
-async function loadApprovalDashboard(){
- const from=$("history-from")?.value||"",to=$("history-to")?.value||"";
- const host=$("approval-history"); if(host)host.textContent="রিপোর্ট লোড হচ্ছে…";
- try{
-  const data=await api("getApprovalDashboard",[from,to]);
-  $("stat-today").textContent=String(data.todayApproved??0);
-  $("stat-total").textContent=String(data.totalApproved??0);
-  $("stat-pending").textContent=String(data.pending??0);
-  if(!data.history?.length){host.textContent="এই তারিখসীমায় কোনো Approval History নেই।";return;}
-  const table=document.createElement("table");table.className="admin-table";
-  const head=document.createElement("thead");head.innerHTML="<tr><th>অনুমোদনের তারিখ</th><th>সদস্য Email</th><th>Mobile</th><th>অনুমোদনকারী Admin</th></tr>";table.appendChild(head);
-  const body=document.createElement("tbody");
-  data.history.forEach(item=>{const tr=document.createElement("tr");[fmtDate(item.approvedAt),item.email,item.mobile,item.approvedBy].forEach(value=>{const td=document.createElement("td");td.textContent=value||"—";tr.appendChild(td);});body.appendChild(tr);});
-  table.appendChild(body);host.replaceChildren(table);
- }catch(e){host.textContent=e.message||"রিপোর্ট লোড করা যায়নি।";}
-}
 async function loadAnnouncements(){
  const host=$("announcement-list");if(!host)return;host.textContent="ঘোষণা লোড হচ্ছে…";
  try{
@@ -111,9 +54,6 @@ async function loadAnnouncements(){
   });
  }catch(e){host.textContent=e.message||"ঘোষণা লোড করা যায়নি।";}
 }
-$("analytics-refresh")?.addEventListener("click",loadApprovalDashboard);
-$("history-from")?.addEventListener("change",loadApprovalDashboard);
-$("history-to")?.addEventListener("change",loadApprovalDashboard);
 $("announcement-publish")?.addEventListener("click",async()=>{
  const btn=$("announcement-publish"),msg=$("announcement-message");
  btn.disabled=true;msg.textContent="প্রকাশ করা হচ্ছে…";
