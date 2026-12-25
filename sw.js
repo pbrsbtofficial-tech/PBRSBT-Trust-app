@@ -1,4 +1,4 @@
-const CACHE_NAME = "pbrsbt-pwa-v6";
+const CACHE_NAME = "pbrsbt-pwa-v7";
 const APP_SHELL = [
   "./",
   "./index.html",
@@ -16,8 +16,11 @@ self.addEventListener("install", event => {
   event.waitUntil(
     caches.open(CACHE_NAME).then(cache => cache.addAll(APP_SHELL))
   );
-  self.skipWaiting();
+  // Activate first install immediately; upgrades wait for the member to tap Update App.
+  if (!self.registration.active) self.skipWaiting();
 });
+
+self.addEventListener("message", event => { if (event.data && event.data.type === "SKIP_WAITING") self.skipWaiting(); });
 
 self.addEventListener("activate", event => {
   event.waitUntil((async () => {
@@ -50,14 +53,16 @@ self.addEventListener("fetch", event => {
   if (/\.(?:css|js|png|jpe?g|webp|svg|woff2?)$/i.test(url.pathname)) {
     event.respondWith((async () => {
       const cached = await caches.match(request);
-      const network = fetch(request).then(response => {
+      try {
+        const response = await fetch(request, { cache: "no-cache" });
         if (response && response.ok) {
           const copy = response.clone();
-          caches.open(CACHE_NAME).then(cache => cache.put(request, copy));
+          await caches.open(CACHE_NAME).then(cache => cache.put(request, copy));
         }
         return response;
-      }).catch(() => cached);
-      return cached || network;
+      } catch (error) {
+        return cached || Response.error();
+      }
     })());
   }
 });
