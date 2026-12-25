@@ -46,6 +46,8 @@
 .member-profile-details{margin-top:12px;padding:10px 14px;background:#fbf6ed;border:1px solid #ead8c8;border-radius:12px;max-width:520px;color:#49333a}.member-profile-details p{margin:5px 0;line-height:1.55}.member-profile-details strong{color:#6b2034}
 .service-details summary{padding:22px}
 @media(max-width:560px){.service{min-height:165px;padding:18px!important}.service .emoji{width:52px;height:52px;border-radius:16px}}
+
+.home-actions{display:flex;align-items:center;gap:9px;flex-wrap:wrap;justify-content:flex-end}.refresh-btn{background:#155047}.refresh-btn:active{transform:scale(.97)}@media(max-width:560px){.home-actions{width:100%;justify-content:stretch}.home-actions button{flex:1}}
 </style>
 <style>
 .home-card{border-color:#e1e7df}.service{background:linear-gradient(145deg,#fffefa,#f1f5ef)!important;border-color:#dfe7df!important}.service .emoji{background:linear-gradient(145deg,#155047,#397365)!important;border-color:#d3b16b!important}.service h3{color:#123c3a!important}.notice{background:#f4ecd9;color:#554729}.notice-dialog{border-top-color:#d3b16b}.notice-dialog h2{color:#123c3a}.notice-close{background:#155047;color:#fff}
@@ -68,7 +70,10 @@
  </div>
  <div class="member-profile-seal" aria-hidden="true">PBRSBT</div>
 </div>
+<div class="home-actions">
+<button id="app-refresh" class="home-btn refresh-btn" type="button" aria-label="অ্যাপ রিফ্রেশ করুন">↻ রিফ্রেশ</button>
 <button id="logout" class="home-btn" type="button">লগআউট</button>
+</div>
 </section>
 <section id="services-grid" class="home-grid" aria-label="সদস্য পরিষেবা" hidden>
 <a class="home-card service" href="about.html"><span class="emoji"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h18L12 3 3 9Z M5 10v8m4-8v8m6-8v8m4-8v8M3 21h18M2 18h20"/></svg></span><h3>আমাদের সম্পর্কে</h3><p>ট্রাস্টের পরিচিতি, লক্ষ্য ও অঙ্গীকার জানুন।</p></a>
