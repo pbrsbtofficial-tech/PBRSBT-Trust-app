@@ -6,6 +6,11 @@ on:
     paths:
       - "quiz-portal/**"
       - "trust-logo.webp"
+      - "member-home.html"
+      - "index.html"
+      - "style.css"
+      - "manifest.webmanifest"
+      - "sw.js"
       - ".github/workflows/deploy-quiz-portal.yml"
   workflow_dispatch:
 
@@ -34,24 +39,8 @@ jobs:
       - name: Prepare complete site structure
         run: |
           mkdir -p _site
-          cp -R quiz-portal _site/quiz-portal
-          cp trust-logo.webp _site/trust-logo.webp
-          cat > _site/index.html <<'EOF'
-          <!doctype html>
-          <html lang="bn">
-          <head>
-            <meta charset="utf-8">
-            <meta name="viewport" content="width=device-width, initial-scale=1">
-            <meta http-equiv="refresh" content="0; url=quiz-portal/">
-            <title>পশ্চিমবঙ্গ রাজ্য সনাতন ব্রাহ্মণ ট্রাস্ট — কুইজ পোর্টাল</title>
-          </head>
-          <body>
-            <p>কুইজ পোর্টালে নেওয়া হচ্ছে। <a href="quiz-portal/">এখানে চাপুন</a>।</p>
-            <script>location.replace("quiz-portal/");</script>
-          </body>
-          </html>
-          EOF
-
+          rsync -a --exclude='.git' --exclude='_site' ./ _site/
+          
       - name: Upload complete site
         uses: actions/upload-pages-artifact@v3
         with:
