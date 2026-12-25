@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="1600" viewBox="0 0 1200 1600">
+<defs><linearGradient id="bg" x2="0" y2="1"><stop stop-color="#fff6bf"/><stop offset="1" stop-color="#fffdf0"/></linearGradient><linearGradient id="blue"><stop stop-color="#061b78"/><stop offset="1" stop-color="#174bb0"/></linearGradient><linearGradient id="red"><stop stop-color="#b90016"/><stop offset="1" stop-color="#f13b24"/></linearGradient></defs>
+<rect width="1200" height="1600" rx="34" fill="url(#bg)" stroke="#e5a51c" stroke-width="18"/>
+<rect x="245" y="38" width="710" height="112" rx="35" fill="url(#blue)"/>
+<text x="600" y="112" font-family="Noto Sans Bengali,Nirmala UI,sans-serif" font-size="53" font-weight="bold" fill="white" text-anchor="middle">পশ্চিমবঙ্গ রাজ্য সনাতন ব্রাহ্মণ ট্রাস্ট</text>
+<g transform="translate(150 205)"><circle r="104" fill="#f0aa19"/><circle r="85" fill="#fff" stroke="#078343" stroke-width="8"/><circle r="72" fill="#111b9d"/><path d="M-72 0H72M0 -72V72" stroke="white" stroke-width="5"/><text y="-25" text-anchor="middle" fill="white" font-size="25">P B R</text><text y="10" text-anchor="middle" fill="white" font-size="25">ॐ</text><text y="48" text-anchor="middle" fill="white" font-size="25">S B T</text><path d="M-112 -90Q-185 -30 -125 95M112 -90Q185 -30 125 95" fill="none" stroke="#078343" stroke-width="10" stroke-linecap="round"/><path d="M-130 -62l-38 -28 42 2m-35 50l-43 -13 43 -10m-31 51l-43 2 40 -24m284 -8l38 -28 -42 2m35 50l43 -13 -43 -10m31 51l43 2 -40 -24" fill="none" stroke="#078343" stroke-width="14" stroke-linecap="round"/></g>
+<text x="680" y="215" font-family="Noto Sans Bengali,Nirmala UI,sans-serif" font-size="43" font-weight="bold" fill="#122a82" text-anchor="middle">জ্ঞান • সংস্কৃতি • ঐক্য</text>
+<rect x="300" y="260" width="820" height="135" rx="28" fill="url(#red)"/><text x="710" y="350" text-anchor="middle" font-family="Noto Sans Bengali,Nirmala UI,sans-serif" font-size="82" font-weight="bold" fill="white">কুইজ প্রতিযোগিতা</text>
+<rect x="50" y="430" width="1100" height="255" rx="28" fill="#fff" stroke="#e6a323" stroke-width="7"/>
+<text x="600" y="500" text-anchor="middle" font-family="Noto Sans Bengali,Nirmala UI,sans-serif" font-size="42" font-weight="bold" fill="#102778">আগ্রহপত্র পূরণের শেষ তারিখ</text>
+<text x="600" y="585" text-anchor="middle" font-family="Noto Sans Bengali,Nirmala UI,sans-serif" font-size="70" font-weight="bold" fill="#d21b1b">১০ জানুয়ারি ২০২৭</text>
+<text x="600" y="645" text-anchor="middle" font-family="Noto Sans Bengali,Nirmala UI,sans-serif" font-size="42" font-weight="bold" fill="#102778">ফর্মের মূল্য: ২৫ টাকা</text>
+<rect x="50" y="720" width="1100" height="185" rx="28" fill="url(#blue)"/>
+<text x="600" y="790" text-anchor="middle" font-family="Noto Sans Bengali,Nirmala UI,sans-serif" font-size="45" font-weight="bold" fill="white">কুইজের তারিখ: ৩১ জানুয়ারি ২০২৭</text>
+<text x="600" y="865" text-anchor="middle" font-family="Noto Sans Bengali,Nirmala UI,sans-serif" font-size="48" font-weight="bold" fill="#ffe54d">সময়: সকাল ১০টা (ভারতীয় সময়)</text>
+<rect x="50" y="940" width="1100" height="330" rx="28" fill="#e9f8dd" stroke="#28843c" stroke-width="6"/>
+<text x="600" y="1010" text-anchor="middle" font-family="Noto Sans Bengali,Nirmala UI,sans-serif" font-size="48" font-weight="bold" fill="#17632b">গুরুত্বপূর্ণ নিয়মাবলি</text>
+<g font-family="Noto Sans Bengali,Nirmala UI,sans-serif" font-size="34" font-weight="bold" fill="#17285d">
+<text x="100" y="1080">✓ প্রথমে PBRSBT অ্যাপ খুলে আগ্রহপত্র পূরণ করুন।</text>
+<text x="100" y="1140">✓ আগ্রহপত্র পূরণের আগে ২৫ টাকা জমা দিন।</text>
+<text x="100" y="1200">✓ পেমেন্টের লেনদেন নম্বর লিখে ফর্ম সম্পূর্ণ জমা করুন।</text>
+<text x="100" y="1260">✓ ফর্ম জমার পর অ্যাপে কাউন্টডাউন দেখা যাবে।</text></g>
+<rect x="50" y="1300" width="1100" height="185" rx="28" fill="#fff" stroke="#e6a323" stroke-width="6"/>
+<text x="600" y="1365" text-anchor="middle" font-family="Noto Sans Bengali,Nirmala UI,sans-serif" font-size="40" font-weight="bold" fill="#ba1021">যোগাযোগ</text>
+<text x="600" y="1425" text-anchor="middle" font-family="Arial,sans-serif" font-size="34" font-weight="bold" fill="#102778">8512999218 • 8768234465 • 8336845089</text>
+<text x="600" y="1475" text-anchor="middle" font-family="Arial,sans-serif" font-size="34" font-weight="bold" fill="#102778">8509529767 • 9547283412 • 9033155164</text>
+<rect x="0" y="1510" width="1200" height="90" fill="url(#red)"/><text x="600" y="1572" text-anchor="middle" font-family="Noto Sans Bengali,Nirmala UI,sans-serif" font-size="38" font-weight="bold" fill="white">আবেদন করতে PBRSBT অ্যাপ খুলুন</text>
+</svg>
