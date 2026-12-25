@@ -15,7 +15,7 @@ function setPublicVisitorView(){
   if(profileCard) profileCard.hidden=true;
   if(logoutButton) logoutButton.hidden=true;
   // Digital ID and Governance are member-only sections.
-  document.querySelectorAll('a[href*="'+idCardUrl+'"],a[href*="governance"],[data-access="governance"],.governance-only').forEach(node=>node.hidden=true);
+  document.querySelectorAll("[data-member-only],a[href*=governance],[data-access=governance],.governance-only").forEach(node=>{node.hidden=true;node.setAttribute("aria-hidden","true");});
 }
 async function checkApproval(user){
   if(!CENTRAL_ADMIN_API_URL) throw new Error("সদস্য অনুমোদন সার্ভার এখনো সংযুক্ত হয়নি।");
@@ -45,7 +45,7 @@ async function loadAnnouncements(user){
 onAuthStateChanged(auth,async user=>{
   if(!user){
     setPublicVisitorView();
-    notice.textContent="আপনি সাধারণ দর্শনার্থী হিসেবে প্রবেশ করেছেন। ট্রাস্টের তথ্য ও আবেদনপত্র ব্যবহার করতে পারবেন। ডিজিটাল সদস্য পরিচয়পত্র ও Governance শুধু অনুমোদিত সদস্যদের জন্য।";
+    notice.textContent="আপনি সাধারণ দর্শনার্থী হিসেবে প্রবেশ করেছেন। ট্রাস্টের সাধারণ তথ্য ও অনুমোদিত আবেদন পরিষেবা ব্যবহার করতে পারবেন। সদস্যপদ পেতে সদস্যপদ আবেদন অপশনে আবেদন করুন।";
     return;
   }
   services.hidden=true;
@@ -56,7 +56,7 @@ onAuthStateChanged(auth,async user=>{
     const access=await checkApproval(user);
     if(!access.approved){
       setPublicVisitorView();
-      notice.textContent="আপনার সদস্যপদ এখনো সক্রিয় নয়। তবে সাধারণ দর্শনার্থী হিসেবে ট্রাস্টের তথ্য ও আবেদনপত্র দেখতে পারবেন। সদস্য ID Card-এর জন্য সদস্যপদ যাচাই প্রয়োজন।";
+      notice.innerHTML="আপনার সদস্যপদ এখনো সক্রিয় নয়। আপনি এখনই <strong>সদস্যপদ আবেদন</strong> অপশনে গিয়ে আবেদন করুন।";
       return;
     }
     if(profileCard) profileCard.hidden=false;
@@ -80,7 +80,7 @@ onAuthStateChanged(auth,async user=>{
     await loadAnnouncements(user);
   }catch(error){
     setPublicVisitorView();
-    notice.textContent="সদস্য অনুমোদন যাচাই করা যায়নি। সাধারণ দর্শনার্থী হিসেবে ট্রাস্টের তথ্য ও আবেদনপত্র ব্যবহার করতে পারবেন।";
+    notice.textContent="আপনার সদস্যপদ যাচাই করা যায়নি। আপাতত সাধারণ দর্শনার্থী হিসেবে অনুমোদিত বিভাগগুলি ব্যবহার করুন। সদস্যপদ পেতে সদস্যপদ আবেদন অপশনে আবেদন করুন।";
   }
 });
 logoutButton.addEventListener("click",async()=>{
