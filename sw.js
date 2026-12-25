@@ -1,4 +1,4 @@
-const CACHE_NAME = "pbrsbt-pwa-v10";
+const CACHE_NAME = "pbrsbt-pwa-v11";
 const APP_SHELL = [
   "./",
   "./index.html",
