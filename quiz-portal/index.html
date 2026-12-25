@@ -14,6 +14,7 @@
 </main>
 <div id="noticePopup" class="notice-backdrop"><div class="notice-box"><img class="notice-logo" src="../trust-logo.webp" alt="ট্রাস্টের আসল লোগো"><h2 style="color:#173d32;margin:2px 0 12px">পশ্চিমবঙ্গ রাজ্য সনাতন ব্রাহ্মণ ট্রাস্ট</h2><h3 style="color:#a51620;margin:0 0 10px">বিশেষ বিজ্ঞপ্তি</h3><img src="notice-poster.svg" alt="কুইজের বিজ্ঞপ্তি" onerror="this.style.display='none';document.getElementById('noticeFallback').classList.remove('hide')"><div id="noticeFallback" class="notice-fallback">বিশেষ বিজ্ঞপ্তি<br><b>আগ্রহপত্র পূরণের শেষ তারিখ: ১০ জানুয়ারি ২০২৭</b><br>ফর্মের মূল্য: ২৫ টাকা</div><p><b>আগ্রহপত্র পূরণের আগে ২৫ টাকা জমা দিতে হবে।</b></p><button id="noticeAck" type="button">বিজ্ঞপ্তি বুঝেছি</button></div></div>
 <script>
+const SUBMISSION_ENDPOINT=""; // Apps Script Web App URL এখানে বসাতে হবে
 const QUIZ_START=new Date("2027-01-31T10:00:00+05:30");
 const FORM_DEADLINE=new Date("2027-01-11T00:00:00+05:30");
 let paymentStepDone=false; let pendingParticipant=null; let applicationReference='';
@@ -38,6 +39,14 @@ function show(id){["home","payment","reg","schedule","bank","exam","done"].forEa
 function closeNotice(){const popup=document.getElementById("noticePopup");if(popup){popup.classList.add("hide");popup.style.display="none";}}
 function beginRegistration(){if(new Date()>=FORM_DEADLINE){alert("আগ্রহপত্র পূরণের সময়সীমা শেষ হয়েছে।");return}show("reg")}
 function register(){if(new Date()>=FORM_DEADLINE){$("regerr").textContent="আগ্রহপত্র পূরণের শেষ তারিখ ১০ জানুয়ারি ২০২৭। বর্তমানে ফর্ম জমা নেওয়া বন্ধ।";return}let name=$("nm").value.trim(),mobile=$("mob").value.trim();if(!name||!/^[0-9]{10}$/.test(mobile)||!$("addr").value.trim()||!$("blk").value.trim()||!$("dist").value){$("regerr").textContent="অনুগ্রহ করে সব তথ্য সঠিকভাবে পূরণ করুন। মোবাইল নম্বর ১০ সংখ্যার হতে হবে।";return}pendingParticipant={name,mobile,address:$("addr").value.trim(),block:$("blk").value.trim(),district:$("dist").value};applicationReference="PBRSBT-"+new Date().getFullYear()+"-"+Math.random().toString(36).slice(2,8).toUpperCase();$("paymentRef").textContent=applicationReference;show("payment")}
+function sendApplicationToSheet(saved){
+ if(!SUBMISSION_ENDPOINT||!/^https:\/\/script\.google\.com\/macros\/s\/.+\/exec$/.test(SUBMISSION_ENDPOINT)){return false}
+ let frame=document.getElementById("sheetSubmitFrame");
+ if(!frame){frame=document.createElement("iframe");frame.name="sheetSubmitFrame";frame.id="sheetSubmitFrame";frame.style.display="none";document.body.appendChild(frame)}
+ const form=document.createElement("form");form.method="POST";form.action=SUBMISSION_ENDPOINT;form.target="sheetSubmitFrame";form.style.display="none";
+ const field=document.createElement("input");field.type="hidden";field.name="payload";field.value=JSON.stringify({reference:saved.reference,name:saved.participant.name,mobile:saved.participant.mobile,address:saved.participant.address,block:saved.participant.block,district:saved.participant.district,utr:saved.utr,userAgent:navigator.userAgent});
+ form.appendChild(field);document.body.appendChild(form);form.submit();form.remove();return true;
+}
 function completeSubmission(){
  if(new Date()>=FORM_DEADLINE){$("payError").textContent="আগ্রহপত্র পূরণের শেষ তারিখ ১০ জানুয়ারি ২০২৭। বর্তমানে ফর্ম জমা নেওয়া বন্ধ।";return}
  if(!pendingParticipant){$("payError").textContent="প্রথমে আগ্রহপত্রের সব তথ্য পূরণ করুন।";return}
@@ -45,12 +54,13 @@ function completeSubmission(){
  if(!$("paidConfirm").checked||!txn){$("payError").textContent="২৫ টাকা জমা দিয়ে UTR / Transaction ID লিখুন এবং পেমেন্ট সম্পন্নের ঘরে টিক দিন।";return}
  participant=pendingParticipant;paymentStepDone=true;
  const saved={participant:participant,reference:applicationReference,utr:txn,status:"আবেদন জমা হয়েছে — পেমেন্ট যাচাই অপেক্ষমাণ",submittedAt:new Date().toISOString()};
+ if(!sendApplicationToSheet(saved)){$("payError").textContent="কেন্দ্রীয় আবেদন সংগ্রহ এখনো সংযুক্ত হয়নি। Admin Apps Script URL বসানোর পর আবেদন জমা চালু হবে।";return}
  try{localStorage.setItem("pbrsbt_quiz_application",JSON.stringify(saved))}catch(e){$("payError").textContent="এই ব্রাউজারে তথ্য সংরক্ষণ করা যায়নি। ব্রাউজারের Storage অনুমতি চালু করুন।";return}
  renderDashboard(saved);show("schedule");closeNotice();history.pushState({pbrsbtDashboard:true},"",location.href);updateCountdown();if(!clockTimer)clockTimer=setInterval(updateCountdown,1000)
 }
 function renderDashboard(saved){
  participant=saved.participant;pendingParticipant=saved.participant;applicationReference=saved.reference;
- $("registeredName").textContent="ধন্যবাদ, "+participant.name+"। আপনার আবেদন এই ব্রাউজারে সংরক্ষিত হয়েছে।";
+ $("registeredName").textContent="ধন্যবাদ, "+participant.name+"। আপনার আবেদন কেন্দ্রীয় তালিকায় পাঠানো হয়েছে।";
  $("dashboardRef").textContent=saved.reference;$("dashboardTxn").textContent=saved.utr;
  $("applicationStatus").textContent=saved.status||"আবেদন জমা হয়েছে — পেমেন্ট যাচাই অপেক্ষমাণ";
 }
