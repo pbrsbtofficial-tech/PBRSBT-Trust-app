@@ -6,6 +6,7 @@ const nameNode=document.querySelector("#welcome-name");
 const emailNode=document.querySelector("#member-email");
 const profileCard=document.querySelector("#member-profile-card");
 const logoutButton=document.querySelector("#logout");
+const refreshButton=document.querySelector("#app-refresh");
 const services=document.querySelector("#services-grid");
 const notice=document.querySelector("#access-notice");
 const idCardUrl="AKfycbxUIgCpt6AFSwoX7bqWfac1WnN-qFbyV7FdoU3_dJvxA8XB-HsIU6qzV0Vr6qD38ZYv";
@@ -96,6 +97,13 @@ onAuthStateChanged(auth,async user=>{
     notice.textContent="আপনার সদস্যপদ যাচাই করা যায়নি। আপাতত সাধারণ দর্শনার্থী হিসেবে অনুমোদিত বিভাগগুলি ব্যবহার করুন। সদস্যপদ পেতে সদস্যপদ আবেদন অপশনে আবেদন করুন।";
   }
 });
+if(refreshButton){
+  refreshButton.addEventListener("click",()=>{
+    refreshButton.disabled=true;
+    refreshButton.textContent="রিফ্রেশ হচ্ছে…";
+    window.location.reload();
+  });
+}
 logoutButton.addEventListener("click",async()=>{
   logoutButton.disabled=true;
   try{await signOut(auth);location.replace("index.html");}
