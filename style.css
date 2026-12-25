@@ -177,3 +177,32 @@ footer{background:linear-gradient(120deg,#351421,#672638)!important;border-top:3
 /* Raise the trust logo further above the member photo */
 .member-photo-brand{top:-22px}
 @media(max-width:560px){.member-photo-brand{top:-19px}}
+
+
+/* PBRSBT modern visual refresh — deep teal, champagne gold and warm ivory */
+:root{
+ --trust-maroon:#123c3a;--trust-maroon-2:#1d6258;--trust-gold:#d3b16b;
+ --trust-ink:#203432;--trust-muted:#657572;--trust-paper:#f7f5ef;
+ --trust-line:#e4dfd2;--trust-card:#fffefa;
+}
+body{background:radial-gradient(ellipse at 8% 0%,#e8f0e9 0,transparent 34%),linear-gradient(180deg,#fcfbf7 0%,#f2f4ef 100%);color:#203432}
+.hero{background:radial-gradient(circle at 12% 5%,#ffffff20,transparent 28%),linear-gradient(125deg,#0d302f 0%,#155047 55%,#397365 100%);border-bottom:3px solid #d3b16b}
+.trust-brandbar img{border-color:#d3b16b;box-shadow:0 8px 24px #0d302f30}
+.trust-brandcopy span{color:#f1e5c9}
+.card,.panel,.home-card,.auth-panel,.activate-card,.admin-card,.notice-dialog,article{border-color:#e4dfd2;background:#fffefa;box-shadow:0 12px 32px #163b3510}
+h1,h2,h3,article h2,article h3,.wrap h2,.card b,.service h3{color:#123c3a}
+button,.action,.home-btn,.admin-btn{background:#155047;color:#fff;border-color:#155047}
+button.secondary,.notice-close{background:#e9efe9;color:#123c3a;border:1px solid #c9d8cf}
+input,select,textarea,.admin-field{border-color:#d5dcd4;background:#fffefa;color:#203432}
+input:focus,select:focus,textarea:focus{outline:3px solid #d3b16b55;border-color:#b8954e}
+.notice,.info-note{background:#f4ecd9;color:#554729;border:1px solid #e7d6ad}
+footer{background:linear-gradient(120deg,#0d302f,#155047)!important;border-top:3px solid #d3b16b}
+.back{color:#155047}
+.service .emoji{background:linear-gradient(145deg,#155047,#397365);border-color:#d3b16b}
+.member-profile-content h2{color:#123c3a}
+.member-profile-details p{border-color:#e4dfd2;background:#f9faf6}
+.member-profile-details .profile-label{color:#8a6c36}
+.member-photo-brand{border-color:#d3b16b;background:linear-gradient(135deg,#fffefa,#f2ead8)}
+.member-photo-brand span{color:#123c3a}
+:focus-visible{outline-color:#d3b16b}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important}}
