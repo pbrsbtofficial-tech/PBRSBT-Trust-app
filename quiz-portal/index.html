@@ -18,6 +18,7 @@ const QUIZ_START=new Date("2027-01-31T10:00:00+05:30");
 const FORM_DEADLINE=new Date("2027-01-11T00:00:00+05:30");
 let paymentStepDone=false; let pendingParticipant=null;
 const QUIZ_END=new Date(QUIZ_START.getTime()+10*60*1000);
+const $=id=>document.getElementById(id);
 const districts=["আলিপুরদুয়ার","বাঁকুড়া","বীরভূম","কোচবিহার","দক্ষিণ দিনাজপুর","দার্জিলিং","হুগলি","হাওড়া","জলপাইগুড়ি","ঝাড়গ্রাম","কালিম্পং","কলকাতা","মালদা","মুর্শিদাবাদ","নদিয়া","উত্তর ২৪ পরগনা","পশ্চিম বর্ধমান","পশ্চিম মেদিনীপুর","পূর্ব বর্ধমান","পূর্ব মেদিনীপুর","পুরুলিয়া","দক্ষিণ ২৪ পরগনা","উত্তর দিনাজপুর"];
 districts.forEach(d=>$("dist").add(new Option(d,d)));
 const qs=[
@@ -33,7 +34,6 @@ const qs=[
 ["ভারতের জাতীয় পাখি কোনটি?",["ময়ূর","টিয়া","কোকিল","রাজহাঁস"],0]
 ];
 let participant=null,idx=0,answers={},totalSec=600,questionSec=60,examTimer=null,clockTimer=null,finished=false;
-const $=id=>document.getElementById(id);
 function show(id){["home","payment","reg","schedule","bank","exam","done"].forEach(x=>document.getElementById(x).classList.toggle("hide",x!==id))}
 function closeNotice(){const popup=document.getElementById("noticePopup");if(popup){popup.classList.add("hide");popup.style.display="none";}}
 function beginRegistration(){if(new Date()>=FORM_DEADLINE){alert("আগ্রহপত্র পূরণের সময়সীমা শেষ হয়েছে।");return}show("reg")}
@@ -48,7 +48,7 @@ function tick(){totalSec--;questionSec--;updateExamClock();if(questionSec<=0){if
 function nextQ(){if(idx===9)finishQuiz();else{idx++;questionSec=60;renderQuestion()}}
 function finishQuiz(){if(finished)return;finished=true;clearInterval(examTimer);let marks=qs.reduce((n,q,j)=>n+(answers[j]===q[2]?1:0),0);$("rid").textContent="QUIZ-2027-"+Math.random().toString(36).slice(2,9).toUpperCase();$("score").textContent="অংশগ্রহণকারী: "+(participant?.name||"")+"\nসঠিক উত্তর: "+marks+" / ১০";show("done")}
 function practiceDocumentHTML(){return '<!doctype html><html lang="bn"><head><meta charset="utf-8"><style>body{font-family:Arial,sans-serif;color:#172b20;margin:28px}h1{text-align:center;color:#174c36}h2{color:#174c36}p{line-height:1.6}.q{border-bottom:1px solid #bbb;padding:12px 0;page-break-inside:avoid}.ans{font-weight:bold;color:#176b4a}</style></head><body><h1>পশ্চিমবঙ্গ রাজ্য সনাতন ব্রাহ্মণ ট্রাস্ট</h1><h2 style="text-align:center">কুইজ প্রতিযোগিতা — অনুশীলনী প্রশ্নব্যাংক</h2><p style="text-align:center">প্রস্তুতির জন্য প্রশ্ন, বিকল্প ও সঠিক উত্তর</p>'+qs.map((q,i)=>'<div class="q"><b>'+ (i+1)+'. '+q[0]+'</b>'+q[1].map((v,j)=>'<p>'+String.fromCharCode(65+j)+'. '+v+'</p>').join('')+'<p class="ans">সঠিক উত্তর: '+q[1][q[2]]+'</p></div>').join('')+'</body></html>'}
-function downloadPracticeWord(){const blob=new Blob(['\\ufeff',practiceDocumentHTML()],{type:'application/msword'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='PBRSBT-Quiz-Practice-Question-Bank.doc';document.body.appendChild(a);a.click();a.remove();URL.revokeObjectURL(url)}
+function downloadPracticeWord(){const blob=new Blob(['\ufeff',practiceDocumentHTML()],{type:'application/msword'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='PBRSBT-Quiz-Practice-Question-Bank.doc';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1500)}
 function downloadPracticePDF(){const w=window.open('','_blank');if(!w){alert('PDF তৈরি করতে নতুন উইন্ডো খোলার অনুমতি দিন।');return}w.document.open();w.document.write(practiceDocumentHTML().replace('</head>','<style>@page{size:A4;margin:18mm}body{font-size:12pt}</style></head>'));w.document.close();w.focus();setTimeout(()=>w.print(),500)}
 function buildPractice(){let root=$("practice");qs.forEach((q,i)=>{let card=document.createElement("div");card.className="question-card";let title=document.createElement("b");title.textContent=(i+1)+". "+q[0];card.appendChild(title);q[1].forEach((v,j)=>{let p=document.createElement("p");p.textContent=String.fromCharCode(65+j)+". "+v;card.appendChild(p)});let answer=document.createElement("p");answer.className="hide correct";answer.textContent="সঠিক উত্তর: "+q[1][q[2]];let btn=document.createElement("button");btn.className="secondary";btn.textContent="উত্তর দেখুন";btn.onclick=()=>{answer.classList.toggle("hide");btn.textContent=answer.classList.contains("hide")?"উত্তর দেখুন":"উত্তর লুকান"};card.appendChild(btn);card.appendChild(answer);root.appendChild(card)})}
 buildPractice();updateCountdown();
