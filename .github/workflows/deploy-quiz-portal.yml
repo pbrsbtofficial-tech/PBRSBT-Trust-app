@@ -1,4 +1,5 @@
 name: Publish Bengali Quiz Portal to GitHub Pages
+# Keep the original Trust App at the project root; publish the quiz only in /quiz-portal/.
 
 on:
   push:
