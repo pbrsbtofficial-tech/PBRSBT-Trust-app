@@ -12,7 +12,7 @@
 <section id="exam" class="panel hide"><div class="top"><b id="qn"></b><span>মোট সময় <b id="total">10:00</b></span><span class="clock">প্রশ্নের সময় <b id="qt">01:00</b></span></div><h2 id="question"></h2><div id="opts"></div><button id="next" onclick="nextQ()">পরের প্রশ্ন</button></section>
 <section id="done" class="panel hide"><h2>কুইজ সম্পন্ন হয়েছে</h2><div class="question-card"><b>রসিদ নম্বর:</b><p id="rid"></p><p id="score"></p></div><button onclick="print()">রসিদ প্রিন্ট করুন</button></section>
 </main>
-<div id="noticePopup" class="notice-backdrop"><div class="notice-box"><h2>বিশেষ বিজ্ঞপ্তি</h2><img src="notice-poster.jpg" alt="কুইজের বিজ্ঞপ্তি" onerror="this.style.display='none';document.getElementById('noticeFallback').classList.remove('hide')"><div id="noticeFallback" class="notice-fallback">বিশেষ বিজ্ঞপ্তি<br><b>আগ্রহপত্র পূরণের শেষ তারিখ: ১০ জানুয়ারি ২০২৭</b><br>ফর্মের মূল্য: ২৫ টাকা</div><p><b>আগ্রহপত্র পূরণের আগে ২৫ টাকা জমা দিতে হবে।</b></p><button id="noticeAck" type="button" onclick="closeNotice()">বিজ্ঞপ্তি বুঝেছি</button></div></div>
+<div id="noticePopup" class="notice-backdrop"><div class="notice-box"><h2>বিশেষ বিজ্ঞপ্তি</h2><img src="notice-poster.svg" alt="কুইজের বিজ্ঞপ্তি" onerror="this.style.display='none';document.getElementById('noticeFallback').classList.remove('hide')"><div id="noticeFallback" class="notice-fallback">বিশেষ বিজ্ঞপ্তি<br><b>আগ্রহপত্র পূরণের শেষ তারিখ: ১০ জানুয়ারি ২০২৭</b><br>ফর্মের মূল্য: ২৫ টাকা</div><p><b>আগ্রহপত্র পূরণের আগে ২৫ টাকা জমা দিতে হবে।</b></p><button id="noticeAck" type="button" onclick="closeNotice()">বিজ্ঞপ্তি বুঝেছি</button></div></div>
 <script>
 const QUIZ_START=new Date("2027-01-31T10:00:00+05:30");
 const FORM_DEADLINE=new Date("2027-01-11T00:00:00+05:30");
