@@ -67,15 +67,16 @@ $("verify-mobile").addEventListener("click", async () => {
   try {
     // The server validates a unique Sheet match and creates/reuses the pending request.
     const token = await currentUser.getIdToken(true);
-    const result = await api("requestMemberApproval", [token, mobile]);
-    if (!result || result.status !== "PENDING") throw new Error("Approval Request তৈরি হয়নি।");
+    const result = await api("activateMemberByMobile", [token, mobile]);
+    if (!result || result.approved !== true) throw new Error("সদস্য অ্যাকাউন্ট সক্রিয় করা যায়নি।");
     verifiedMobile = mobile;
     const hasPassword = currentUser.providerData.some(p => p.providerId === "password");
     $("password-step").hidden = hasPassword;
     if (hasPassword) {
-      say("Mobile Number মিলে গেছে। আপনার Password আগে থেকেই যুক্ত আছে। আবেদন Admin-এর অনুমোদনের অপেক্ষায় আছে; অনুমোদনের আগে Member Card বা Photo দেখা যাবে না।");
+      say("মোবাইল নম্বর মিলে গেছে। আপনার সদস্য অ্যাকাউন্ট স্বয়ংক্রিয়ভাবে সক্রিয় হয়েছে। Home Page-এ নেওয়া হচ্ছে…");
+      location.replace("member-home.html");
     } else {
-      say("Mobile Number মিলে গেছে। এখন Password তৈরি করুন। Admin অনুমোদনের আগে Member Card বা Photo দেখা যাবে না।");
+      say("মোবাইল নম্বর মিলে গেছে এবং সদস্য অ্যাকাউন্ট সক্রিয় হয়েছে। এখন Password তৈরি করুন।");
       $("new-password").focus();
     }
   } catch (error) {
@@ -100,9 +101,8 @@ $("create-password").addEventListener("click", async () => {
     } else {
       await linkWithCredential(currentUser, credential);
     }
-    say("Password তৈরি হয়েছে এবং আপনার আবেদন Admin-এর কাছে Pending অবস্থায় আছে। Admin অনুমোদন করলে Member Card ও পরিষেবা চালু হবে। পরেরবার Google অথবা Email ও Password দিয়ে Login করতে পারবেন।");
-    $("password-step").hidden = true;
-    $("mobile-step").hidden = true;
+    say("Password তৈরি হয়েছে। আপনার সদস্য অ্যাকাউন্ট সক্রিয়। Home Page-এ নেওয়া হচ্ছে…");
+    location.replace("member-home.html");
   } catch (error) {
     const friendly = {
       "auth/credential-already-in-use": "এই Email/Password অন্য Firebase account-এর সঙ্গে যুক্ত আছে। Admin-এর সাহায্য নিন।",
@@ -134,7 +134,7 @@ $("password-login").addEventListener("click", async () => {
     $("mobile-step").hidden = false;
     $("password-step").hidden = true;
     $("logout").hidden = false;
-    say("Login সফল, তবে Admin Approval এখনো Pending। Mobile Number দিয়ে আপনার আবেদন যাচাই করুন।");
+    say("Login সফল। সদস্যপদ চালু করতে Member Sheet-এ থাকা মোবাইল নম্বর দিন।");
     $("member-mobile").focus();
   } catch (error) {
     const text = error.code === "auth/invalid-credential" ? "Email বা Password সঠিক নয়।" : (error.message || "Login সম্পন্ন হয়নি।");
