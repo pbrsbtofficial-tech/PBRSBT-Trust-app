@@ -1,0 +1,8 @@
+name = "pbrsbt-payment-api"
+main = "src/worker.js"
+compatibility_date = "2026-12-25"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "pbrsbt-payments"
+database_id = "REPLACE_WITH_CLOUDFLARE_D1_DATABASE_ID"
