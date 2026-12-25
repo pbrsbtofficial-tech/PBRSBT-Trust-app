@@ -14,8 +14,21 @@ function setPublicVisitorView(){
   services.hidden=false;
   if(profileCard) profileCard.hidden=true;
   if(logoutButton) logoutButton.hidden=true;
-  // Digital ID and Governance are member-only sections.
-  document.querySelectorAll("[data-member-only],a[href*=governance],[data-access=governance],.governance-only").forEach(node=>{node.hidden=true;node.setAttribute("aria-hidden","true");});
+  // Hide the five member-only options from general visitors.
+  document.querySelectorAll("[data-member-only],a[href*=governance i],[data-access=governance],.governance-only").forEach(node=>{
+    node.hidden=true;
+    node.setAttribute("aria-hidden","true");
+    node.style.setProperty("display","none","important");
+  });
+  // Also catch a Governance card even if its destination URL has a different name.
+  services.querySelectorAll(".service").forEach(node=>{
+    const heading=node.querySelector("h3");
+    if(heading&&/governance/i.test(heading.textContent.trim())){
+      node.hidden=true;
+      node.setAttribute("aria-hidden","true");
+      node.style.setProperty("display","none","important");
+    }
+  });
 }
 async function checkApproval(user){
   if(!CENTRAL_ADMIN_API_URL) throw new Error("সদস্য অনুমোদন সার্ভার এখনো সংযুক্ত হয়নি।");
