@@ -33,7 +33,7 @@ onAuthStateChanged(auth,async(user)=>{
     if(!mine) throw new Error("এই account সক্রিয় Admin তালিকায় নেই।");
     roleLabel.textContent=mine.role;dashboard.classList.remove("admin-hidden");
     showMessage("Server-side Admin যাচাই সফল।");
-    loadAnnouncements();
+    loadAnnouncements();\n    loadQuizManagement();
   }catch(e){roleLabel.textContent="Access denied";showMessage(e.message,true);}
 });
 // Approval report and announcement manager
@@ -98,3 +98,51 @@ async function loadGrievances(){
  }catch(e){host.textContent=e.message||"অভিযোগ লোড করা যায়নি।";}
 }
 $("grievance-refresh")?.addEventListener("click",loadGrievances);
+
+
+// Quiz Management — all data is returned only after server-side Admin verification.
+async function loadQuizManagement(){
+ const msg=$("quiz-message"),districtHost=$("quiz-districts"),listHost=$("quiz-applications");
+ if(!districtHost||!listHost)return;
+ msg.textContent="কুইজের তথ্য লোড হচ্ছে…";
+ try{
+  const stats=await api("getQuizDashboard",[]);
+  $("quiz-total").textContent=stats.total;
+  $("quiz-pending").textContent=stats.pending;
+  $("quiz-approved").textContent=stats.approved;
+  $("quiz-unpaid").textContent=stats.unpaid;
+  $("quiz-rejected").textContent=stats.rejected;
+  districtHost.replaceChildren();
+  const districts=Object.entries(stats.districts||{}).sort((a,b)=>a[0].localeCompare(b[0],"bn"));
+  if(!districts.length)districtHost.textContent="এখনও কোনো আবেদন নেই।";
+  else{
+   const table=document.createElement("table");table.className="admin-table";
+   const head=document.createElement("tr");
+   ["জেলা","মোট আবেদন","পেমেন্ট অনুমোদিত","অপেক্ষমাণ","পেমেন্ট বাকি"].forEach(t=>{const th=document.createElement("th");th.textContent=t;head.appendChild(th)});
+   table.appendChild(head);
+   districts.forEach(([name,v])=>{const tr=document.createElement("tr");[name,v.applications,v.approved,v.pending,v.unpaid].forEach(x=>{const td=document.createElement("td");td.textContent=x;tr.appendChild(td)});table.appendChild(tr)});
+   districtHost.appendChild(table);
+  }
+  const items=await api("listQuizApplications",[$("quiz-filter").value]);listHost.replaceChildren();
+  if(!items.length){listHost.textContent="এই অবস্থায় কোনো আবেদন নেই।";msg.textContent="তথ্য আপডেট হয়েছে।";return;}
+  items.forEach(item=>{
+   const card=document.createElement("article");card.className="admin-card";
+   const title=document.createElement("h4");title.textContent=item.name+" · "+item.reference;
+   const detail=document.createElement("p");detail.style.whiteSpace="pre-wrap";
+   detail.textContent="মোবাইল: "+item.mobile+"\nঠিকানা: "+item.address+"\nব্লক: "+item.block+"\nজেলা: "+item.district+"\nUTR: "+(item.utr||"জমা নেই")+"\nপেমেন্ট অবস্থা: "+item.paymentStatus+"\nআবেদনের সময়: "+fmtDate(item.submittedAt);
+   card.append(title,detail);
+   if(item.paymentStatus==="অপেক্ষমাণ"){
+    const approve=document.createElement("button");approve.className="admin-btn";approve.type="button";approve.textContent="UTR যাচাই করে Approve";
+    const reject=document.createElement("button");reject.className="admin-btn secondary";reject.type="button";reject.textContent="Reject";
+    const note=document.createElement("input");note.className="admin-field";note.placeholder="Admin নোট (ঐচ্ছিক)";note.maxLength=500;
+    approve.addEventListener("click",async()=>{if(!confirm("UTR মিলিয়ে দেখেছেন এবং পেমেন্ট পেয়েছেন?"))return;approve.disabled=true;try{await api("reviewQuizPayment",[item.reference,"যাচাই হয়েছে",note.value]);await loadQuizManagement()}catch(e){msg.textContent=e.message;approve.disabled=false}});
+    reject.addEventListener("click",async()=>{if(!confirm("এই পেমেন্ট দাবি বাতিল করবেন?"))return;reject.disabled=true;try{await api("reviewQuizPayment",[item.reference,"বাতিল",note.value]);await loadQuizManagement()}catch(e){msg.textContent=e.message;reject.disabled=false}});
+    card.append(note,approve,reject);
+   }
+   listHost.appendChild(card);
+  });
+  msg.textContent="কুইজের তথ্য আপডেট হয়েছে।";
+ }catch(e){msg.textContent=e.message||"Quiz data লোড করা যায়নি।";}
+}
+$("quiz-refresh")?.addEventListener("click",loadQuizManagement);
+$("quiz-filter")?.addEventListener("change",loadQuizManagement);
