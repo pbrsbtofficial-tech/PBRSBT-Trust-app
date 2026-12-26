@@ -21,7 +21,21 @@ function doPost(e) {
       getMemberAccessStatus: function(a) { return getMemberAccessStatus(a[0]); },
       listAdmins: function(a) { return listAdmins(a[0]); },
       createSubAdmin: function(a) { return createSubAdmin(a[0], a[1], a[2]); },
-      setSubAdminActive: function(a) { return setSubAdminActive(a[0], a[1], a[2]); }
+      setSubAdminActive: function(a) { return setSubAdminActive(a[0], a[1], a[2]); },
+      getApprovalDashboard: function(a) { return getApprovalDashboard(a[0], a[1], a[2]); },
+      listAnnouncements: function(a) { return listAnnouncements(a[0]); },
+      publishAnnouncement: function(a) { return publishAnnouncement(a[0], a[1], a[2]); },
+      deactivateAnnouncement: function(a) { return deactivateAnnouncement(a[0], a[1]); },
+      getActiveAnnouncements: function(a) { return getActiveAnnouncements(a[0]); },
+      submitGrievance: function(a) { return submitGrievance(a[0], a[1]); },
+      listGrievances: function(a) { return listGrievances(a[0]); },
+      updateGrievanceStatus: function(a) { return updateGrievanceStatus(a[0], a[1], a[2], a[3]); },
+      submitEventRegistration: function(a) { return submitEventRegistration(a[0], a[1]); },
+      submitVolunteerApplication: function(a) { return submitVolunteerApplication(a[0], a[1]); },
+      submitProgramReport: function(a) { return submitProgramReport(a[0], a[1]); },
+      getQuizDashboard: function(a) { return getQuizDashboard(a[0]); },
+      listQuizApplications: function(a) { return listQuizApplications(a[0], a[1]); },
+      reviewQuizPayment: function(a) { return reviewQuizPayment(a[0], a[1], a[2], a[3]); }
     };
     if (!Object.prototype.hasOwnProperty.call(routes, body.action)) {
       throw new Error('Action not available.');
