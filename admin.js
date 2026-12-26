@@ -33,7 +33,8 @@ onAuthStateChanged(auth,async(user)=>{
     if(!mine) throw new Error("এই account সক্রিয় Admin তালিকায় নেই।");
     roleLabel.textContent=mine.role;dashboard.classList.remove("admin-hidden");
     showMessage("Server-side Admin যাচাই সফল।");
-    loadAnnouncements();\n    loadQuizManagement();
+    loadAnnouncements();
+    loadQuizManagement();
   }catch(e){roleLabel.textContent="Access denied";showMessage(e.message,true);}
 });
 // Approval report and announcement manager
