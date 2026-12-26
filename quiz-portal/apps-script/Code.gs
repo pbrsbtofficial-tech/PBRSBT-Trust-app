@@ -48,10 +48,11 @@ function doPost(e) {
     const raw = (e && e.parameter && e.parameter.payload) ? e.parameter.payload : (e && e.postData ? e.postData.contents : "");
     if (!raw) throw new Error("আবেদনের তথ্য পাওয়া যায়নি");
     const data = JSON.parse(raw);
-    const required = ["reference", "name", "mobile", "address", "block", "district", "utr"];
+    const required = ["reference", "name", "mobile", "address", "block", "district"];
     required.forEach(k => { if (!data[k] || String(data[k]).trim() === "") throw new Error("অসম্পূর্ণ আবেদন"); });
     if (!/^\d{10}$/.test(String(data.mobile))) throw new Error("ভুল মোবাইল নম্বর");
-    if (String(data.name).length > 120 || String(data.address).length > 500 || String(data.utr).length > 100) throw new Error("তথ্যের দৈর্ঘ্য সীমা অতিক্রম করেছে");
+    const utr = String(data.utr || "").replace(/[\r\n]/g, "").trim();
+    if (String(data.name).length > 120 || String(data.address).length > 500 || utr.length > 100) throw new Error("তথ্যের দৈর্ঘ্য সীমা অতিক্রম করেছে");
 
     const id = PropertiesService.getScriptProperties().getProperty(PROP_KEY);
     if (!id) throw new Error("Admin setup সম্পন্ন হয়নি");
@@ -70,7 +71,7 @@ function doPost(e) {
       sheet.appendRow([
         new Date(), String(data.reference), clean_(data.name), String(data.mobile),
         clean_(data.address), clean_(data.block), clean_(data.district),
-        String(data.utr).replace(/[\r\n]/g, ""), "হ্যাঁ", "অপেক্ষমাণ",
+        utr, utr ? "হ্যাঁ" : "না", utr ? "অপেক্ষমাণ" : "পেমেন্ট বাকি",
         String(data.userAgent || "").slice(0, 300)
       ]);
     } finally {
