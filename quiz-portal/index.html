@@ -14,7 +14,7 @@
 </main>
 <div id="noticePopup" class="notice-backdrop"><div class="notice-box"><img class="notice-logo" src="../trust-logo.webp" alt="ট্রাস্টের আসল লোগো"><h2 style="color:#173d32;margin:2px 0 12px">পশ্চিমবঙ্গ রাজ্য সনাতন ব্রাহ্মণ ট্রাস্ট</h2><h3 style="color:#a51620;margin:0 0 10px">বিশেষ বিজ্ঞপ্তি</h3><img src="notice-poster.svg" alt="কুইজের বিজ্ঞপ্তি" onerror="this.style.display='none';document.getElementById('noticeFallback').classList.remove('hide')"><div id="noticeFallback" class="notice-fallback">বিশেষ বিজ্ঞপ্তি<br><b>আগ্রহপত্র পূরণের শেষ তারিখ: ১০ জানুয়ারি ২০২৭</b><br>ফর্মের মূল্য: ২৫ টাকা</div><p><b>আগ্রহপত্র পূরণের আগে ২৫ টাকা জমা দিতে হবে।</b></p><button id="noticeAck" type="button">বিজ্ঞপ্তি বুঝেছি</button></div></div>
 <script>
-const SUBMISSION_ENDPOINT=""; // Apps Script Web App URL এখানে বসাতে হবে
+const SUBMISSION_ENDPOINT="https://script.google.com/macros/s/AKfycbxk9iD37LnR2v-pLcMX5ZBcsWdz8My_xsRpJ0rB-eFR6nqq6uTA-zeVb1hspgBnu5dY/exec"; // PBRSBT Quiz Apps Script Web App
 const QUIZ_START=new Date("2027-01-31T10:00:00+05:30");
 const FORM_DEADLINE=new Date("2027-01-11T00:00:00+05:30");
 let paymentStepDone=false; let pendingParticipant=null; let applicationReference='';
