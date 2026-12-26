@@ -70,7 +70,7 @@ function renderDashboard(saved){
 function sendPaymentWhatsApp(){
  const saved=JSON.parse(localStorage.getItem("pbrsbt_quiz_application")||"null");if(!saved){alert("আবেদনের তথ্য পাওয়া যায়নি।");return}
  const p=saved.participant;
- const msg="নমস্কার, আমি পশ্চিমবঙ্গ রাজ্য সনাতন ব্রাহ্মণ ট্রাস্টের অনলাইন কুইজের জন্য ₹২৫ পেমেন্ট করেছি।\nনাম: "+p.name+"\nমোবাইল: "+p.mobile+"\nরেফারেন্স: "+saved.reference+"\nUPI Transaction ID / UTR: "+saved.utr+"\nঅনুগ্রহ করে পেমেন্ট যাচাই করে আবেদন নিশ্চিত করবেন।";
+ const msg="নমস্কার, আমি পশ্চিমবঙ্গ রাজ্য সনাতন ব্রাহ্মণ ট্রাস্টের অনলাইন কুইজে আবেদন করেছি।\nনাম: "+p.name+"\nমোবাইল: "+p.mobile+"\nরেফারেন্স: "+saved.reference+"\nপেমেন্ট অবস্থা: "+saved.status+"\nUPI Transaction ID / UTR: "+(saved.utr||"এখনও পেমেন্ট করা হয়নি")+"\nঅনুগ্রহ করে আবেদনটি যাচাই করবেন।";
  window.open("https://wa.me/918512999218?text="+encodeURIComponent(msg),"_blank","noopener,noreferrer");
 }
 function updateCountdown(){let now=new Date(),diff=QUIZ_START-now,btn=document.getElementById("liveBtn"),count=document.getElementById("countdown"),status=document.getElementById("scheduleStatus");if(now<QUIZ_START){let s=Math.floor(diff/1000),d=Math.floor(s/86400);s%=86400;let h=Math.floor(s/3600);s%=3600;let m=Math.floor(s/60);s%=60;count.textContent=(d?d+" দিন ":"")+String(h).padStart(2,"0")+":"+String(m).padStart(2,"0")+":"+String(s).padStart(2,"0");status.textContent="কুইজ শুরু হতে বাকি";btn.disabled=true;btn.textContent="লাইভ কুইজে অংশগ্রহণ করুন";}else if(now<QUIZ_END){count.textContent="চলছে";status.textContent="কুইজ এখন চলছে — এখনই অংশগ্রহণ করুন";btn.disabled=false;btn.textContent="লাইভ কুইজে অংশগ্রহণ করুন";}else{count.textContent="সময় শেষ";status.textContent="লাইভ কুইজের সময়সীমা শেষ হয়েছে";btn.disabled=true;btn.textContent="কুইজ বন্ধ";}}
