@@ -89,7 +89,29 @@
       <div id="grievance-list" aria-live="polite">তালিকা লোড করুন।</div>
     </section>
     <section class="admin-card">
-      <h3>নিরাপত্তা ও Audit Log</h3>
+      
+    <section class="admin-card" id="quiz-management">
+      <h3>🏆 Quiz Management — কুইজ আবেদন ও পেমেন্ট</h3>
+      <p class="admin-muted">শুধু অনুমোদিত Admin আবেদনকারীর তথ্য ও UTR দেখতে পারবেন। UTR যাচাই করে পেমেন্ট অনুমোদন বা বাতিল করুন।</p>
+      <div class="admin-grid">
+        <article class="admin-card"><div class="admin-stat" id="quiz-total">—</div><div class="admin-stat-label">মোট আবেদন</div></article>
+        <article class="admin-card"><div class="admin-stat" id="quiz-pending">—</div><div class="admin-stat-label">পেমেন্ট যাচাই অপেক্ষমাণ</div></article>
+        <article class="admin-card"><div class="admin-stat" id="quiz-approved">—</div><div class="admin-stat-label">পেমেন্ট অনুমোদিত</div></article>
+        <article class="admin-card"><div class="admin-stat" id="quiz-unpaid">—</div><div class="admin-stat-label">পেমেন্ট বাকি</div></article>
+        <article class="admin-card"><div class="admin-stat" id="quiz-rejected">—</div><div class="admin-stat-label">পেমেন্ট বাতিল</div></article>
+      </div>
+      <div class="admin-row">
+        <label>আবেদনের অবস্থা<select id="quiz-filter" class="admin-field">
+          <option value="ALL">সব আবেদন</option><option value="অপেক্ষমাণ">যাচাই অপেক্ষমাণ</option>
+          <option value="যাচাই হয়েছে">অনুমোদিত পেমেন্ট</option><option value="পেমেন্ট বাকি">পেমেন্ট বাকি</option><option value="বাতিল">বাতিল</option>
+        </select></label>
+        <div style="align-self:end"><button id="quiz-refresh" class="admin-btn" type="button">Quiz Data Refresh</button></div>
+      </div>
+      <h4>জেলা অনুযায়ী আবেদন</h4><div id="quiz-districts" class="admin-status">লোড করুন।</div>
+      <h4>আবেদনকারীদের তালিকা</h4><div id="quiz-applications" class="admin-status">লোড করুন।</div>
+      <p id="quiz-message" class="admin-status" aria-live="polite"></p>
+    </section>
+\n      <h3>নিরাপত্তা ও Audit Log</h3>
       <p class="admin-muted">Admin role ও কার্যকলাপের Audit Log সার্ভারে সংরক্ষিত হয়।</p>
     </section>
   </section>
