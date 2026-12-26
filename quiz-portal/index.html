@@ -51,9 +51,12 @@ function completeSubmission(){
  if(new Date()>=FORM_DEADLINE){$("payError").textContent="আগ্রহপত্র পূরণের শেষ তারিখ ১০ জানুয়ারি ২০২৭। বর্তমানে ফর্ম জমা নেওয়া বন্ধ।";return}
  if(!pendingParticipant){$("payError").textContent="প্রথমে আগ্রহপত্রের সব তথ্য পূরণ করুন।";return}
  const txn=$("txn").value.trim();
- if(!$("paidConfirm").checked||!txn){$("payError").textContent="২৫ টাকা জমা দিয়ে UTR / Transaction ID লিখুন এবং পেমেন্ট সম্পন্নের ঘরে টিক দিন।";return}
+ const unpaid=$("unpaidConfirm").checked;
+ if(unpaid&&$("paidConfirm").checked){$("payError").textContent="পেমেন্ট করেছি এবং পেমেন্ট করিনি—দুটি একসঙ্গে নির্বাচন করবেন না।";return}
+ if(!unpaid&&(!$("paidConfirm").checked||!txn)){$("payError").textContent="পেমেন্ট করলে UTR লিখুন, অথবা এখনও পেমেন্ট না করলে দ্বিতীয় ঘরে টিক দিন।";return}
+ if(unpaid&&txn){$("payError").textContent="পেমেন্ট বাকি রাখলে UTR ঘরটি ফাঁকা রাখুন।";return}
  participant=pendingParticipant;paymentStepDone=true;
- const saved={participant:participant,reference:applicationReference,utr:txn,status:"আবেদন জমা হয়েছে — পেমেন্ট যাচাই অপেক্ষমাণ",submittedAt:new Date().toISOString()};
+ const saved={participant:participant,reference:applicationReference,utr:txn,status:unpaid?"আবেদন জমা হয়েছে — পেমেন্ট বাকি":"আবেদন জমা হয়েছে — পেমেন্ট যাচাই অপেক্ষমাণ",submittedAt:new Date().toISOString()};
  if(!sendApplicationToSheet(saved)){$("payError").textContent="কেন্দ্রীয় আবেদন সংগ্রহ এখনো সংযুক্ত হয়নি। Admin Apps Script URL বসানোর পর আবেদন জমা চালু হবে।";return}
  try{localStorage.setItem("pbrsbt_quiz_application",JSON.stringify(saved))}catch(e){$("payError").textContent="এই ব্রাউজারে তথ্য সংরক্ষণ করা যায়নি। ব্রাউজারের Storage অনুমতি চালু করুন।";return}
  renderDashboard(saved);show("schedule");closeNotice();history.pushState({pbrsbtDashboard:true},"",location.href);updateCountdown();if(!clockTimer)clockTimer=setInterval(updateCountdown,1000)
