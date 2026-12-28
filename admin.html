@@ -55,6 +55,13 @@
       <p class="admin-muted">সদস্যদের ID Card তৈরি ও প্রিন্ট করার অপশনটি কেবল Admin Dashboard-এ থাকবে।</p>
       <a class="admin-btn" href="member-id-card.html?v=20261228" style="display:inline-block;text-decoration:none">Member ID Card Generator খুলুন</a>
     </section>
+    <section class="admin-card" id="member-access-manager">
+      <h3>👥 সদস্যদের App Access / Permission</h3>
+      <p class="admin-muted">সক্রিয় সদস্য বেছে নিয়ে যে পরিষেবাগুলি অনুমতি দেবেন, সেগুলিই তাঁর Member Home Page-এ দেখা যাবে। সাধারণ ওয়েবসাইটের Public অপশন সবসময় সবার জন্য থাকবে।</p>
+      <button id="member-access-refresh" class="admin-btn" type="button">সদস্য তালিকা Refresh</button>
+      <div id="member-access-list" class="admin-status" aria-live="polite">সদস্য তালিকা লোড করুন।</div>
+      <p id="member-access-message" class="admin-status" aria-live="polite"></p>
+    </section>
     <div class="admin-alert">
       <strong>নিরাপত্তা:</strong> এই ড্যাশবোর্ডে প্রবেশের আগে সার্ভার Firebase পরিচয় ও Admin অনুমতি যাচাই করে। সদস্যরা Google Login করে মোবাইল নম্বর মিলিয়ে স্বয়ংক্রিয়ভাবে অ্যাকাউন্ট চালু করতে পারবেন। অন্যান্য হিসাব, শিক্ষা ও রিপোর্ট মডিউল এই Central Admin API-তে এখনও যুক্ত নয়।
     </div>
