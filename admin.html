@@ -91,8 +91,15 @@
 <label>ঘোষণার শিরোনাম<input id="announcement-title" class="admin-field" maxlength="120" placeholder="যেমন: বার্ষিক সভার বিজ্ঞপ্তি"></label>
 <label style="display:block;margin-top:12px">ঘোষণার বিস্তারিত<textarea id="announcement-body" class="admin-field" rows="4" maxlength="2000" placeholder="ঘোষণার সম্পূর্ণ তথ্য লিখুন…"></textarea></label>
 <button id="announcement-publish" class="admin-btn" type="button" style="margin-top:12px">ঘোষণা Publish করুন</button><p id="announcement-message" class="admin-status" aria-live="polite"></p><div id="announcement-list" aria-live="polite"></div></section><h3>Admin ও Permission</h3>
-      <p class="admin-muted">Sub-Admin তৈরি, অনুমতি পরিবর্তন ও access বাতিলের server-side API deploy এবং test না হওয়া পর্যন্ত এই নিয়ন্ত্রণ বন্ধ থাকবে।</p>
-      <button class="admin-btn" type="button" disabled>Sub-Admin পরিচালনা (শীঘ্রই)</button>
+      <p class="admin-muted">Primary Admin Gmail দিয়ে Sub-Admin যোগ করবেন এবং প্রতিটি কাজের Access আলাদাভাবে দেবেন বা তুলে নেবেন।</p>
+      <div id="subadmin-manager">
+        <label>Sub-Admin Gmail<input id="subadmin-email" class="admin-field" type="email" placeholder="name@gmail.com"></label>
+        <p><strong>অনুমতি নির্বাচন করুন</strong></p><div id="subadmin-new-permissions" class="admin-row"></div>
+        <button id="subadmin-create" class="admin-btn" type="button">Sub-Admin তৈরি করুন</button>
+        <p id="subadmin-message" aria-live="polite"></p>
+        <h4>বর্তমান Sub-Admin</h4><button id="subadmin-refresh" class="admin-btn secondary" type="button">Refresh</button>
+        <div id="subadmin-list" aria-live="polite">তালিকা লোড করুন।</div>
+      </div>
     <section class="admin-card">
       <h3>🛡️ অভিযোগ ও অনিয়ম (Grievance)</h3>
       <p class="admin-muted">সদস্যদের জমা দেওয়া অভিযোগ কেবল অনুমোদিত Admin দেখতে ও পর্যালোচনা করতে পারবেন।</p>
