@@ -34,17 +34,7 @@ const ADMIN_HEADERS = {
   Settings: ['key', 'value', 'updated_at']
 };
 
-const DEFAULT_PERMISSIONS = [
-  'members.view',
-  'members.review',
-  'education.view',
-  'education.manage',
-  'donations.view',
-  'donations.manage',
-  'events.manage',
-  'reports.view',
-  'admins.manage'
-];
+const DEFAULT_PERMISSIONS = ['members.view','members.review','announcements.manage','grievances.view','grievances.manage','quiz.view','quiz.review','events.manage','reports.view'];
 
 function setupCentralAdmin() {
   const props = PropertiesService.getScriptProperties();
@@ -159,9 +149,13 @@ function verifyFirebaseIdToken_(idToken) {
   };
 }
 
+function getMyAdminContext(idToken) {
+  const actor = getVerifiedAdminContext(idToken);
+  return { email: actor.email, role: actor.role, permissions: actor.permissions || [] };
+}
 function listAdmins(idToken) {
   const actor = getVerifiedAdminContext(idToken);
-  requirePermission_(actor, 'admins.manage');
+  if (actor.role !== 'PRIMARY_ADMIN') throw new Error('শুধু Primary Admin Admin তালিকা দেখতে পারবেন।');
   const sheet = getAdminSpreadsheet_().getSheetByName('Admins');
   if (sheet.getLastRow() < 2) return [];
   return sheet.getRange(2, 1, sheet.getLastRow() - 1, ADMIN_HEADERS.Admins.length)
@@ -185,7 +179,7 @@ function createSubAdmin(idToken, email, permissions) {
     throw new Error('এই email Primary Admin allowlist-এ আছে।');
   }
 
-  const allowed = DEFAULT_PERMISSIONS.filter(function(p) { return p !== 'admins.manage'; });
+  const allowed = DEFAULT_PERMISSIONS.slice();
   const selected = Array.isArray(permissions)
     ? permissions.filter(function(p) { return allowed.indexOf(p) !== -1; })
     : [];
@@ -204,6 +198,24 @@ function createSubAdmin(idToken, email, permissions) {
   } finally {
     lock.releaseLock();
   }
+}
+
+function setSubAdminPermissions(idToken, email, permissions) {
+  const actor = getVerifiedAdminContext(idToken);
+  if (actor.role !== 'PRIMARY_ADMIN') throw new Error('শুধু Primary Admin Permission পরিবর্তন করতে পারবেন।');
+  email = String(email || '').trim().toLowerCase();
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) throw new Error('সঠিক email দিন।');
+  const selected = Array.isArray(permissions) ? Array.from(new Set(permissions.filter(p => DEFAULT_PERMISSIONS.indexOf(p) !== -1))) : [];
+  const sheet = getAdminSpreadsheet_().getSheetByName('Admins');
+  if (!sheet || sheet.getLastRow() < 2) throw new Error('Sub-Admin পাওয়া যায়নি।');
+  const rows = sheet.getRange(2,1,sheet.getLastRow()-1,ADMIN_HEADERS.Admins.length).getValues();
+  for (let i=0;i<rows.length;i++) if (String(rows[i][0]).toLowerCase()===email && rows[i][1]==='SUB_ADMIN') {
+    sheet.getRange(i+2,4).setValue(JSON.stringify(selected));
+    sheet.getRange(i+2,7).setValue(new Date());
+    audit_(actor.email,'SET_SUB_ADMIN_PERMISSIONS',email,{permissions:selected});
+    return {success:true,permissions:selected};
+  }
+  throw new Error('Sub-Admin পাওয়া যায়নি।');
 }
 
 function setSubAdminActive(idToken, email, active) {
@@ -568,12 +580,17 @@ function doPost(e) {
       verifyMemberActivationCode: function(a) { return verifyMemberActivationCode(a[0], a[1]); },
       completeMemberActivation: function(a) { return completeMemberActivation(a[0], a[1]); },
       getMemberAccessStatus: function(a) { return getMemberAccessStatus(a[0]); },
+      getMyAdminContext: function(a) { return getMyAdminContext(a[0]); },
       listAdmins: function(a) { return listAdmins(a[0]); },
       listMemberAccounts: function(a) { return listMemberAccounts(a[0]); },
       setMemberPermissions: function(a) { return setMemberPermissions(a[0], a[1], a[2]); },
       listMemberCardRecords: function(a) { return listMemberCardRecords(a[0]); },
       createSubAdmin: function(a) { return createSubAdmin(a[0], a[1], a[2]); },
       setSubAdminActive: function(a) { return setSubAdminActive(a[0], a[1], a[2]); },
+      setSubAdminPermissions: function(a) { return setSubAdminPermissions(a[0], a[1], a[2]); },
+      getQuizDashboard: function(a) { return getQuizDashboard(a[0]); },
+      listQuizApplications: function(a) { return listQuizApplications(a[0], a[1]); },
+      reviewQuizPayment: function(a) { return reviewQuizPayment(a[0], a[1], a[2], a[3]); },
       getApprovalDashboard: function(a) { return getApprovalDashboard(a[0], a[1], a[2]); },
       listAnnouncements: function(a) { return listAnnouncements(a[0]); },
       publishAnnouncement: function(a) { return publishAnnouncement(a[0], a[1], a[2], a[3]); },
@@ -767,14 +784,14 @@ function setupAnnouncements_() {
   return sh;
 }
 function listAnnouncements(idToken) {
-  const actor=getVerifiedAdminContext(idToken); requirePermission_(actor,'members.review');
+  const actor=getVerifiedAdminContext(idToken); requirePermission_(actor,'announcements.manage');
   const sh=setupAnnouncements_(); if(sh.getLastRow()<2)return [];
   return sh.getRange(2,1,sh.getLastRow()-1,ANNOUNCEMENT_HEADERS.length).getValues().map(r=>({
     id:String(r[0]),title:String(r[1]),body:String(r[2]),active:r[3]===true,createdAt:r[4],createdBy:String(r[5]),updatedAt:r[6]
   })).sort((a,b)=>new Date(b.createdAt)-new Date(a.createdAt));
 }
 function publishAnnouncement(idToken,title,body) {
-  const actor=getVerifiedAdminContext(idToken); requirePermission_(actor,'members.review');
+  const actor=getVerifiedAdminContext(idToken); requirePermission_(actor,'announcements.manage');
   title=String(title||'').trim(); body=String(body||'').trim();
   if(!title||title.length>120||!body||body.length>2000)throw new Error('শিরোনাম (১২০ অক্ষরের মধ্যে) ও ঘোষণা (২০০০ অক্ষরের মধ্যে) লিখুন।');
   const sh=setupAnnouncements_(), now=new Date(), id=Utilities.getUuid();
@@ -846,7 +863,7 @@ function submitGrievance(idToken,data){
   return {success:true,reference:id};
 }
 function listGrievances(idToken){
-  const actor=getVerifiedAdminContext(idToken);requirePermission_(actor,'members.review');
+  const actor=getVerifiedAdminContext(idToken);requirePermission_(actor,'grievances.view');
   const sh=setupGrievances_();if(sh.getLastRow()<2)return [];
   return sh.getRange(2,1,sh.getLastRow()-1,GRIEVANCE_HEADERS_.length).getValues().map(r=>({
     id:String(r[0]),submittedAt:r[1],email:String(r[3]),mobile:String(r[4]),category:String(r[5]),subject:String(r[6]),
@@ -855,7 +872,7 @@ function listGrievances(idToken){
   })).sort((a,b)=>new Date(b.submittedAt)-new Date(a.submittedAt));
 }
 function updateGrievanceStatus(idToken,id,status,note){
-  const actor=getVerifiedAdminContext(idToken);requirePermission_(actor,'members.review');
+  const actor=getVerifiedAdminContext(idToken);requirePermission_(actor,'grievances.manage');
   id=String(id||'').trim();status=String(status||'').trim();
   const allowed=['RECEIVED','IN_REVIEW','RESOLVED','CLOSED'];
   if(!id||allowed.indexOf(status)<0)throw new Error('অভিযোগের অবস্থা সঠিক নয়।');
@@ -952,7 +969,7 @@ function getQuizSheet_() {
 }
 function getQuizDashboard(idToken) {
   const actor = getVerifiedAdminContext(idToken);
-  requirePermission_(actor, 'members.review');
+  requirePermission_(actor, 'quiz.view');
   const sh = getQuizSheet_();
   const rows = sh.getLastRow() > 1 ? sh.getRange(2,1,sh.getLastRow()-1,11).getValues() : [];
   const stats = { total: rows.length, pending: 0, approved: 0, unpaid: 0, rejected: 0, districts: {} };
@@ -973,7 +990,7 @@ function getQuizDashboard(idToken) {
 }
 function listQuizApplications(idToken, filter) {
   const actor = getVerifiedAdminContext(idToken);
-  requirePermission_(actor, 'members.review');
+  requirePermission_(actor, 'quiz.view');
   filter = String(filter || 'ALL');
   const sh = getQuizSheet_();
   if (sh.getLastRow() < 2) return [];
@@ -987,7 +1004,7 @@ function listQuizApplications(idToken, filter) {
 }
 function reviewQuizPayment(idToken, reference, decision, note) {
   const actor = getVerifiedAdminContext(idToken);
-  requirePermission_(actor, 'members.review');
+  requirePermission_(actor, 'quiz.review');
   reference = String(reference || '').trim();
   decision = String(decision || '').trim();
   note = String(note || '').trim();
