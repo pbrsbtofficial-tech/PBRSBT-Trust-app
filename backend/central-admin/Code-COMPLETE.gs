@@ -494,6 +494,33 @@ function hashMemberSecret_(value) {
  * Copy into that same project with Code.gs and MemberAccess.gs.
  * The legacy Member Application and Digital ID projects are not involved.
  */
+
+/**
+ * Return member records only to an authenticated Admin with members.view.
+ * Reads the existing member source sheet; no public endpoint is exposed.
+ */
+function listMemberCardRecords(idToken) {
+  const actor = getVerifiedAdminContext(idToken);
+  requirePermission_(actor, 'members.view');
+  const sheet = SpreadsheetApp.openById(MEMBER_ACCESS_CONFIG.MEMBER_SHEET_ID)
+    .getSheets().filter(function(s) { return s.getSheetId() === MEMBER_ACCESS_CONFIG.MEMBER_SHEET_GID; })[0];
+  if (!sheet) throw new Error('Member Sheet tab পাওয়া যায়নি।');
+  const values = sheet.getDataRange().getDisplayValues();
+  if (values.length < 2) return { headers: values[0] || [], records: [] };
+  const headers = values[0].map(function(v) { return String(v || '').trim(); });
+  const mobileIndex = headers.findIndex(function(h) { return ['mobile no','mobile number','mobile','মোবাইল নম্বর','মোবাইল নং'].indexOf(h.toLowerCase()) >= 0; });
+  const photoIndex = headers.findIndex(function(h) { return ['photo','ছবি','সদস্যের ছবি','প্রোফাইল ছবি'].indexOf(h.toLowerCase()) >= 0; });
+  const records = values.slice(1).filter(function(row) { return row.some(function(v) { return String(v || '').trim() !== ''; }); }).slice(0, 2000).map(function(row) {
+    const item = {};
+    headers.forEach(function(h, i) { if (h) item[h] = String(row[i] || '').trim(); });
+    item.__photo = (mobileIndex >= 0 && photoIndex >= 0 && row[mobileIndex])
+      ? getMemberPhotoForMobile_(String(row[mobileIndex])) : (photoIndex >= 0 ? String(row[photoIndex] || '') : '');
+    return item;
+  });
+  audit_(actor.email, 'LIST_MEMBER_ID_CARDS', '', { count: records.length });
+  return { headers: headers, records: records };
+}
+
 function doPost(e) {
   try {
     var body = JSON.parse((e && e.postData && e.postData.contents) || '{}');
@@ -510,6 +537,7 @@ function doPost(e) {
       completeMemberActivation: function(a) { return completeMemberActivation(a[0], a[1]); },
       getMemberAccessStatus: function(a) { return getMemberAccessStatus(a[0]); },
       listAdmins: function(a) { return listAdmins(a[0]); },
+      listMemberCardRecords: function(a) { return listMemberCardRecords(a[0]); },
       createSubAdmin: function(a) { return createSubAdmin(a[0], a[1], a[2]); },
       setSubAdminActive: function(a) { return setSubAdminActive(a[0], a[1], a[2]); },
       getApprovalDashboard: function(a) { return getApprovalDashboard(a[0], a[1], a[2]); },
