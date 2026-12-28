@@ -70,19 +70,13 @@ $("verify-mobile").addEventListener("click", async () => {
   if (mobile.replace(/\D/g, "").length < 10) return say("সঠিক ১০ সংখ্যার Mobile Number দিন।", true);
   setBusy(button, true, "Member Sheet-এ যাচাই হচ্ছে…");
   try {
-    // A matching mobile creates a PENDING request; only an Admin can activate membership.
+    // A unique match against the existing Member Sheet activates the account immediately.
     const token = await currentUser.getIdToken(true);
     const result = await api("requestMemberApproval", [token, mobile]);
-    if (!result || !result.success) throw new Error("সদস্যপদ যাচাইয়ের অনুরোধ জমা হয়নি।");
+    if (!result || !result.success || result.status !== "ACTIVE") throw new Error("সদস্য অ্যাকাউন্ট সক্রিয় করা যায়নি।");
     verifiedMobile = mobile;
-    const hasPassword = currentUser.providerData.some(p => p.providerId === "password");
-    $("password-step").hidden = hasPassword;
-    if (hasPassword) {
-      say("মোবাইল নম্বর Member Sheet-এর সঙ্গে মিলেছে। সদস্যপদ অনুমোদনের আবেদন জমা হয়েছে। Admin অনুমোদন দিলে আবার Login করে সদস্য App-এ প্রবেশ করতে পারবেন।");
-    } else {
-      say("মোবাইল নম্বর Member Sheet-এর সঙ্গে মিলেছে। সদস্যপদ অনুমোদনের আবেদন জমা হয়েছে। Admin অনুমোদনের অপেক্ষায় থাকুন। চাইলে নিচে Password তৈরি করতে পারেন।");
-      $("new-password").focus();
-    }
+    say("মোবাইল নম্বর Member Sheet-এর সঙ্গে মিলেছে। আপনার অ্যাকাউন্ট স্বয়ংক্রিয়ভাবে চালু হয়েছে। Member App খুলছে…");
+    setTimeout(() => location.replace("member-home.html"), 700);
   } catch (error) {
     say(error.message || "Mobile Number যাচাই করা যায়নি।", true);
   } finally {
@@ -105,7 +99,7 @@ $("create-password").addEventListener("click", async () => {
     } else {
       await linkWithCredential(currentUser, credential);
     }
-    say("Password তৈরি হয়েছে। আপনার আবেদন Admin অনুমোদনের অপেক্ষায় আছে। অনুমোদন হলে একই Google/Email দিয়ে Login করে সদস্য Home Page-এ প্রবেশ করতে পারবেন।");
+    say("Password তৈরি হয়েছে। পরের বার একই Google/Email দিয়ে Login করতে পারবেন।");
   } catch (error) {
     const friendly = {
       "auth/credential-already-in-use": "এই Email/Password অন্য Firebase account-এর সঙ্গে যুক্ত আছে। Admin-এর সাহায্য নিন।",
