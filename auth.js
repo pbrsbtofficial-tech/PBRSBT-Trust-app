@@ -57,7 +57,7 @@ async function googleContinue(button) {
   } catch (error) {
     say(error.message || "Google Login সম্পন্ন হয়নি।", true);
   } finally {
-    setBusy(button, false, "Google দিয়ে Login / Continue");
+    setBusy(button, false, button.id === "google-login" ? "＋ Create Account — Google দিয়ে" : "Google দিয়ে Login");
   }
 }
 $("google-login").addEventListener("click", () => googleContinue($("google-login")));
