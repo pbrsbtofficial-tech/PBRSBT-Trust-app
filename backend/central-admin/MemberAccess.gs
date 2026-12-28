@@ -294,7 +294,7 @@ function getMemberPhotoForMobile_(mobile){
   if(values.length<2) return '';
   const headers=values[0].map(function(v){return String(v).trim();});
   const mobileCol=headers.indexOf(MEMBER_ACCESS_CONFIG.MOBILE_HEADER);
-  const photoCol=headers.indexOf('Photo');
+  const photoCol=headers.findIndex(function(h){return ['Photo','Photo Link','Member Photo','ছবি','সদস্যের ছবি'].indexOf(h)!==-1;});
   if(mobileCol<0||photoCol<0) return '';
   const matches=[];
   for(let r=1;r<values.length;r++){
