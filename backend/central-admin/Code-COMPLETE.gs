@@ -267,7 +267,7 @@ const MEMBER_ACCESS_CONFIG = Object.freeze({
 
 const MEMBER_ACCESS_HEADERS = {
   ActivationCodes: ['mobile', 'code_hash', 'salt', 'expires_at', 'consumed_at', 'created_at', 'created_by', 'ticket_hash', 'ticket_expires_at', 'ticket_consumed_at'],
-  MemberAccounts: ['firebase_uid', 'email', 'mobile', 'active', 'activated_at', 'activation_by']
+  MemberAccounts: ['firebase_uid', 'email', 'mobile', 'active', 'activated_at', 'activation_by', 'permissions_json']
 };
 
 function setupMemberAccess_() {
@@ -279,6 +279,8 @@ function setupMemberAccess_() {
       sh.getRange(1, 1, 1, MEMBER_ACCESS_HEADERS[name].length)
         .setValues([MEMBER_ACCESS_HEADERS[name]]);
       sh.setFrozenRows(1);
+    } else if (name === 'MemberAccounts' && sh.getLastColumn() < MEMBER_ACCESS_HEADERS[name].length) {
+      sh.getRange(1, sh.getLastColumn() + 1).setValue('permissions_json');
     }
   });
   return 'Member access tables ready.';
@@ -458,10 +460,41 @@ function getMemberAccessStatus(idToken) {
   for (let i = 0; i < rows.length; i++) {
     if (String(rows[i][0]) === uid && rows[i][3] === true) {
       const profile = getMemberProfileForMobile_(String(rows[i][2]));
-      return { approved: true, email: String(rows[i][1]), mobile: String(rows[i][2]), photo: profile.photo, memberName: profile.memberName, address: profile.address, block: profile.block };
+      return { approved: true, email: String(rows[i][1]), mobile: String(rows[i][2]), permissions: JSON.parse(String(rows[i][6] || '[]')), photo: profile.photo, memberName: profile.memberName, address: profile.address, block: profile.block };
     }
   }
   return { approved: false };
+}
+
+
+const MEMBER_APP_PERMISSIONS_ = ['id-card','notice','event','program','grievance'];
+function listMemberAccounts(idToken) {
+  const actor = getVerifiedAdminContext(idToken);
+  requirePermission_(actor, 'members.view');
+  setupMemberAccess_();
+  const sh = getAdminSpreadsheet_().getSheetByName('MemberAccounts');
+  if (sh.getLastRow() < 2) return [];
+  return sh.getRange(2,1,sh.getLastRow()-1,7).getValues().filter(r=>r[3]===true).map(r=>({
+    uid:String(r[0]), email:String(r[1]), mobile:String(r[2]),
+    permissions:JSON.parse(String(r[6]||'[]'))
+  }));
+}
+function setMemberPermissions(idToken, uid, permissions) {
+  const actor = getVerifiedAdminContext(idToken);
+  requirePermission_(actor, 'members.review');
+  uid=String(uid||'');
+  if(!uid) throw new Error('সদস্য UID পাওয়া যায়নি।');
+  const selected=Array.isArray(permissions)?permissions.filter(p=>MEMBER_APP_PERMISSIONS_.indexOf(p)!==-1):[];
+  setupMemberAccess_();
+  const sh=getAdminSpreadsheet_().getSheetByName('MemberAccounts');
+  if(sh.getLastRow()<2) throw new Error('সদস্য অ্যাকাউন্ট পাওয়া যায়নি।');
+  const rows=sh.getRange(2,1,sh.getLastRow()-1,7).getValues();
+  for(let i=0;i<rows.length;i++) if(String(rows[i][0])===uid && rows[i][3]===true){
+    sh.getRange(i+2,7).setValue(JSON.stringify(selected));
+    audit_(actor.email,'SET_MEMBER_APP_PERMISSIONS',String(rows[i][1]),{permissions:selected});
+    return {success:true,permissions:selected};
+  }
+  throw new Error('সক্রিয় সদস্য অ্যাকাউন্ট পাওয়া যায়নি।');
 }
 
 function normalizeMemberMobile_(value) {
@@ -536,6 +569,8 @@ function doPost(e) {
       completeMemberActivation: function(a) { return completeMemberActivation(a[0], a[1]); },
       getMemberAccessStatus: function(a) { return getMemberAccessStatus(a[0]); },
       listAdmins: function(a) { return listAdmins(a[0]); },
+      listMemberAccounts: function(a) { return listMemberAccounts(a[0]); },
+      setMemberPermissions: function(a) { return setMemberPermissions(a[0], a[1], a[2]); },
       listMemberCardRecords: function(a) { return listMemberCardRecords(a[0]); },
       createSubAdmin: function(a) { return createSubAdmin(a[0], a[1], a[2]); },
       setSubAdminActive: function(a) { return setSubAdminActive(a[0], a[1], a[2]); },
