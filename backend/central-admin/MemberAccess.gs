@@ -294,7 +294,7 @@ function getMemberPhotoForMobile_(mobile){
   if(values.length<2) return '';
   const headers=values[0].map(function(v){return String(v).trim();});
   const mobileCol=headers.indexOf(MEMBER_ACCESS_CONFIG.MOBILE_HEADER);
-  const photoCol=headers.indexOf('Photo');
+  const photoCol=headers.findIndex(function(h){return ['Photo','Photo Link','Member Photo','ছবি','সদস্যের ছবি'].indexOf(h)!==-1;});
   if(mobileCol<0||photoCol<0) return '';
   const matches=[];
   for(let r=1;r<values.length;r++){
@@ -389,4 +389,31 @@ function activateMemberByMobile(idToken, mobile) {
   } finally {
     lock.releaseLock();
   }
+}
+
+
+/** Return all member rows and server-resolved photo data for the ID-card generator. */
+function listMemberCardRecords(idToken) {
+  const actor = getVerifiedAdminContext(idToken);
+  requirePermission_(actor, 'members.view');
+  const sheet = SpreadsheetApp.openById(MEMBER_ACCESS_CONFIG.MEMBER_SHEET_ID)
+    .getSheets().filter(function(s) { return s.getSheetId() === MEMBER_ACCESS_CONFIG.MEMBER_SHEET_GID; })[0];
+  if (!sheet) throw new Error('Member Sheet tab পাওয়া যায়নি।');
+  const range = sheet.getDataRange(), values = range.getDisplayValues();
+  if (values.length < 2) return { records: [], total: 0 };
+  const headers = values[0].map(function(v) { return String(v || '').trim(); });
+  const mobileCol = headers.indexOf(MEMBER_ACCESS_CONFIG.MOBILE_HEADER);
+  if (mobileCol < 0) throw new Error('Member Sheet-এ Mobile No header পাওয়া যায়নি।');
+  const photoCol = headers.findIndex(function(h) { return ['Photo','Photo Link','Member Photo','ছবি','সদস্যের ছবি'].indexOf(h) !== -1; });
+  const records = [];
+  for (let r = 1; r < values.length; r++) {
+    const row = values[r];
+    if (!row.some(function(v) { return String(v || '').trim() !== ''; })) continue;
+    const record = {};
+    headers.forEach(function(h, i) { if (h) record[h] = row[i]; });
+    if (photoCol >= 0 && row[mobileCol]) record.__photo = getMemberPhotoForMobile_(row[mobileCol]);
+    records.push(record);
+  }
+  audit_(actor.email, 'LIST_MEMBER_CARD_RECORDS', '', { count: records.length });
+  return { records: records, total: records.length };
 }

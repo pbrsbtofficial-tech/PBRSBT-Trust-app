@@ -53,10 +53,14 @@ input,button{font:inherit}input[type=search]{flex:1;min-width:220px;padding:12px
 <div class="controls"><button id="reload" class="btn alt">Sheet থেকে তথ্য লোড</button><span>সব সদস্যের তথ্য একসঙ্গে লোড হবে</span></div>
 <p id="status" role="status" aria-live="polite">Admin অনুমতি যাচাই হচ্ছে…</p>
 <div class="controls"><button id="select-all" class="btn light" disabled>সব নির্বাচন</button><button id="print-selected" class="btn" disabled>নির্বাচিত ID Card PDF / Print</button><button id="print-all" class="btn alt" disabled>সব সদস্যের ID Card PDF / Print</button></div>
+<div class="controls" style="margin-top:12px"><button id="psd-selected" class="btn" disabled>নির্বাচিত PSD Download</button><button id="zip-all" class="btn alt" disabled>সব PSD + CSV ZIP Download</button><button id="csv-download" class="btn light" disabled>Member Sheet CSV Download</button></div>
+<p class="admin-muted">প্রত্যেক সদস্যের আলাদা PSD তৈরি হবে। ZIP-এ সব PSD ও সম্পূর্ণ CSV থাকবে।</p>
 </section>
 <section id="records" aria-live="polite"></section>
 <a class="back-link" href="admin.html">← Admin Dashboard-এ ফিরুন</a>
 </main>
+<script src="https://cdn.jsdelivr.net/npm/ag-psd@34.4.1/dist/bundle.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
 <script type="module">
 import {auth} from "./firebase-config.js";
 import {onAuthStateChanged} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
@@ -98,10 +102,51 @@ function render(){
  setStatus(all.length?("Sheet থেকে "+all.length+" জন সদস্যের তথ্য লোড হয়েছে। একসঙ্গে সব ID Card তৈরি করা যাবে। "+selected.size+"টি নির্বাচিত।"):"কোনো সদস্যের তথ্য পাওয়া যায়নি। Sheet ID, Tab ও header যাচাই প্রয়োজন।");
  updateButtons();
 }
-function updateButtons(){const count=selected.size;$("print-selected").disabled=!count;$("print-all").disabled=!all.length;$("select-all").disabled=!all.length;$("select-all").textContent=count===all.length?"নির্বাচন বাতিল":"সব নির্বাচন";}
+function updateButtons(){const count=selected.size;$("print-selected").disabled=!count;$("psd-selected").disabled=!count;$("print-all").disabled=!all.length;$("zip-all").disabled=!all.length;$("csv-download").disabled=!all.length;$("select-all").disabled=!all.length;$("select-all").textContent=count===all.length?"নির্বাচন বাতিল":"সব নির্বাচন";}
 async function load(){if(!allowed)return;setStatus("সদস্যদের Google Sheet থেকে তথ্য আনা হচ্ছে…");$("reload").disabled=true;try{const data=await api("listMemberCardRecords",[]);all=(data.records||[]);selected=new Set();render();}catch(e){setStatus("তথ্য লোড হয়নি: "+e.message);}finally{$("reload").disabled=false;}}
 $("reload").addEventListener("click",load);
 $("select-all").addEventListener("click",()=>{if(selected.size===all.length)selected.clear();else all.forEach((_,i)=>selected.add(i));render();});
+
+function csvText(rows){
+ const headers=Array.from(new Set(rows.flatMap(r=>Object.keys(r).filter(k=>!k.startsWith("__")))));
+ const q=v=>'"'+String(v??"").replace(/"/g,'""')+'"';
+ return "\uFEFF"+[headers.map(q).join(","),...rows.map(r=>headers.map(h=>q(r[h]||"")).join(","))].join("\r\n");
+}
+function downloadBlob(blob,name){const url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1500);}
+function fileStem(row,i){return (val(row,aliases.id)||("member-"+(i+1))).replace(/[^A-Za-z0-9_-]/g,"_");}
+function imageFor(src){return new Promise(resolve=>{if(!src){resolve(null);return;}const im=new Image();im.onload=()=>resolve(im);im.onerror=()=>resolve(null);im.src=src;});}
+async function buildPsd(row,i){
+ const W=1012,H=638,c=document.createElement("canvas");c.width=W;c.height=H;const x=c.getContext("2d");
+ const g=x.createLinearGradient(0,0,W,H);g.addColorStop(0,"#fffdf7");g.addColorStop(1,"#f0e4cf");x.fillStyle=g;x.fillRect(0,0,W,H);x.strokeStyle="#c7a15b";x.lineWidth=12;x.strokeRect(8,8,W-16,H-16);
+ const logo=await imageFor("trust-logo.webp");if(logo)x.drawImage(logo,42,34,88,88);
+ x.fillStyle="#681c2b";x.font="bold 30px sans-serif";x.fillText("পশ্চিমবঙ্গ রাজ্য সনাতন ব্রাহ্মণ ট্রাস্ট",150,70);x.font="bold 24px sans-serif";x.fillText("সদস্য পরিচয়পত্র",150,110);
+ x.strokeStyle="#c7a15b";x.lineWidth=3;x.beginPath();x.moveTo(42,140);x.lineTo(W-42,140);x.stroke();
+ const photo=await imageFor(row.__photo||photoUrl(val(row,aliases.photo)));x.fillStyle="#eee6d8";x.fillRect(54,176,245,330);x.strokeStyle="#c7a15b";x.lineWidth=5;x.strokeRect(54,176,245,330);
+ if(photo){const scale=Math.max(235/photo.width,320/photo.height),sw=235/scale,sh=320/scale;x.save();x.beginPath();x.rect(59,181,235,320);x.clip();x.drawImage(photo,(photo.width-sw)/2,(photo.height-sh)/2,sw,sh,59,181,235,320);x.restore();}
+ else{x.fillStyle="#777";x.font="24px sans-serif";x.fillText("ছবি নেই",126,350);}
+ let y=205;const fields=[["নাম",val(row,aliases.name)],["Member ID",val(row,aliases.id)],["মোবাইল",val(row,aliases.mobile)],["ঠিকানা",val(row,aliases.address)],["ব্লক / জেলা",[val(row,aliases.block),val(row,aliases.district)].filter(Boolean).join(" / ")],["যোগদানের তারিখ",val(row,aliases.join)]];
+ fields.forEach(([label,value])=>{x.fillStyle="#681c2b";x.font="bold 22px sans-serif";x.fillText(label,345,y);x.fillStyle="#302820";x.font="22px sans-serif";const s=String(value||"—");x.fillText(s.slice(0,34),510,y);if(s.length>34)x.fillText(s.slice(34,68),510,y+28);y+=68;});
+ x.fillStyle="#155047";x.font="bold 18px sans-serif";x.fillText("সেবা • সংস্কৃতি • ঐক্য",W-300,H-54);
+ if(!window.agPsd?.writePsd)throw Error("PSD Library লোড হয়নি। ইন্টারনেট সংযোগ পরীক্ষা করুন।");
+ const bytes=window.agPsd.writePsd({width:W,height:H,children:[{name:"PBRSBT Member ID Card",canvas:c}]});
+ return new Blob([bytes],{type:"application/octet-stream"});
+}
+async function exportSelectedPsd(){
+ const ids=[...selected];if(!ids.length)return;$("psd-selected").disabled=true;
+ try{if(ids.length===1){const i=ids[0];downloadBlob(await buildPsd(all[i],i),fileStem(all[i],i)+".psd");}
+ else{const z=new JSZip();for(let n=0;n<ids.length;n++){const i=ids[n];z.file(fileStem(all[i],i)+".psd",await buildPsd(all[i],i));setStatus((n+1)+"/"+ids.length+"টি PSD তৈরি হয়েছে…");}downloadBlob(await z.generateAsync({type:"blob"}),"PBRSBT-Selected-ID-Cards.zip");}setStatus("PSD Download প্রস্তুত হয়েছে।");}
+ catch(e){setStatus("PSD তৈরি হয়নি: "+e.message);}finally{$("psd-selected").disabled=false;}
+}
+async function exportAllZip(){
+ $("zip-all").disabled=true;try{const z=new JSZip(),folder=z.folder("PBRSBT-ID-Cards");
+ for(let i=0;i<all.length;i++){folder.file(fileStem(all[i],i)+".psd",await buildPsd(all[i],i));setStatus((i+1)+"/"+all.length+"টি PSD তৈরি হচ্ছে…");}
+ folder.file("Members.csv",csvText(all));downloadBlob(await z.generateAsync({type:"blob"}),"PBRSBT-All-Member-ID-Cards.zip");setStatus("সব PSD ও CSV ZIP তৈরি হয়েছে।");}
+ catch(e){setStatus("ZIP তৈরি হয়নি: "+e.message);}finally{$("zip-all").disabled=false;}
+}
+$("psd-selected").addEventListener("click",exportSelectedPsd);
+$("zip-all").addEventListener("click",exportAllZip);
+$("csv-download").addEventListener("click",()=>downloadBlob(new Blob([csvText(all)],{type:"text/csv;charset=utf-8"}),"PBRSBT-Members.csv"));
+
 $("print-selected").addEventListener("click",()=>{document.querySelectorAll(".member").forEach(el=>{const i=Number(el.dataset.index);el.classList.toggle("hidden",!selected.has(i));});window.print();document.querySelectorAll(".member").forEach(el=>el.classList.remove("hidden"));});
 $("print-all").addEventListener("click",()=>{selected=new Set(all.map((_,i)=>i));render();window.print();});
 onAuthStateChanged(auth,async user=>{if(!user){setStatus("No Access — Admin Google account দিয়ে Login করা নেই।");return;}try{const data=await api("listMemberCardRecords",[]);allowed=true;all=data.records||[];render();}catch(e){setStatus("No Access / Backend setup বাকি: "+e.message);}});
