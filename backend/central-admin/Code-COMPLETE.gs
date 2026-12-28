@@ -513,8 +513,7 @@ function listMemberCardRecords(idToken) {
   const records = values.slice(1).filter(function(row) { return row.some(function(v) { return String(v || '').trim() !== ''; }); }).slice(0, 2000).map(function(row) {
     const item = {};
     headers.forEach(function(h, i) { if (h) item[h] = String(row[i] || '').trim(); });
-    item.__photo = (mobileIndex >= 0 && photoIndex >= 0 && row[mobileIndex])
-      ? getMemberPhotoForMobile_(String(row[mobileIndex])) : (photoIndex >= 0 ? String(row[photoIndex] || '') : '');
+    item.__photo = photoIndex >= 0 ? String(row[photoIndex] || '') : '';
     return item;
   });
   audit_(actor.email, 'LIST_MEMBER_ID_CARDS', '', { count: records.length });
