@@ -17,7 +17,7 @@ body{margin:0;background:#f4f1e9;color:#292521;font-family:system-ui,"Noto Sans 
 input,button{font:inherit}input[type=search]{flex:1;min-width:220px;padding:12px;border:1px solid #d8cdbd;border-radius:10px}
 .btn{border:0;border-radius:10px;padding:11px 16px;background:var(--maroon);color:white;font-weight:700;cursor:pointer}
 .btn.alt{background:var(--green)}.btn.light{background:#f2eadc;color:#523c26;border:1px solid #e3d3b8}
-.btn:disabled{opacity:.55;cursor:wait}
+.btn:disabled{opacity:1;filter:none;cursor:not-allowed;background:#777;color:#fff}
 #status{line-height:1.7;color:#63574c;margin:10px 0}
 #records{display:grid;grid-template-columns:repeat(auto-fill,minmax(285px,1fr));gap:16px;margin-top:18px}
 .member{border:1px solid #e7ddcf;border-radius:14px;padding:12px;background:#fff}
@@ -88,6 +88,19 @@ function photoUrl(raw){
  return "";
 }
 function setStatus(t){$("status").textContent=t;}
+function extractRows(data){
+ if(Array.isArray(data)) return data;
+ if(!data || typeof data!=="object") return [];
+ for(const key of ["records","members","rows","items","data"]){
+  if(Array.isArray(data[key])) return data[key];
+  if(data[key] && Array.isArray(data[key].records)) return data[key].records;
+ }
+ return [];
+}
+function responseDiagnostic(data){
+ if(!data || typeof data!=="object") return "API response type: "+typeof data;
+ return "API response keys: "+Object.keys(data).join(", ")+"; records="+(Array.isArray(data.records)?data.records.length:"missing");
+}
 async function api(action,args){const user=auth.currentUser;if(!user)throw Error("Admin Google account দিয়ে Login করুন।");const token=await user.getIdToken(true);const r=await fetch(CENTRAL_ADMIN_API_URL,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({action,args:[token,...args]})});const p=await r.json();if(!r.ok||!p.ok)throw Error(p.message||"সার্ভার অনুরোধ ব্যর্থ হয়েছে।");return p.data;}
 function cardMarkup(row,index){
  const name=val(row,aliases.name)||"নাম পাওয়া যায়নি",id=val(row,aliases.id)||"ID নেই",mobile=val(row,aliases.mobile),address=val(row,aliases.address),district=val(row,aliases.district),block=val(row,aliases.block),photo=photoUrl(row.__photo||val(row,aliases.photo)),join=val(row,aliases.join);
@@ -103,7 +116,7 @@ function render(){
  updateButtons();
 }
 function updateButtons(){const count=selected.size;$("print-selected").disabled=!count;$("psd-selected").disabled=!count;$("print-all").disabled=!all.length;$("zip-all").disabled=!all.length;$("csv-download").disabled=!all.length;$("select-all").disabled=!all.length;$("select-all").textContent=count===all.length?"নির্বাচন বাতিল":"সব নির্বাচন";}
-async function load(){if(!allowed)return;setStatus("সদস্যদের Google Sheet থেকে তথ্য আনা হচ্ছে…");$("reload").disabled=true;try{const data=await api("listMemberCardRecords",[]);all=(data.records||[]);selected=new Set();render();}catch(e){setStatus("তথ্য লোড হয়নি: "+e.message);}finally{$("reload").disabled=false;}}
+async function load(){if(!allowed)return;setStatus("সদস্যদের Google Sheet থেকে তথ্য আনা হচ্ছে…");$("reload").disabled=true;try{const data=await api("listMemberCardRecords",[]);all=extractRows(data);selected=new Set();if(!all.length)setStatus("সার্ভার সংযোগ হয়েছে, কিন্তু সদস্যের তালিকা খালি। "+responseDiagnostic(data)+"। Apps Script-এর listMemberCardRecords() ফাংশনের Sheet access/return format যাচাই প্রয়োজন।");else render();}catch(e){setStatus("তথ্য লোড হয়নি: "+e.message);}finally{$("reload").disabled=false;}}
 $("reload").addEventListener("click",load);
 $("select-all").addEventListener("click",()=>{if(selected.size===all.length)selected.clear();else all.forEach((_,i)=>selected.add(i));render();});
 
@@ -149,6 +162,6 @@ $("csv-download").addEventListener("click",()=>downloadBlob(new Blob([csvText(al
 
 $("print-selected").addEventListener("click",()=>{document.querySelectorAll(".member").forEach(el=>{const i=Number(el.dataset.index);el.classList.toggle("hidden",!selected.has(i));});window.print();document.querySelectorAll(".member").forEach(el=>el.classList.remove("hidden"));});
 $("print-all").addEventListener("click",()=>{selected=new Set(all.map((_,i)=>i));render();window.print();});
-onAuthStateChanged(auth,async user=>{if(!user){setStatus("No Access — Admin Google account দিয়ে Login করা নেই।");return;}try{const data=await api("listMemberCardRecords",[]);allowed=true;all=data.records||[];render();}catch(e){setStatus("No Access / Backend setup বাকি: "+e.message);}});
+onAuthStateChanged(auth,async user=>{if(!user){setStatus("No Access — Admin Google account দিয়ে Login করা নেই।");return;}try{const data=await api("listMemberCardRecords",[]);allowed=true;all=extractRows(data);if(!all.length){setStatus("Admin অনুমতি পাওয়া গেছে, কিন্তু Apps Script কোনো সদস্যের row ফেরত দেয়নি। "+responseDiagnostic(data)+"। এটি HTML-এর সমস্যা নয়; Apps Script-এর Sheet read/return পরীক্ষা প্রয়োজন।");updateButtons();}else render();}catch(e){setStatus("No Access / Backend setup বাকি: "+e.message);}});
 </script>
 </body></html>
