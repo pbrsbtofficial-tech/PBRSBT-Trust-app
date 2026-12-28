@@ -609,29 +609,43 @@ function setupMemberRequests_(){
   return sh;
 }
 function requestMemberApproval(idToken,mobile){
+  // Auto-activate only after a signed-in Firebase account is matched to exactly
+  // one existing member record. One mobile number can belong to one account.
   const claims=verifyFirebaseIdToken_(idToken);
   const email=String(claims.email||'').trim().toLowerCase(), uid=String(claims.sub||'');
-  if(!uid||!email) throw new Error('Google account থেকে Email পাওয়া যায়নি। আবার Login করুন।');
+  if(!uid||!email||!(claims.email_verified===true||String(claims.email_verified).toLowerCase()==='true'))
+    throw new Error('Verified Google account প্রয়োজন।');
   const normalized=normalizeMemberMobile_(mobile);
   if(normalized.length!==10) throw new Error('সঠিক ১০ সংখ্যার মোবাইল নম্বর দিন।');
-  const sheet=SpreadsheetApp.openById(MEMBER_ACCESS_CONFIG.MEMBER_SHEET_ID).getSheets().filter(s=>s.getSheetId()===MEMBER_ACCESS_CONFIG.MEMBER_SHEET_GID)[0];
-  if(!sheet) throw new Error('Member Sheet tab পাওয়া যায়নি।');
-  const values=sheet.getDataRange().getDisplayValues(); if(values.length<2) throw new Error('Member Sheet-এ কোনো সদস্য পাওয়া যায়নি।');
-  const headers=values[0].map(v=>String(v).trim()), col=headers.indexOf(MEMBER_ACCESS_CONFIG.MOBILE_HEADER);
+  const source=SpreadsheetApp.openById(MEMBER_ACCESS_CONFIG.MEMBER_SHEET_ID)
+    .getSheets().filter(s=>s.getSheetId()===MEMBER_ACCESS_CONFIG.MEMBER_SHEET_GID)[0];
+  if(!source) throw new Error('Member Sheet tab পাওয়া যায়নি।');
+  const values=source.getDataRange().getDisplayValues();
+  if(values.length<2) throw new Error('Member Sheet-এ কোনো সদস্য পাওয়া যায়নি।');
+  const headers=values[0].map(v=>String(v).trim());
+  const col=headers.indexOf(MEMBER_ACCESS_CONFIG.MOBILE_HEADER);
   if(col<0) throw new Error('Mobile No কলাম পাওয়া যায়নি।');
-  let count=0; for(let i=1;i<values.length;i++) if(normalizeMemberMobile_(values[i][col])===normalized) count++;
-  if(count!==1) throw new Error(count?'একাধিক মিল পাওয়া গেছে; Admin-এর সাহায্য নিন।':'এই মোবাইল নম্বর Member Sheet-এ নেই।');
-  const sh=setupMemberRequests_(), rows=sh.getDataRange().getValues();
-  for(let i=1;i<rows.length;i++){
-    if(String(rows[i][0])===uid && String(rows[i][3])==='PENDING') {
-      if(String(rows[i][2])!==normalized) throw new Error('এই Google account-এর জন্য অন্য Mobile Number দিয়ে আবেদন Pending আছে। Admin-এর সাহায্য নিন।');
-      return {success:true,status:'PENDING'};
-    }
-    if(String(rows[i][2])===normalized && String(rows[i][3])==='APPROVED') throw new Error('এই মোবাইল নম্বরের সদস্য অ্যাকাউন্ট ইতিমধ্যে যুক্ত আছে।');
+  let matches=0;
+  for(let i=1;i<values.length;i++) if(normalizeMemberMobile_(values[i][col])===normalized) matches++;
+  if(matches!==1) throw new Error(matches?'এই নম্বর একাধিক সদস্যের রেকর্ডে আছে। Trust office-এ যোগাযোগ করুন।':'এই মোবাইল নম্বর Member Sheet-এ নেই।');
+  setupMemberAccess_();
+  const sh=getAdminSpreadsheet_().getSheetByName('MemberAccounts');
+  const rows=sh.getLastRow()>1?sh.getRange(2,1,sh.getLastRow()-1,7).getValues():[];
+  for(let i=0;i<rows.length;i++){
+    const rowUid=String(rows[i][0]||''), rowMobile=normalizeMemberMobile_(rows[i][2]);
+    if(rowUid===uid && rowMobile===normalized && rows[i][3]===true)
+      return {success:true,status:'ACTIVE',approved:true};
+    if(rowUid===uid && rowMobile!==normalized)
+      throw new Error('এই Google account অন্য মোবাইল নম্বরের সঙ্গে যুক্ত।');
+    if(rowMobile===normalized && rowUid!==uid)
+      throw new Error('এই মোবাইল নম্বর দিয়ে ইতিমধ্যে একটি account খোলা হয়েছে। একটি মোবাইলে একটি account অনুমোদিত।');
   }
-  sh.appendRow([uid,email,normalized,'PENDING',new Date(),'','']);
-  audit_(email,'MEMBER_APPROVAL_REQUEST',normalized,{firebaseUid:uid});
-  return {success:true,status:'PENDING'};
+  const profile=getMemberProfileForMobile_(normalized);
+  const defaultPermissions=[];
+  sh.appendRow([uid,email,normalized,true,new Date(),'AUTO_MEMBER_SHEET_MATCH',JSON.stringify(defaultPermissions)]);
+  audit_(email,'MEMBER_AUTO_ACTIVATED',normalized,{firebaseUid:uid,method:'GOOGLE_LOGIN_AND_MEMBER_SHEET_MATCH'});
+  return {success:true,status:'ACTIVE',approved:true,permissions:defaultPermissions,
+    photo:profile.photo,memberName:profile.memberName,address:profile.address,block:profile.block};
 }
 function listPendingMemberApprovals(idToken){
   const actor=getVerifiedAdminContext(idToken); requirePermission_(actor,'members.review');
