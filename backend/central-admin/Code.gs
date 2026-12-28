@@ -111,6 +111,11 @@ function getVerifiedAdminContext(idToken) {
   throw new Error('এই অ্যাকাউন্টের Central Admin access নেই।');
 }
 
+function getMyAdminContext(idToken) {
+  const actor = getVerifiedAdminContext(idToken);
+  return { email: actor.email, role: actor.role, permissions: actor.permissions || [] };
+}
+
 function verifyFirebaseIdToken_(idToken) {
   if (!idToken || typeof idToken !== 'string') throw new Error('Missing Firebase ID token.');
 
@@ -177,6 +182,26 @@ function createSubAdmin(idToken, email, permissions) {
   } finally {
     lock.releaseLock();
   }
+}
+
+function setSubAdminPermissions(idToken, email, permissions) {
+  const actor = getVerifiedAdminContext(idToken);
+  if (actor.role !== 'PRIMARY_ADMIN') throw new Error('শুধু Primary Admin এই কাজ করতে পারবেন।');
+  email = String(email || '').trim().toLowerCase();
+  const allowed = DEFAULT_PERMISSIONS.filter(function(p) { return p !== 'admins.manage'; });
+  const selected = Array.isArray(permissions) ? Array.from(new Set(permissions.filter(function(p) { return allowed.indexOf(p) !== -1; }))) : [];
+  const sheet = getAdminSpreadsheet_().getSheetByName('Admins');
+  if (!sheet || sheet.getLastRow() < 2) throw new Error('কোনো Sub-Admin পাওয়া যায়নি।');
+  const rows = sheet.getRange(2, 1, sheet.getLastRow() - 1, ADMIN_HEADERS.Admins.length).getValues();
+  for (let i = 0; i < rows.length; i++) {
+    if (String(rows[i][0]).toLowerCase() === email && String(rows[i][1]) === 'SUB_ADMIN') {
+      sheet.getRange(i + 2, 4).setValue(JSON.stringify(selected));
+      sheet.getRange(i + 2, 7).setValue(new Date());
+      audit_(actor.email, 'UPDATE_SUB_ADMIN_PERMISSIONS', email, { permissions: selected });
+      return { success: true, email: email, permissions: selected };
+    }
+  }
+  throw new Error('Sub-Admin পাওয়া যায়নি।');
 }
 
 function setSubAdminActive(idToken, email, active) {
