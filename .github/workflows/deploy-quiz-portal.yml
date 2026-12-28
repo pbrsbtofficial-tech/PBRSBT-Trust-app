@@ -1,24 +1,9 @@
-name: Publish Bengali Quiz Portal to GitHub Pages
-# Keep the original Trust App at the project root; publish the quiz only in /quiz-portal/.
+name: Deploy Complete PBRSBT Trust App to GitHub Pages
+# Publish the complete Trust App, including all existing pages and assets.
 
 on:
   push:
     branches: ["main"]
-    paths:
-      - "quiz-portal/**"
-      - "trust-logo.webp"
-      - "member-home.html"
-      - "index.html"
-      - "admin.html"
-      - "admin.js"
-      - "member-id-card.html"
-      - "firebase-config.js"
-      - "central-admin-config.js"
-      - "auth.js"
-      - "style.css"
-      - "manifest.webmanifest"
-      - "sw.js"
-      - ".github/workflows/deploy-quiz-portal.yml"
   workflow_dispatch:
 
 permissions:
@@ -27,7 +12,7 @@ permissions:
   id-token: write
 
 concurrency:
-  group: "quiz-portal-pages"
+  group: "pbrsbt-trust-app-pages"
   cancel-in-progress: true
 
 jobs:
