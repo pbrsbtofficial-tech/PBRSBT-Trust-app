@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Member ID Card Generator — PBRSBT</title>
+<link rel="stylesheet" href="style.css">
+<style>
+body{background:#f5f1e9;color:#252525}.gate{min-height:80vh;display:grid;place-items:center;padding:24px}.panel{width:min(620px,100%);background:#fffefa;border:1px solid #e9e3d9;border-radius:22px;padding:28px;box-shadow:0 18px 50px #33251b12}.panel h1{color:#155047}.status{line-height:1.7;color:#554b45}.back{display:inline-block;margin-top:16px;padding:10px 16px;border-radius:10px;background:#252525;color:#fff;text-decoration:none}
+</style>
+</head>
+<body>
+<main class="gate"><section class="panel">
+<img src="trust-logo.webp" alt="PBRSBT" style="width:76px;height:76px;object-fit:contain">
+<h1>সদস্য ID Card Generator</h1>
+<p id="status" class="status" role="status" aria-live="polite">Admin অনুমতি যাচাই হচ্ছে…</p>
+<div id="content" hidden>
+<p>Admin access যাচাই সফল হয়েছে। সদস্যদের Sheet-এর কলাম ও ডেটা যাচাই সম্পূর্ণ হলে এখানে ID Card তৈরি, batch PDF এবং print layout যুক্ত হবে।</p>
+<a class="back" href="admin.html">Admin Dashboard-এ ফিরুন</a>
+</div>
+<a id="home" class="back" href="index.html" hidden>মূল পেজে ফিরুন</a>
+</section></main>
+<script type="module">
+import {auth} from "./firebase-config.js";
+import {onAuthStateChanged} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+import {CENTRAL_ADMIN_API_URL} from "./central-admin-config.js";
+const status=document.getElementById("status"),content=document.getElementById("content"),home=document.getElementById("home");
+function deny(){document.title="No Access — PBRSBT";status.textContent="No Access — এই Google Account-এর Member ID Card Generator ব্যবহারের অনুমতি নেই।";home.hidden=false;}
+async function verify(user){
+ if(!CENTRAL_ADMIN_API_URL)throw new Error("Admin verification service is not configured.");
+ const token=await user.getIdToken(true);
+ const response=await fetch(CENTRAL_ADMIN_API_URL,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({action:"listAdmins",args:[token]})});
+ const data=await response.json();
+ if(!response.ok||!data.ok)throw new Error(data.message||"Admin verification failed.");
+ const allowed=(data.data||[]).some(a=>String(a.email||"").toLowerCase()===String(user.email||"").toLowerCase()&&a.active===true);
+ if(!allowed)throw new Error("No Access");
+ content.hidden=false;status.textContent="Admin যাচাই সফল।";
+}
+onAuthStateChanged(auth,async user=>{
+ content.hidden=true;
+ if(!user){deny();return;}
+ try{await verify(user);}catch(e){deny();}
+});
+</script>
+</body>
+</html>
