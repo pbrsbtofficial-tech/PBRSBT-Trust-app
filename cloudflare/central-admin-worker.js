@@ -21,7 +21,7 @@ const ACTIONS = new Set([
   "listMemberAccounts", "setMemberPermissions",
   "listMemberCardRecords",
   "createSubAdmin",
-  "setSubAdminActive", "getApprovalDashboard", "listAnnouncements", "publishAnnouncement", "deactivateAnnouncement", "getActiveAnnouncements", "submitGrievance", "listGrievances", "updateGrievanceStatus", "submitEventRegistration", "submitVolunteerApplication", "submitProgramReport", "getQuizDashboard", "listQuizApplications", "reviewQuizPayment"
+  "setSubAdminActive", "setSubAdminPermissions", "getMyAdminContext", "getQuizDashboard", "listQuizApplications", "reviewQuizPayment", "getApprovalDashboard", "listAnnouncements", "publishAnnouncement", "deactivateAnnouncement", "getActiveAnnouncements", "submitGrievance", "listGrievances", "updateGrievanceStatus", "submitEventRegistration", "submitVolunteerApplication", "submitProgramReport", "getQuizDashboard", "listQuizApplications", "reviewQuizPayment"
 ]);
 
 export default {
