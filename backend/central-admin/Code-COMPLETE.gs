@@ -800,7 +800,7 @@ function publishAnnouncement(idToken,title,body) {
   return {success:true,id:id};
 }
 function deactivateAnnouncement(idToken,id) {
-  const actor=getVerifiedAdminContext(idToken); requirePermission_(actor,'members.review');
+  const actor=getVerifiedAdminContext(idToken); requirePermission_(actor,'announcements.manage');
   const sh=setupAnnouncements_(); const rows=sh.getLastRow()>1?sh.getRange(2,1,sh.getLastRow()-1,ANNOUNCEMENT_HEADERS.length).getValues():[];
   for(let i=0;i<rows.length;i++)if(String(rows[i][0])===String(id)){
     sh.getRange(i+2,4).setValue(false);sh.getRange(i+2,7).setValue(new Date());
