@@ -19,6 +19,7 @@ const ACTIONS = new Set([
   "completeMemberActivation",
   "getMemberAccessStatus",
   "listAdmins",
+  "listMemberCardRecords",
   "createSubAdmin",
   "setSubAdminActive", "getApprovalDashboard", "listAnnouncements", "publishAnnouncement", "deactivateAnnouncement", "getActiveAnnouncements", "submitGrievance", "listGrievances", "updateGrievanceStatus", "submitEventRegistration", "submitVolunteerApplication", "submitProgramReport", "getQuizDashboard", "listQuizApplications", "reviewQuizPayment"
 ]);
