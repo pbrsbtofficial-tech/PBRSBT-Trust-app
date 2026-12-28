@@ -42,10 +42,11 @@ onAuthStateChanged(auth,async(user)=>{
     if(mine.role==="PRIMARY_ADMIN"||mine.permissions.includes("grievances.view"))loadGrievances();
     else $("grievance-refresh")?.closest(".admin-card")?.classList.add("admin-hidden");
   }catch(e){
-    // Keep the login/logout controls visible so the user can switch to the Primary Admin account.
+    // Show the actual backend error instead of incorrectly labeling every failure as missing Admin access.
+    console.error("Central Admin verification failed:", e);
     dashboard.classList.add("admin-hidden");
-    roleLabel.textContent="No Access";
-    showMessage("এই Google Account ("+(user.email||"")+") Admin Panel ব্যবহারের অনুমতি পায়নি। লগআউট করে অনুমোদিত Primary Admin Email দিয়ে আবার Google Login করুন।",true);
+    roleLabel.textContent="যাচাই ব্যর্থ";
+    showMessage("Admin যাচাই ব্যর্থ: "+(e?.message||"অজানা Server Error")+" — লগইন করা: "+(user.email||""),true);
     accountStatus.textContent="বর্তমানে লগইন করা আছে: "+(user.email||"Google account");
     loginButton.classList.add("admin-hidden");
     logoutButton.classList.remove("admin-hidden");
