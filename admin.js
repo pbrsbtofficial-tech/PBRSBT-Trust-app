@@ -206,7 +206,7 @@ const SUBADMIN_PERMISSIONS=[
  ["members.view","সদস্য তালিকা ও ID তথ্য দেখা"],["members.review","সদস্য অনুমোদন ও সদস্য Permission পরিচালনা"],
  ["announcements.manage","নোটিশ / Announcement পরিচালনা"],["grievances.view","অভিযোগ দেখা"],
  ["grievances.manage","অভিযোগের অবস্থা পরিবর্তন"],["quiz.view","Quiz আবেদন ও রিপোর্ট দেখা"],
- ["quiz.review","Quiz পেমেন্ট যাচাই / Approve / Reject"],["events.manage","অনুষ্ঠান সংক্রান্ত কাজ"],["reports.view","রিপোর্ট দেখা"]
+ ["quiz.review","Quiz পেমেন্ট যাচাই / Approve / Reject"]
 ];
 function permissionChecks(host,selected=[]){
  host.replaceChildren();
