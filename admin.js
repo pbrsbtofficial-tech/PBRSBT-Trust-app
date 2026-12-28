@@ -35,7 +35,19 @@ onAuthStateChanged(auth,async(user)=>{
     showMessage("Server-side Admin যাচাই সফল।");
     loadAnnouncements();
     loadQuizManagement();
-  }catch(e){roleLabel.textContent="Access denied";showMessage(e.message,true);}
+  }catch(e){
+    // Do not reveal any admin interface or backend details to non-admin accounts.
+    document.body.innerHTML = `
+      <main style="min-height:100vh;display:grid;place-items:center;padding:24px;background:#f5f1e9;font-family:system-ui,sans-serif">
+        <section style="width:min(440px,100%);box-sizing:border-box;text-align:center;background:#fffefa;border:1px solid #e9e3d9;border-radius:22px;padding:32px 24px;box-shadow:0 18px 50px #33251b12">
+          <div style="font-size:42px;margin-bottom:12px" aria-hidden="true">🔒</div>
+          <h1 style="margin:0 0 10px;color:#8b1e2d;font-size:25px">No Access</h1>
+          <p style="margin:0;color:#554b45;line-height:1.7">এই Google Account-এর Admin Panel ব্যবহারের অনুমতি নেই।</p>
+          <p style="margin:12px 0 0;color:#776d66;font-size:13px">প্রবেশাধিকার পেতে Primary Admin-এর সঙ্গে যোগাযোগ করুন।</p>
+          <a href="index.html" style="display:inline-block;margin-top:22px;padding:11px 20px;border-radius:10px;background:#252525;color:white;text-decoration:none">মূল পেজে ফিরে যান</a>
+        </section>
+      </main>`;
+  }
 });
 // Approval report and announcement manager
 const fmtDate = value => value ? new Date(value).toLocaleString('bn-BD',{dateStyle:'medium',timeStyle:'short'}) : '—';
