@@ -367,3 +367,27 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid #d5a9
 .auth-wrap .auth-panel button{background:linear-gradient(110deg,#5632a8,#2869c7 55%,#087f8c)!important;color:#fff!important;border:0!important;border-radius:13px!important;box-shadow:0 9px 20px #5632a82b!important}
 .auth-wrap .auth-panel button.secondary{background:linear-gradient(110deg,#fff,#f1edff)!important;color:#5632a8!important;border:1px solid #d8c9f2!important}
 .auth-wrap .auth-panel input{border:1px solid #d8d4e8!important;border-radius:13px!important;background:#fff!important}
+
+
+/* PBRSBT brand correction: restore consistent maroon heading typography across all pages */
+:root{--pbrsbt-heading:#681c2b;--pbrsbt-heading-soft:#8d3040}
+body :is(h1,h2,h3,h4,h5,h6),
+body .admin-section-title,
+body .admin-table th,
+body .home-grid .service h3{
+  color:var(--pbrsbt-heading)!important;
+  text-shadow:none!important;
+}
+/* Hero/banner headings remain white for contrast on the dark brand banner */
+body .hero :is(h1,h2,h3,h4,h5,h6),
+body .hero .trust-brandcopy strong{
+  color:#fff!important;
+  text-shadow:0 2px 12px #18070b28!important;
+}
+/* Brand name on sign-in and non-banner headers */
+body .brand h1,
+body .trust-brandcopy:not(.hero *) strong{
+  color:var(--pbrsbt-heading)!important;
+}
+/* Keep heading links consistent with the trust palette */
+body :is(h1,h2,h3,h4,h5,h6) a{color:var(--pbrsbt-heading)!important}
