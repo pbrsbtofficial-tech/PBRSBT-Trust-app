@@ -32,6 +32,7 @@ onAuthStateChanged(auth,async(user)=>{
     roleLabel.textContent=mine.role;dashboard.classList.remove("admin-hidden");
     showMessage("Server-side Admin যাচাই সফল।");
     if(mine.role==="PRIMARY_ADMIN"){loadSubAdmins();}
+    else $("member-id-tools")?.closest("section")?.classList.toggle("admin-hidden",!mine.permissions.includes("members.view"));
     else $("subadmin-manager")?.classList.add("admin-hidden");
     if(mine.role==="PRIMARY_ADMIN"||mine.permissions.includes("announcements.manage"))loadAnnouncements();
     else $("announcement-publish")?.closest(".admin-card")?.classList.add("admin-hidden");
@@ -235,13 +236,20 @@ async function loadSubAdmins(){
     catch(e){msg.textContent=e.message||"Permission আপডেট হয়নি।";}
     finally{save.disabled=false;}
    });
+   const allMembers=document.createElement("button");allMembers.type="button";allMembers.className="admin-btn";allMembers.textContent="সব সদস্যের Access দিন";
+   allMembers.addEventListener("click",async()=>{
+    if(!confirm(admin.email+"-কে সব সদস্যের তথ্য দেখা ও সদস্য-অনুমোদন পরিচালনার Access দেবেন?"))return;
+    allMembers.disabled=true;
+    try{const granted=Array.from(new Set([...(admin.permissions||[]),"members.view","members.review"]));await api("setSubAdminPermissions",[admin.email,granted]);msg.textContent=admin.email+"-কে সব সদস্যের Access দেওয়া হয়েছে।";await loadSubAdmins();}
+    catch(e){msg.textContent=e.message||"Access দেওয়া যায়নি।";allMembers.disabled=false;}
+   });
    const toggle=document.createElement("button");toggle.type="button";toggle.className="admin-btn secondary";toggle.textContent=admin.active?"Access সম্পূর্ণ বন্ধ করুন":"Access আবার চালু করুন";
    toggle.addEventListener("click",async()=>{
     if(!confirm(admin.email+"-এর Sub-Admin Access "+(admin.active?"বন্ধ":"চালু")+" করবেন?"))return;
     toggle.disabled=true;try{await api("setSubAdminActive",[admin.email,!admin.active]);await loadSubAdmins();}
     catch(e){msg.textContent=e.message||"Access পরিবর্তন হয়নি।";toggle.disabled=false;}
    });
-   card.append(heading,checks,save,toggle);host.append(card);
+   card.append(heading,checks,save,allMembers,toggle);host.append(card);
   });
  }catch(e){host.textContent=e.message||"Sub-Admin তালিকা লোড হয়নি।";}
 }
