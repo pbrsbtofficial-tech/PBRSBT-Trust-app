@@ -34,7 +34,7 @@ const ADMIN_HEADERS = {
   Settings: ['key', 'value', 'updated_at']
 };
 
-const DEFAULT_PERMISSIONS = ['members.view','members.review','announcements.manage','grievances.view','grievances.manage','quiz.view','quiz.review','events.manage','reports.view'];
+const DEFAULT_PERMISSIONS = ['members.view','members.review','announcements.manage','grievances.view','grievances.manage','quiz.view','quiz.review'];
 
 function setupCentralAdmin() {
   const props = PropertiesService.getScriptProperties();
