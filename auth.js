@@ -65,18 +65,17 @@ $("verify-mobile").addEventListener("click", async () => {
   if (mobile.replace(/\D/g, "").length < 10) return say("সঠিক ১০ সংখ্যার Mobile Number দিন।", true);
   setBusy(button, true, "Member Sheet-এ যাচাই হচ্ছে…");
   try {
-    // The server validates a unique Sheet match and creates/reuses the pending request.
+    // A matching mobile creates a PENDING request; only an Admin can activate membership.
     const token = await currentUser.getIdToken(true);
-    const result = await api("activateMemberByMobile", [token, mobile]);
-    if (!result || result.approved !== true) throw new Error("সদস্য অ্যাকাউন্ট সক্রিয় করা যায়নি।");
+    const result = await api("requestMemberApproval", [token, mobile]);
+    if (!result || !result.success) throw new Error("সদস্যপদ যাচাইয়ের অনুরোধ জমা হয়নি।");
     verifiedMobile = mobile;
     const hasPassword = currentUser.providerData.some(p => p.providerId === "password");
     $("password-step").hidden = hasPassword;
     if (hasPassword) {
-      say("মোবাইল নম্বর মিলে গেছে। আপনার সদস্য অ্যাকাউন্ট স্বয়ংক্রিয়ভাবে সক্রিয় হয়েছে। Home Page-এ নেওয়া হচ্ছে…");
-      location.replace("member-home.html");
+      say("মোবাইল নম্বর Member Sheet-এর সঙ্গে মিলেছে। সদস্যপদ অনুমোদনের আবেদন জমা হয়েছে। Admin অনুমোদন দিলে আবার Login করে সদস্য App-এ প্রবেশ করতে পারবেন।");
     } else {
-      say("মোবাইল নম্বর মিলে গেছে এবং সদস্য অ্যাকাউন্ট সক্রিয় হয়েছে। এখন Password তৈরি করুন।");
+      say("মোবাইল নম্বর Member Sheet-এর সঙ্গে মিলেছে। সদস্যপদ অনুমোদনের আবেদন জমা হয়েছে। Admin অনুমোদনের অপেক্ষায় থাকুন। চাইলে নিচে Password তৈরি করতে পারেন।");
       $("new-password").focus();
     }
   } catch (error) {
