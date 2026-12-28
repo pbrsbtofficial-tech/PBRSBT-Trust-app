@@ -7,7 +7,7 @@
  * getVerifiedAdminContext, verifyFirebaseIdToken_, getAdminSpreadsheet_, audit_
  */
 const MEMBER_ACCESS_CONFIG = Object.freeze({
-  MEMBER_SHEET_ID: '1ULT5Fenc0iOYN0lR1R9dYwzd6JErZzX4ji-2tc489Y',
+  MEMBER_SHEET_ID: '19HPsftZj4lNUnRs6d64hM-sAMqRC3CL6rABrex1ufHA',
   MEMBER_SHEET_GID: 0,
   MOBILE_HEADER: 'Mobile No',
   CODE_TTL_HOURS: 24,
