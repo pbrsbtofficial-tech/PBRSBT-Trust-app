@@ -11,6 +11,15 @@ const services=document.querySelector("#services-grid");
 const notice=document.querySelector("#access-notice");
 const idCardUrl="AKfycbxUIgCpt6AFSwoX7bqWfac1WnN-qFbyV7FdoU3_dJvxA8XB-HsIU6qzV0Vr6qD38ZYv";
 
+function applyMemberPermissions(access){
+  const allowed=new Set(Array.isArray(access.permissions)?access.permissions:[]);
+  document.querySelectorAll("[data-member-only]").forEach(node=>{
+    const key=node.getAttribute("data-member-only"), permitted=allowed.has(key);
+    node.hidden=!permitted;
+    if(permitted){node.removeAttribute("aria-hidden");node.style.removeProperty("display");}
+    else{node.setAttribute("aria-hidden","true");node.style.setProperty("display","none","important");}
+  });
+}
 function setPublicVisitorView(){
   services.hidden=false;
   if(profileCard) profileCard.hidden=true;
@@ -35,7 +44,11 @@ async function checkApproval(user){
   if(!CENTRAL_ADMIN_API_URL) throw new Error("সদস্য অনুমোদন সার্ভার এখনো সংযুক্ত হয়নি।");
   const token=await user.getIdToken();
   const response=await fetch(CENTRAL_ADMIN_API_URL,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({action:"getMemberAccessStatus",args:[token]})});
-  const payload=await response.json();
+  const raw=await response.text();let payload;
+  try{payload=JSON.parse(raw);}catch(_){
+    const hint=raw.trim().startsWith("<")?"সার্ভার JSON-এর বদলে HTML পাঠিয়েছে। Worker-এর GAS_URL ও Apps Script Web App deployment পরীক্ষা করুন।":"সার্ভার থেকে বৈধ JSON পাওয়া যায়নি।";
+    throw new Error(hint+" (HTTP "+response.status+")");
+  }
   if(!response.ok||!payload.ok) throw new Error(payload.message||"অনুমোদন যাচাই করা যায়নি।");
   return payload.data||{approved:false};
 }
@@ -89,8 +102,9 @@ onAuthStateChanged(auth,async user=>{
       photo.onerror=()=>{photo.hidden=true;if(photoPlaceholder)photoPlaceholder.hidden=false;};
       photo.src=access.photo;
     }
+    applyMemberPermissions(access);
     services.hidden=false;
-    notice.textContent="আপনার সদস্য অ্যাকাউন্ট সক্রিয়। স্বাগতম।";
+    notice.textContent="আপনার সদস্য অ্যাকাউন্ট সক্রিয়। স্বাগতম। আপনার জন্য Admin-অনুমোদিত পরিষেবাগুলি দেখানো হচ্ছে।";
     await loadAnnouncements(user);
   }catch(error){
     setPublicVisitorView();
