@@ -50,9 +50,9 @@ input,button{font:inherit}input[type=search]{flex:1;min-width:220px;padding:12px
 <main class="wrap">
 <header class="top"><img src="trust-logo.webp" alt="PBRSBT"><div><h1>সদস্য ID Card Generator</h1><p>পশ্চিমবঙ্গ রাজ্য সনাতন ব্রাহ্মণ ট্রাস্ট · Admin Only</p></div></header>
 <section class="panel controls-panel">
-<div class="controls"><input id="search" type="search" placeholder="নাম / Member ID / মোবাইল দিয়ে খুঁজুন"><button id="reload" class="btn alt">Sheet থেকে তথ্য লোড</button></div>
+<div class="controls"><button id="reload" class="btn alt">Sheet থেকে তথ্য লোড</button><span>সব সদস্যের তথ্য একসঙ্গে লোড হবে</span></div>
 <p id="status" role="status" aria-live="polite">Admin অনুমতি যাচাই হচ্ছে…</p>
-<div class="controls"><button id="select-all" class="btn light" disabled>সব নির্বাচন</button><button id="print-selected" class="btn" disabled>নির্বাচিত ID Card PDF / Print</button><button id="print-all" class="btn alt" disabled>সব ID Card PDF / Print</button></div>
+<div class="controls"><button id="select-all" class="btn light" disabled>সব নির্বাচন</button><button id="print-selected" class="btn" disabled>নির্বাচিত ID Card PDF / Print</button><button id="print-all" class="btn alt" disabled>সব সদস্যের ID Card PDF / Print</button></div>
 </section>
 <section id="records" aria-live="polite"></section>
 <a class="back-link" href="admin.html">← Admin Dashboard-এ ফিরুন</a>
@@ -92,16 +92,15 @@ function cardMarkup(row,index){
  return '<article class="member" data-index="'+index+'"><div class="member-head screen-only"><input type="checkbox" class="pick" data-index="'+index+'" '+(selected.has(index)?"checked":"")+'><strong>'+esc(name)+'</strong><small>'+identity+'</small></div><div class="card-preview front"><div class="card-brand"><img src="trust-logo.webp" alt=""><b>পশ্চিমবঙ্গ রাজ্য সনাতন ব্রাহ্মণ ট্রাস্ট<br>সদস্য পরিচয়পত্র</b></div><div class="card-body">'+photoHtml+'<div class="card-info"><div class="card-name">'+esc(name)+'</div><div class="card-id">Member ID: '+identity+'</div><div>মোবাইল: '+esc(mobile||"—")+'</div><div>ঠিকানা: '+esc(address||"—")+'</div><div>ব্লক / জেলা: '+esc([block,district].filter(Boolean).join(" / ")||"—")+'</div></div></div></div><div class="card-preview backside"><img src="trust-logo.webp" alt=""><h4>পশ্চিমবঙ্গ রাজ্য সনাতন ব্রাহ্মণ ট্রাস্ট</h4><p>এই পরিচয়পত্র ট্রাস্টের সম্পত্তি। প্রয়োজনে পরিচয় যাচাইয়ের জন্য ট্রাস্টের সঙ্গে যোগাযোগ করুন।</p><p>সদস্য: '+esc(name)+' · '+identity+'</p><div class="signline">অনুমোদিত স্বাক্ষর</div></div></article>';
 }
 function render(){
- const q=$("search").value.trim().toLowerCase();const host=$("records");host.innerHTML="";
- const filtered=all.map((row,index)=>({row,index})).filter(({row})=>!q||Object.values(row).some(v=>String(v||"").toLowerCase().includes(q)));
- filtered.forEach(({row,index})=>{host.insertAdjacentHTML("beforeend",cardMarkup(row,index));});
+ const host=$("records");host.innerHTML="";
+ all.forEach((row,index)=>{host.insertAdjacentHTML("beforeend",cardMarkup(row,index));});
  host.querySelectorAll(".pick").forEach(cb=>cb.addEventListener("change",()=>{const i=Number(cb.dataset.index);cb.checked?selected.add(i):selected.delete(i);updateButtons();}));
- setStatus(all.length?("Sheet থেকে "+all.length+" জন সদস্যের তথ্য পাওয়া গেছে। "+selected.size+"টি নির্বাচিত।"):"কোনো সদস্যের তথ্য পাওয়া যায়নি।");
+ setStatus(all.length?("Sheet থেকে "+all.length+" জন সদস্যের তথ্য লোড হয়েছে। একসঙ্গে সব ID Card তৈরি করা যাবে। "+selected.size+"টি নির্বাচিত।"):"কোনো সদস্যের তথ্য পাওয়া যায়নি। Sheet ID, Tab ও header যাচাই প্রয়োজন।");
  updateButtons();
 }
 function updateButtons(){const count=selected.size;$("print-selected").disabled=!count;$("print-all").disabled=!all.length;$("select-all").disabled=!all.length;$("select-all").textContent=count===all.length?"নির্বাচন বাতিল":"সব নির্বাচন";}
 async function load(){if(!allowed)return;setStatus("সদস্যদের Google Sheet থেকে তথ্য আনা হচ্ছে…");$("reload").disabled=true;try{const data=await api("listMemberCardRecords",[]);all=(data.records||[]);selected=new Set();render();}catch(e){setStatus("তথ্য লোড হয়নি: "+e.message);}finally{$("reload").disabled=false;}}
-$("reload").addEventListener("click",load);$("search").addEventListener("input",render);
+$("reload").addEventListener("click",load);
 $("select-all").addEventListener("click",()=>{if(selected.size===all.length)selected.clear();else all.forEach((_,i)=>selected.add(i));render();});
 $("print-selected").addEventListener("click",()=>{document.querySelectorAll(".member").forEach(el=>{const i=Number(el.dataset.index);el.classList.toggle("hidden",!selected.has(i));});window.print();document.querySelectorAll(".member").forEach(el=>el.classList.remove("hidden"));});
 $("print-all").addEventListener("click",()=>{selected=new Set(all.map((_,i)=>i));render();window.print();});
