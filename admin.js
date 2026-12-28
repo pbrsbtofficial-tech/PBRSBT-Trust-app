@@ -28,14 +28,19 @@ onAuthStateChanged(auth,async(user)=>{
   accountStatus.textContent="লগইন: "+(user.email||"Google account");
   if(!CENTRAL_ADMIN_API_URL){roleLabel.textContent="Backend deploy বাকি";showMessage("Google login হয়েছে; কিন্তু server-side Admin যাচাই চালু নয়। কোনো Admin control এখনো ব্যবহারযোগ্য নয়।",true);return;}
   try{
-    const admins=await api("listAdmins",[]);
-    const mine=admins.find(a=>String(a.email).toLowerCase()===String(user.email).toLowerCase()&&a.active);
-    if(!mine) throw new Error("এই account সক্রিয় Admin তালিকায় নেই।");
+    const mine=await api("getMyAdminContext",[]);
     roleLabel.textContent=mine.role;dashboard.classList.remove("admin-hidden");
     showMessage("Server-side Admin যাচাই সফল।");
-    loadAnnouncements();
-    loadQuizManagement();
-    loadMemberAccessManager();
+    if(mine.role==="PRIMARY_ADMIN"){loadSubAdmins();}
+    else $("subadmin-manager")?.classList.add("admin-hidden");
+    if(mine.role==="PRIMARY_ADMIN"||mine.permissions.includes("announcements.manage"))loadAnnouncements();
+    else $("announcement-publish")?.closest(".admin-card")?.classList.add("admin-hidden");
+    if(mine.role==="PRIMARY_ADMIN"||mine.permissions.includes("quiz.view"))loadQuizManagement();
+    else $("quiz-management")?.classList.add("admin-hidden");
+    if(mine.role==="PRIMARY_ADMIN"||mine.permissions.includes("members.view"))loadMemberAccessManager();
+    else $("member-access-manager")?.classList.add("admin-hidden");
+    if(mine.role==="PRIMARY_ADMIN"||mine.permissions.includes("grievances.view"))loadGrievances();
+    else $("grievance-refresh")?.closest(".admin-card")?.classList.add("admin-hidden");
   }catch(e){
     // Keep the login/logout controls visible so the user can switch to the Primary Admin account.
     dashboard.classList.add("admin-hidden");
@@ -194,3 +199,59 @@ async function loadMemberAccessManager(){
  }catch(e){host.textContent=e.message||"সদস্য তালিকা লোড হয়নি।";}
 }
 $("member-access-refresh")?.addEventListener("click",loadMemberAccessManager);
+
+
+// Sub-Admin management: only the Primary Admin sees and can operate these controls.
+const SUBADMIN_PERMISSIONS=[
+ ["members.view","সদস্য তালিকা ও ID তথ্য দেখা"],["members.review","সদস্য অনুমোদন ও সদস্য Permission পরিচালনা"],
+ ["announcements.manage","নোটিশ / Announcement পরিচালনা"],["grievances.view","অভিযোগ দেখা"],
+ ["grievances.manage","অভিযোগের অবস্থা পরিবর্তন"],["quiz.view","Quiz আবেদন ও রিপোর্ট দেখা"],
+ ["quiz.review","Quiz পেমেন্ট যাচাই / Approve / Reject"],["events.manage","অনুষ্ঠান সংক্রান্ত কাজ"],["reports.view","রিপোর্ট দেখা"]
+];
+function permissionChecks(host,selected=[]){
+ host.replaceChildren();
+ SUBADMIN_PERMISSIONS.forEach(([key,label])=>{
+  const wrap=document.createElement("label");wrap.style.display="flex";wrap.style.alignItems="center";wrap.style.gap="8px";
+  const cb=document.createElement("input");cb.type="checkbox";cb.value=key;cb.checked=selected.includes(key);
+  const span=document.createElement("span");span.textContent=label;wrap.append(cb,span);host.append(wrap);
+ });
+}
+async function loadSubAdmins(){
+ const host=$("subadmin-list"),msg=$("subadmin-message");if(!host)return;
+ host.textContent="Sub-Admin তালিকা লোড হচ্ছে…";
+ try{
+  const admins=await api("listAdmins",[]);host.replaceChildren();
+  const subs=admins.filter(a=>a.role==="SUB_ADMIN");
+  if(!subs.length){host.textContent="এখনও কোনো Sub-Admin তৈরি হয়নি।";return;}
+  subs.forEach(admin=>{
+   const card=document.createElement("article");card.className="admin-card";
+   const heading=document.createElement("h4");heading.textContent=admin.email+" · "+(admin.active?"সক্রিয়":"বন্ধ");
+   const checks=document.createElement("div");checks.className="admin-row";permissionChecks(checks,admin.permissions||[]);
+   const save=document.createElement("button");save.type="button";save.className="admin-btn";save.textContent="Permission সংরক্ষণ";
+   save.addEventListener("click",async()=>{
+    save.disabled=true;
+    try{const selected=[...checks.querySelectorAll('input:checked')].map(x=>x.value);await api("setSubAdminPermissions",[admin.email,selected]);msg.textContent=admin.email+"-এর Permission আপডেট হয়েছে।";}
+    catch(e){msg.textContent=e.message||"Permission আপডেট হয়নি।";}
+    finally{save.disabled=false;}
+   });
+   const toggle=document.createElement("button");toggle.type="button";toggle.className="admin-btn secondary";toggle.textContent=admin.active?"Access সম্পূর্ণ বন্ধ করুন":"Access আবার চালু করুন";
+   toggle.addEventListener("click",async()=>{
+    if(!confirm(admin.email+"-এর Sub-Admin Access "+(admin.active?"বন্ধ":"চালু")+" করবেন?"))return;
+    toggle.disabled=true;try{await api("setSubAdminActive",[admin.email,!admin.active]);await loadSubAdmins();}
+    catch(e){msg.textContent=e.message||"Access পরিবর্তন হয়নি।";toggle.disabled=false;}
+   });
+   card.append(heading,checks,save,toggle);host.append(card);
+  });
+ }catch(e){host.textContent=e.message||"Sub-Admin তালিকা লোড হয়নি।";}
+}
+$("subadmin-create")?.addEventListener("click",async()=>{
+ const email=$("subadmin-email").value.trim(),msg=$("subadmin-message"),btn=$("subadmin-create");
+ const selected=[...$("subadmin-new-permissions").querySelectorAll('input:checked')].map(x=>x.value);
+ if(!email){msg.textContent="Sub-Admin Gmail লিখুন।";return;}
+ btn.disabled=true;msg.textContent="Sub-Admin তৈরি হচ্ছে…";
+ try{await api("createSubAdmin",[email,selected]);$("subadmin-email").value="";permissionChecks($("subadmin-new-permissions"));msg.textContent="Sub-Admin তৈরি হয়েছে। তিনি এই Gmail দিয়ে Admin Panel-এ প্রবেশ করতে পারবেন।";await loadSubAdmins();}
+ catch(e){msg.textContent=e.message||"Sub-Admin তৈরি হয়নি।";}
+ finally{btn.disabled=false;}
+});
+$("subadmin-refresh")?.addEventListener("click",loadSubAdmins);
+permissionChecks($("subadmin-new-permissions"));
