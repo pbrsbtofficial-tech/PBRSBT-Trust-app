@@ -56,8 +56,20 @@ export default {
         body: JSON.stringify(body),
         redirect: "follow"
       });
-      const payload = await upstream.text();
-      return new Response(payload, {
+      const raw = await upstream.text();
+      // Apps Script sometimes redirects to an HTML sign-in/error page when the
+      // Web App deployment or access setting is wrong. Never label that HTML as JSON.
+      try {
+        JSON.parse(raw);
+      } catch (_) {
+        return Response.json({
+          ok: false,
+          message: "Apps Script থেকে JSON আসেনি; HTML page এসেছে। GAS_URL-এ সঠিক /exec URL দিন, Apps Script Web App-টি নতুন version হিসেবে Deploy করুন এবং access 'Anyone' করুন।",
+          upstreamStatus: upstream.status,
+          upstreamContentType: upstream.headers.get("Content-Type") || "unknown"
+        }, { status: 502, headers: cors });
+      }
+      return new Response(raw, {
         status: upstream.ok ? 200 : upstream.status,
         headers: { ...cors, "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store" }
       });
