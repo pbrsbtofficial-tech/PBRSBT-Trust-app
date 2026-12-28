@@ -1,47 +1,110 @@
 <!doctype html>
 <html lang="bn">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
-<title>Member ID Card Generator — PBRSBT</title>
+<title>সদস্য ID Card Generator — PBRSBT</title>
 <link rel="stylesheet" href="style.css">
 <style>
-body{background:#f5f1e9;color:#252525}.gate{min-height:80vh;display:grid;place-items:center;padding:24px}.panel{width:min(620px,100%);background:#fffefa;border:1px solid #e9e3d9;border-radius:22px;padding:28px;box-shadow:0 18px 50px #33251b12}.panel h1{color:#155047}.status{line-height:1.7;color:#554b45}.back{display:inline-block;margin-top:16px;padding:10px 16px;border-radius:10px;background:#252525;color:#fff;text-decoration:none}
+:root{--maroon:#681c2b;--green:#155047;--gold:#c7a15b;--paper:#fffefa}
+body{margin:0;background:#f4f1e9;color:#292521;font-family:system-ui,"Noto Sans Bengali",sans-serif}
+.wrap{max-width:1200px;margin:24px auto;padding:0 16px 48px}
+.top{display:flex;align-items:center;gap:14px;background:linear-gradient(120deg,#421725,#702535 58%,#985331);color:white;padding:20px;border-radius:20px}
+.top img{width:64px;height:64px;object-fit:contain;background:#fff;border-radius:14px;padding:4px}
+.top h1{font-size:clamp(20px,3vw,28px);margin:0}.top p{margin:5px 0 0;color:#f5e7d0}
+.panel{margin-top:18px;padding:20px;background:var(--paper);border:1px solid #e7ddcf;border-radius:18px;box-shadow:0 8px 28px #3b25120b}
+.controls{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+input,button{font:inherit}input[type=search]{flex:1;min-width:220px;padding:12px;border:1px solid #d8cdbd;border-radius:10px}
+.btn{border:0;border-radius:10px;padding:11px 16px;background:var(--maroon);color:white;font-weight:700;cursor:pointer}
+.btn.alt{background:var(--green)}.btn.light{background:#f2eadc;color:#523c26;border:1px solid #e3d3b8}
+.btn:disabled{opacity:.55;cursor:wait}
+#status{line-height:1.7;color:#63574c;margin:10px 0}
+#records{display:grid;grid-template-columns:repeat(auto-fill,minmax(285px,1fr));gap:16px;margin-top:18px}
+.member{border:1px solid #e7ddcf;border-radius:14px;padding:12px;background:#fff}
+.member-head{display:flex;align-items:center;gap:10px}.member-head input{width:18px;height:18px}
+.member-head strong{flex:1}.member small{color:#776b60}
+.card-preview{width:100%;aspect-ratio:85.6/54;border-radius:10px;overflow:hidden;margin-top:10px;position:relative;box-sizing:border-box}
+.front{background:linear-gradient(135deg,#fffdf7,#f4ead8);border:1px solid #c9a15a;padding:10px;color:#362b25}
+.card-brand{display:flex;align-items:center;gap:6px;border-bottom:1px solid #c9a15a;padding-bottom:5px}
+.card-brand img{width:28px;height:28px;object-fit:contain}.card-brand b{font-size:9px;line-height:1.3;color:#681c2b}
+.card-body{display:flex;gap:9px;padding-top:8px}.photo{width:64px;height:78px;object-fit:cover;border:1px solid #c7a15b;border-radius:5px;background:#eee}
+.card-info{font-size:9px;line-height:1.6;overflow:hidden}.card-info b{color:#681c2b}.card-name{font-size:12px;font-weight:850;color:#681c2b;line-height:1.3;margin-bottom:3px}
+.card-id{font-weight:800;color:#155047}
+.backside{background:linear-gradient(145deg,#155047,#0b3732);border:1px solid #c9a15a;color:#fff;padding:12px;text-align:center}
+.backside img{width:34px;height:34px;object-fit:contain;background:white;border-radius:8px;padding:2px}
+.backside h4{font-size:10px;margin:4px 0;color:#f4d99f}.backside p{font-size:8px;line-height:1.5;margin:4px 0}
+.signline{border-top:1px solid #e7cf9a;width:45%;margin:9px auto 3px;padding-top:3px;font-size:8px}
+.back-link{display:inline-block;color:#fff;margin-top:12px;text-decoration:none}
+.hidden{display:none!important}
+@media print{
+ @page{size:A4;margin:10mm}
+ body{background:white}.wrap{max-width:none;margin:0;padding:0}.top,.panel.controls-panel,.back-link,.member-head,.screen-only{display:none!important}
+ #records{display:grid;grid-template-columns:repeat(2,85.6mm);gap:8mm 8mm;margin:0;justify-content:center}
+ .member{display:contents;border:0;padding:0}
+ .card-preview{width:85.6mm;height:54mm;aspect-ratio:auto;margin:0;break-inside:avoid;page-break-inside:avoid}
+ .front,.backside{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
 </style>
 </head>
 <body>
-<main class="gate"><section class="panel">
-<img src="trust-logo.webp" alt="PBRSBT" style="width:76px;height:76px;object-fit:contain">
-<h1>সদস্য ID Card Generator</h1>
-<p id="status" class="status" role="status" aria-live="polite">Admin অনুমতি যাচাই হচ্ছে…</p>
-<div id="content" hidden>
-<p>Admin access যাচাই সফল হয়েছে। সদস্যদের Sheet-এর কলাম ও ডেটা যাচাই সম্পূর্ণ হলে এখানে ID Card তৈরি, batch PDF এবং print layout যুক্ত হবে।</p>
-<a class="back" href="admin.html">Admin Dashboard-এ ফিরুন</a>
-</div>
-<a id="home" class="back" href="index.html" hidden>মূল পেজে ফিরুন</a>
-</section></main>
+<main class="wrap">
+<header class="top"><img src="trust-logo.webp" alt="PBRSBT"><div><h1>সদস্য ID Card Generator</h1><p>পশ্চিমবঙ্গ রাজ্য সনাতন ব্রাহ্মণ ট্রাস্ট · Admin Only</p></div></header>
+<section class="panel controls-panel">
+<div class="controls"><input id="search" type="search" placeholder="নাম / Member ID / মোবাইল দিয়ে খুঁজুন"><button id="reload" class="btn alt">Sheet থেকে তথ্য লোড</button></div>
+<p id="status" role="status" aria-live="polite">Admin অনুমতি যাচাই হচ্ছে…</p>
+<div class="controls"><button id="select-all" class="btn light" disabled>সব নির্বাচন</button><button id="print-selected" class="btn" disabled>নির্বাচিত ID Card PDF / Print</button><button id="print-all" class="btn alt" disabled>সব ID Card PDF / Print</button></div>
+</section>
+<section id="records" aria-live="polite"></section>
+<a class="back-link" href="admin.html">← Admin Dashboard-এ ফিরুন</a>
+</main>
 <script type="module">
 import {auth} from "./firebase-config.js";
 import {onAuthStateChanged} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
 import {CENTRAL_ADMIN_API_URL} from "./central-admin-config.js";
-const status=document.getElementById("status"),content=document.getElementById("content"),home=document.getElementById("home");
-function deny(){document.title="No Access — PBRSBT";status.textContent="No Access — এই Google Account-এর Member ID Card Generator ব্যবহারের অনুমতি নেই।";home.hidden=false;}
-async function verify(user){
- if(!CENTRAL_ADMIN_API_URL)throw new Error("Admin verification service is not configured.");
- const token=await user.getIdToken(true);
- const response=await fetch(CENTRAL_ADMIN_API_URL,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({action:"listAdmins",args:[token]})});
- const data=await response.json();
- if(!response.ok||!data.ok)throw new Error(data.message||"Admin verification failed.");
- const allowed=(data.data||[]).some(a=>String(a.email||"").toLowerCase()===String(user.email||"").toLowerCase()&&a.active===true);
- if(!allowed)throw new Error("No Access");
- content.hidden=false;status.textContent="Admin যাচাই সফল।";
+const $=id=>document.getElementById(id);
+let all=[],selected=new Set(),allowed=false;
+const aliases={
+ name:["member name","name","full name","নাম","সদস্যের নাম","সদস্য নাম"],
+ id:["member id","memberid","id","সদস্য আইডি","সদস্য id","আইডি"],
+ mobile:["mobile no","mobile number","mobile","phone","মোবাইল নম্বর","মোবাইল নং","ফোন"],
+ address:["address","full address","present address","ঠিকানা","সম্পূর্ণ ঠিকানা","বর্তমান ঠিকানা"],
+ district:["district","জেলা"],block:["block","block name","development block","ব্লক","উন্নয়ন ব্লক"],
+ photo:["photo","ছবি","সদস্যের ছবি","প্রোফাইল ছবি"],join:["joining date","join date","তারিখ","সদস্য হওয়ার তারিখ"]
+};
+function val(row,keys){const entries=Object.entries(row);for(const k of keys){const found=entries.find(([h])=>h.trim().toLowerCase()===k);if(found&&String(found[1]).trim())return String(found[1]).trim();}return "";}
+function esc(s){return String(s||"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+function photoUrl(raw){
+ let s=String(raw||"").trim();if(!s)return "";
+ if(/^https?:\/\//i.test(s)){
+  const m=s.match(/(?:\/d\/|[?&]id=)([A-Za-z0-9_-]{10,})/);
+  if(m&&/drive\.google\.com/i.test(s))return "https://drive.google.com/thumbnail?id="+m[1]+"&sz=w400";
+  return s;
+ }
+ if(/^[A-Za-z0-9_-]{20,}$/.test(s))return "https://drive.google.com/thumbnail?id="+s+"&sz=w400";
+ return "";
 }
-onAuthStateChanged(auth,async user=>{
- content.hidden=true;
- if(!user){deny();return;}
- try{await verify(user);}catch(e){deny();}
-});
+function setStatus(t){$("status").textContent=t;}
+async function api(action,args){const user=auth.currentUser;if(!user)throw Error("Admin Google account দিয়ে Login করুন।");const token=await user.getIdToken(true);const r=await fetch(CENTRAL_ADMIN_API_URL,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({action,args:[token,...args]})});const p=await r.json();if(!r.ok||!p.ok)throw Error(p.message||"সার্ভার অনুরোধ ব্যর্থ হয়েছে।");return p.data;}
+function cardMarkup(row,index){
+ const name=val(row,aliases.name)||"নাম পাওয়া যায়নি",id=val(row,aliases.id)||"ID নেই",mobile=val(row,aliases.mobile),address=val(row,aliases.address),district=val(row,aliases.district),block=val(row,aliases.block),photo=photoUrl(row.__photo||val(row,aliases.photo)),join=val(row,aliases.join);
+ const photoHtml=photo?'<img class="photo" src="'+esc(photo)+'" alt="সদস্যের ছবি" onerror="this.style.visibility=\'hidden\'">':'<div class="photo" style="display:grid;place-items:center;font-size:8px;color:#777">ছবি নেই</div>';
+ const identity=esc(id);
+ return '<article class="member" data-index="'+index+'"><div class="member-head screen-only"><input type="checkbox" class="pick" data-index="'+index+'" '+(selected.has(index)?"checked":"")+'><strong>'+esc(name)+'</strong><small>'+identity+'</small></div><div class="card-preview front"><div class="card-brand"><img src="trust-logo.webp" alt=""><b>পশ্চিমবঙ্গ রাজ্য সনাতন ব্রাহ্মণ ট্রাস্ট<br>সদস্য পরিচয়পত্র</b></div><div class="card-body">'+photoHtml+'<div class="card-info"><div class="card-name">'+esc(name)+'</div><div class="card-id">Member ID: '+identity+'</div><div>মোবাইল: '+esc(mobile||"—")+'</div><div>ঠিকানা: '+esc(address||"—")+'</div><div>ব্লক / জেলা: '+esc([block,district].filter(Boolean).join(" / ")||"—")+'</div></div></div></div><div class="card-preview backside"><img src="trust-logo.webp" alt=""><h4>পশ্চিমবঙ্গ রাজ্য সনাতন ব্রাহ্মণ ট্রাস্ট</h4><p>এই পরিচয়পত্র ট্রাস্টের সম্পত্তি। প্রয়োজনে পরিচয় যাচাইয়ের জন্য ট্রাস্টের সঙ্গে যোগাযোগ করুন।</p><p>সদস্য: '+esc(name)+' · '+identity+'</p><div class="signline">অনুমোদিত স্বাক্ষর</div></div></article>';
+}
+function render(){
+ const q=$("search").value.trim().toLowerCase();const host=$("records");host.innerHTML="";
+ const filtered=all.map((row,index)=>({row,index})).filter(({row})=>!q||Object.values(row).some(v=>String(v||"").toLowerCase().includes(q)));
+ filtered.forEach(({row,index})=>{host.insertAdjacentHTML("beforeend",cardMarkup(row,index));});
+ host.querySelectorAll(".pick").forEach(cb=>cb.addEventListener("change",()=>{const i=Number(cb.dataset.index);cb.checked?selected.add(i):selected.delete(i);updateButtons();}));
+ setStatus(all.length?("Sheet থেকে "+all.length+" জন সদস্যের তথ্য পাওয়া গেছে। "+selected.size+"টি নির্বাচিত।"):"কোনো সদস্যের তথ্য পাওয়া যায়নি।");
+ updateButtons();
+}
+function updateButtons(){const count=selected.size;$("print-selected").disabled=!count;$("print-all").disabled=!all.length;$("select-all").disabled=!all.length;$("select-all").textContent=count===all.length?"নির্বাচন বাতিল":"সব নির্বাচন";}
+async function load(){if(!allowed)return;setStatus("সদস্যদের Google Sheet থেকে তথ্য আনা হচ্ছে…");$("reload").disabled=true;try{const data=await api("listMemberCardRecords",[]);all=(data.records||[]);selected=new Set();render();}catch(e){setStatus("তথ্য লোড হয়নি: "+e.message);}finally{$("reload").disabled=false;}}
+$("reload").addEventListener("click",load);$("search").addEventListener("input",render);
+$("select-all").addEventListener("click",()=>{if(selected.size===all.length)selected.clear();else all.forEach((_,i)=>selected.add(i));render();});
+$("print-selected").addEventListener("click",()=>{document.querySelectorAll(".member").forEach(el=>{const i=Number(el.dataset.index);el.classList.toggle("hidden",!selected.has(i));});window.print();document.querySelectorAll(".member").forEach(el=>el.classList.remove("hidden"));});
+$("print-all").addEventListener("click",()=>{selected=new Set(all.map((_,i)=>i));render();window.print();});
+onAuthStateChanged(auth,async user=>{if(!user){setStatus("No Access — Admin Google account দিয়ে Login করা নেই।");return;}try{const data=await api("listMemberCardRecords",[]);allowed=true;all=data.records||[];render();}catch(e){setStatus("No Access / Backend setup বাকি: "+e.message);}});
 </script>
-</body>
-</html>
+</body></html>
