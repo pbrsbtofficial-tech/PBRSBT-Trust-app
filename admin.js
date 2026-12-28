@@ -31,9 +31,9 @@ onAuthStateChanged(auth,async(user)=>{
     const mine=await api("getMyAdminContext",[]);
     roleLabel.textContent=mine.role;dashboard.classList.remove("admin-hidden");
     showMessage("Server-side Admin যাচাই সফল।");
-    if(mine.role==="PRIMARY_ADMIN"){loadSubAdmins();}
-    else $("member-id-tools")?.closest("section")?.classList.toggle("admin-hidden",!mine.permissions.includes("members.view"));
+    if(mine.role==="PRIMARY_ADMIN") loadSubAdmins();
     else $("subadmin-manager")?.classList.add("admin-hidden");
+    $("member-id-tools")?.closest("section")?.classList.toggle("admin-hidden", mine.role!=="PRIMARY_ADMIN" && !mine.permissions.includes("members.view"));
     if(mine.role==="PRIMARY_ADMIN"||mine.permissions.includes("announcements.manage"))loadAnnouncements();
     else $("announcement-publish")?.closest(".admin-card")?.classList.add("admin-hidden");
     if(mine.role==="PRIMARY_ADMIN"||mine.permissions.includes("quiz.view"))loadQuizManagement();
