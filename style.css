@@ -360,3 +360,10 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid #d5a9
  .auth-wrap,.wrap,.home-wrap,.home-grid .service .emoji{animation:none!important}
  *,*::before,*::after{scroll-behavior:auto!important;transition:none!important}
 }
+
+
+/* Login page inline-style override: keep the premium theme consistent */
+.auth-wrap .auth-panel{background:linear-gradient(145deg,#fff 0%,#fbf9ff 54%,#f2f7ff 100%)!important;border:1px solid #e4d9f2!important;border-radius:22px!important;box-shadow:0 16px 42px #35205b18!important}
+.auth-wrap .auth-panel button{background:linear-gradient(110deg,#5632a8,#2869c7 55%,#087f8c)!important;color:#fff!important;border:0!important;border-radius:13px!important;box-shadow:0 9px 20px #5632a82b!important}
+.auth-wrap .auth-panel button.secondary{background:linear-gradient(110deg,#fff,#f1edff)!important;color:#5632a8!important;border:1px solid #d8c9f2!important}
+.auth-wrap .auth-panel input{border:1px solid #d8d4e8!important;border-radius:13px!important;background:#fff!important}
