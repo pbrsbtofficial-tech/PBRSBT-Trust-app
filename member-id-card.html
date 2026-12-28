@@ -110,7 +110,7 @@ $("select-all").addEventListener("click",()=>{if(selected.size===all.length)sele
 function csvText(rows){
  const headers=Array.from(new Set(rows.flatMap(r=>Object.keys(r).filter(k=>!k.startsWith("__")))));
  const q=v=>'"'+String(v??"").replace(/"/g,'""')+'"';
- return "\\uFEFF"+[headers.map(q).join(","),...rows.map(r=>headers.map(h=>q(r[h]||"")).join(","))].join("\\r\\n");
+ return "\uFEFF"+[headers.map(q).join(","),...rows.map(r=>headers.map(h=>q(r[h]||"")).join(","))].join("\r\n");
 }
 function downloadBlob(blob,name){const url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1500);}
 function fileStem(row,i){return (val(row,aliases.id)||("member-"+(i+1))).replace(/[^A-Za-z0-9_-]/g,"_");}
