@@ -25,7 +25,11 @@ async function api(action, args) {
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ action, args })
   });
-  const payload = await response.json();
+  const raw = await response.text(); let payload;
+  try { payload = JSON.parse(raw); } catch (_) {
+    const hint = raw.trim().startsWith("<") ? "সার্ভার JSON-এর বদলে HTML পাঠিয়েছে। Worker-এর GAS_URL-এ সঠিক Apps Script /exec URL এবং Web App access পরীক্ষা করুন।" : "সার্ভার থেকে বৈধ JSON পাওয়া যায়নি।";
+    throw new Error(hint + " (HTTP " + response.status + ")");
+  }
   if (!response.ok || !payload.ok) throw new Error(payload.message || "সার্ভার অনুরোধ ব্যর্থ হয়েছে।");
   return payload.data;
 }
@@ -34,8 +38,7 @@ async function checkApproval(user) {
   return api("getMemberAccessStatus", [token]);
 }
 
-$("google-login").addEventListener("click", async () => {
-  const button = $("google-login");
+async function googleContinue(button) {
   setBusy(button, true, "Google account যাচাই হচ্ছে…");
   try {
     const credential = await signInWithPopup(auth, googleProvider);
@@ -56,7 +59,9 @@ $("google-login").addEventListener("click", async () => {
   } finally {
     setBusy(button, false, "Google দিয়ে Login / Continue");
   }
-});
+}
+$("google-login").addEventListener("click", () => googleContinue($("google-login")));
+$("google-existing").addEventListener("click", () => googleContinue($("google-existing")));
 
 $("verify-mobile").addEventListener("click", async () => {
   const button = $("verify-mobile");
@@ -100,8 +105,7 @@ $("create-password").addEventListener("click", async () => {
     } else {
       await linkWithCredential(currentUser, credential);
     }
-    say("Password তৈরি হয়েছে। আপনার সদস্য অ্যাকাউন্ট সক্রিয়। Home Page-এ নেওয়া হচ্ছে…");
-    location.replace("member-home.html");
+    say("Password তৈরি হয়েছে। আপনার আবেদন Admin অনুমোদনের অপেক্ষায় আছে। অনুমোদন হলে একই Google/Email দিয়ে Login করে সদস্য Home Page-এ প্রবেশ করতে পারবেন।");
   } catch (error) {
     const friendly = {
       "auth/credential-already-in-use": "এই Email/Password অন্য Firebase account-এর সঙ্গে যুক্ত আছে। Admin-এর সাহায্য নিন।",
