@@ -35,6 +35,7 @@ onAuthStateChanged(auth,async(user)=>{
     showMessage("Server-side Admin যাচাই সফল।");
     loadAnnouncements();
     loadQuizManagement();
+    loadMemberAccessManager();
   }catch(e){
     // Keep the login/logout controls visible so the user can switch to the Primary Admin account.
     dashboard.classList.add("admin-hidden");
@@ -155,3 +156,41 @@ async function loadQuizManagement(){
 }
 $("quiz-refresh")?.addEventListener("click",loadQuizManagement);
 $("quiz-filter")?.addEventListener("change",loadQuizManagement);
+
+const MEMBER_MODULES=[
+ ["id-card","ডিজিটাল সদস্য পরিচয়পত্র"],["notice","নোটিশ ও ঘোষণা বোর্ড"],
+ ["event","অনুষ্ঠান ও সভায় অংশগ্রহণ"],["program","কর্মসূচির ছবি ও বিবরণ জমা"],
+ ["grievance","অভিযোগ ও অনিয়ম জানান"]
+];
+async function loadMemberAccessManager(){
+ const host=$("member-access-list"),msg=$("member-access-message");
+ if(!host)return;host.textContent="সদস্য তালিকা লোড হচ্ছে…";
+ try{
+  const members=await api("listMemberAccounts",[]);host.replaceChildren();
+  if(!members.length){host.textContent="এখনও কোনো সক্রিয় সদস্য অ্যাকাউন্ট নেই।";return;}
+  members.forEach(member=>{
+   const card=document.createElement("article");card.className="admin-card";
+   const heading=document.createElement("h4");heading.textContent=member.email+" · "+member.mobile;
+   const note=document.createElement("p");note.className="admin-muted";note.textContent="টিক দেওয়া অপশনগুলি সদস্যের Home Page-এ দেখা যাবে।";
+   const controls=document.createElement("div");controls.className="admin-row";
+   MEMBER_MODULES.forEach(([key,label])=>{
+    const wrap=document.createElement("label");wrap.style.display="flex";wrap.style.alignItems="center";wrap.style.gap="8px";
+    const input=document.createElement("input");input.type="checkbox";input.value=key;input.checked=(member.permissions||[]).includes(key);
+    const span=document.createElement("span");span.textContent=label;wrap.append(input,span);controls.appendChild(wrap);
+   });
+   const save=document.createElement("button");save.type="button";save.className="admin-btn";save.textContent="Permission সংরক্ষণ";
+   save.addEventListener("click",async()=>{
+    save.disabled=true;msg.textContent="Permission সংরক্ষণ হচ্ছে…";
+    try{
+     const selected=[...controls.querySelectorAll('input[type="checkbox"]:checked')].map(x=>x.value);
+     await api("setMemberPermissions",[member.uid,selected]);
+     member.permissions=selected;msg.textContent=member.email+"-এর Permission সংরক্ষিত হয়েছে।";
+    }catch(e){msg.textContent=e.message||"Permission সংরক্ষণ হয়নি।";}
+    finally{save.disabled=false;}
+   });
+   card.append(heading,note,controls,save);host.appendChild(card);
+  });
+  msg.textContent=members.length+"টি সক্রিয় সদস্য অ্যাকাউন্ট পাওয়া গেছে।";
+ }catch(e){host.textContent=e.message||"সদস্য তালিকা লোড হয়নি।";}
+}
+$("member-access-refresh")?.addEventListener("click",loadMemberAccessManager);
