@@ -7,147 +7,137 @@
 <title>Central Admin — পশ্চিমবঙ্গ রাজ্য সনাতন ব্রাহ্মণ ট্রাস্ট</title>
 <link rel="stylesheet" href="style.css">
 <style>
-:root{color-scheme:light;--navy:#681c2b;--blue:#76202b;--teal:#b78d47;--ink:#263244;--muted:#667085;--line:#eadfce;--soft:#fbf4e8}
-.admin-shell{max-width:1240px;margin:24px auto;padding:0 16px 40px}.hero{background:radial-gradient(circle at 12% 5%,#ffffff20,transparent 28%),linear-gradient(125deg,#421725,#702535 54%,#985331)!important;border-bottom:3px solid #d7b36a}.admin-card{border:1px solid var(--line);border-radius:18px;box-shadow:0 8px 28px #142b4a0b}.admin-stat{color:var(--navy);font-size:2rem}.admin-btn{background:var(--blue);border-radius:10px;font-weight:650}.admin-btn.secondary{background:var(--navy)}.admin-muted{color:var(--muted)}.admin-section-title{color:var(--navy)}.admin-grid .admin-card{margin:0}.admin-table{width:100%;border-collapse:collapse;font-size:.94rem}.admin-table th,.admin-table td{padding:11px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}.admin-table th{color:var(--navy);background:var(--soft)}.admin-field{padding:11px;border:1px solid #ccd8e5;border-radius:10px;font:inherit;width:100%;box-sizing:border-box}.admin-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px}.admin-stat-label{font-size:.9rem;color:var(--muted)}.admin-status{color:var(--ink)}.admin-alert{border-left-color:var(--teal);background:#ecfbf8}
+:root{color-scheme:light;--navy:#681c2b;--blue:#76202b;--gold:#b78d47;--ink:#263244;--muted:#667085;--line:#eadfce;--soft:#fbf4e8}
+.admin-shell{max-width:1240px;margin:24px auto;padding:0 16px 40px}
+.hero{background:radial-gradient(circle at 12% 5%,#ffffff20,transparent 28%),linear-gradient(125deg,#421725,#702535 54%,#985331)!important;border-bottom:3px solid #d7b36a}
+.admin-card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:18px;margin:16px 0;box-shadow:0 4px 16px rgba(60,30,10,.05)}
 .admin-top{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}
-.admin-card{background:#fff;border:1px solid #e7d9cc;border-radius:14px;padding:18px;margin:16px 0;box-shadow:0 4px 16px rgba(60,30,10,.05)}
 .admin-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}
 .admin-stat{font-size:1.5rem;font-weight:700;margin:8px 0;color:#7b1d1d}
-.admin-muted{color:#666;line-height:1.6}
-.admin-btn{border:0;border-radius:8px;padding:11px 16px;background:#7b1d1d;color:#fff;font:inherit;cursor:pointer}
+.admin-stat-label,.admin-muted{color:var(--muted);font-size:.92rem;line-height:1.6}
+.admin-btn{border:0;border-radius:9px;padding:11px 16px;background:var(--blue);color:#fff;font:inherit;font-weight:650;cursor:pointer}
 .admin-btn.secondary{background:#5c514b}
 .admin-btn:disabled{opacity:.55;cursor:not-allowed}
-.admin-alert{border-left:4px solid #b7791f;background:#fff8e8;padding:12px 14px;border-radius:8px;line-height:1.6}
-.admin-status{overflow-wrap:anywhere}
+.admin-field{padding:11px;border:1px solid #ccd8e5;border-radius:10px;font:inherit;width:100%;box-sizing:border-box}
+.admin-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px}
+.admin-table{width:100%;border-collapse:collapse;font-size:.94rem}
+.admin-table th,.admin-table td{padding:11px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+.admin-table th{color:var(--navy);background:var(--soft)}
+.admin-status{color:var(--ink);overflow-wrap:anywhere}
+.admin-alert{border-left:4px solid var(--gold);background:#fff8e8;padding:12px 14px;border-radius:8px;line-height:1.6}
 .admin-hidden{display:none!important}
 .admin-pill{display:inline-block;padding:4px 9px;border-radius:999px;background:#f1eee9;color:#51463f;font-size:.85rem}
-.admin-section-title{margin-top:0}
+.admin-section-title{margin-top:0;color:var(--navy)}
 .admin-footer{font-size:.9rem;color:#666;margin-top:24px}
+.admin-section-nav{margin:18px 0 24px}
+.admin-nav-card{width:100%;text-align:left;font:inherit;font-weight:650;color:#681c2b;cursor:pointer;transition:transform .2s,box-shadow .2s}
+.admin-nav-card:hover{transform:translateY(-3px);box-shadow:0 12px 28px #681c2b20}
+.admin-panel-focus{animation:adminPanelPulse .65s ease}
+@keyframes adminPanelPulse{0%{transform:translateY(12px);opacity:.65}100%{transform:translateY(0);opacity:1}}
+.member-bulk-panel{border:2px solid var(--gold);background:#fffaf1}
+@media(max-width:600px){.admin-shell{padding-left:10px;padding-right:10px}.admin-card{padding:14px}}
 </style>
 </head>
 <body>
-<header class="hero"><div class="trust-brandbar"><img src="trust-logo.webp" alt="পশ্চিমবঙ্গ রাজ্য সনাতন ব্রাহ্মণ ট্রাস্টের লোগো"><div class="trust-brandcopy"><strong>পশ্চিমবঙ্গ রাজ্য সনাতন ব্রাহ্মণ ট্রাস্ট</strong><span>সেবা • সংস্কৃতি • ঐক্য</span></div></div>
-  <h1>Central Admin</h1>
-  <p>কেন্দ্রীয় প্রশাসনিক ড্যাশবোর্ড</p>
+<header class="hero">
+ <div class="trust-brandbar"><img src="trust-logo.webp" alt="পশ্চিমবঙ্গ রাজ্য সনাতন ব্রাহ্মণ ট্রাস্টের লোগো"><div class="trust-brandcopy"><strong>পশ্চিমবঙ্গ রাজ্য সনাতন ব্রাহ্মণ ট্রাস্ট</strong><span>সেবা • সংস্কৃতি • ঐক্য</span></div></div>
+ <h1>Central Admin</h1><p>কেন্দ্রীয় প্রশাসনিক ড্যাশবোর্ড</p>
 </header>
 <main class="admin-shell">
-  <section class="admin-card">
-    <div class="admin-top">
-      <div>
-        <h2 class="admin-section-title">নিরাপদ Admin প্রবেশ</h2>
-        <p class="admin-muted">অনুমোদিত Primary Admin Google Account দিয়ে প্রবেশ করুন।</p>
-      </div>
-      <span class="admin-pill" id="connection-pill">Backend সংযোগ হয়নি</span>
-    </div>
-    <p id="account-status" class="admin-status" aria-live="polite">Firebase Auth যাচাই হচ্ছে…</p>
-    <button id="login" class="admin-btn" type="button">Google দিয়ে লগইন</button>
-    <button id="logout" class="admin-btn secondary admin-hidden" type="button">লগআউট</button>
-    <p id="message" class="admin-status" role="status" aria-live="polite"></p>
+ <section class="admin-card">
+  <div class="admin-top"><div><h2 class="admin-section-title">নিরাপদ Admin প্রবেশ</h2><p class="admin-muted">অনুমোদিত Primary Admin Google Account দিয়ে প্রবেশ করুন।</p></div><span class="admin-pill" id="connection-pill">Backend সংযোগ যাচাই হবে</span></div>
+  <p id="account-status" class="admin-status" aria-live="polite">Firebase Auth যাচাই হচ্ছে…</p>
+  <button id="login" class="admin-btn" type="button">Google দিয়ে লগইন</button>
+  <button id="logout" class="admin-btn secondary admin-hidden" type="button">লগআউট</button>
+  <p id="message" class="admin-status" role="status" aria-live="polite"></p>
+ </section>
+ <section id="dashboard" class="admin-hidden" aria-labelledby="dashboard-title">
+  <div class="admin-top"><h2 id="dashboard-title">Central Dashboard</h2><span id="role-label" class="admin-pill">Role যাচাই বাকি</span></div>
+
+  <section class="admin-card" aria-labelledby="member-id-tools">
+   <h3 id="member-id-tools">🪪 সদস্য ID Card</h3>
+   <p class="admin-muted">সদস্যদের ID Card তৈরি ও প্রিন্ট করার অপশনটি কেবল Admin Dashboard-এ থাকবে।</p>
+   <a class="admin-btn" href="member-id-card.html?v=20261228" style="display:inline-block;text-decoration:none">Member ID Card Generator খুলুন</a>
   </section>
 
-  <section id="dashboard" class="admin-hidden" aria-labelledby="dashboard-title">
-    <div class="admin-top">
-      <h2 id="dashboard-title">Central Dashboard</h2>
-      <span id="role-label" class="admin-pill">Role যাচাই বাকি</span>
-    </div>
-    <section class="admin-card" aria-labelledby="member-id-tools">
-      <h3 id="member-id-tools">🪪 সদস্য ID Card</h3>
-      <p class="admin-muted">সদস্যদের ID Card তৈরি ও প্রিন্ট করার অপশনটি কেবল Admin Dashboard-এ থাকবে।</p>
-      <a class="admin-btn" href="member-id-card.html?v=20261228" style="display:inline-block;text-decoration:none">Member ID Card Generator খুলুন</a>
-    </section>
-    <section class="admin-card" id="member-access-manager">
-      <h3>👥 সদস্যদের App Access / Permission</h3>
-      <p class="admin-muted">সক্রিয় সদস্য বেছে নিয়ে যে পরিষেবাগুলি অনুমতি দেবেন, সেগুলিই তাঁর Member Home Page-এ দেখা যাবে। সাধারণ ওয়েবসাইটের Public অপশন সবসময় সবার জন্য থাকবে।</p>
-      <button id="member-access-refresh" class="admin-btn" type="button">সদস্য তালিকা Refresh</button>
-      <div id="member-access-list" class="admin-status" aria-live="polite">সদস্য তালিকা লোড করুন।</div>
-      <p id="member-access-message" class="admin-status" aria-live="polite"></p>
-    </section>
-    <div class="admin-alert">
-      <strong>নিরাপত্তা:</strong> এই ড্যাশবোর্ডে প্রবেশের আগে সার্ভার Firebase পরিচয় ও Admin অনুমতি যাচাই করে। সদস্যরা Google Login করে মোবাইল নম্বর মিলিয়ে স্বয়ংক্রিয়ভাবে অ্যাকাউন্ট চালু করতে পারবেন। অন্যান্য হিসাব, শিক্ষা ও রিপোর্ট মডিউল এই Central Admin API-তে এখনও যুক্ত নয়।
-    </div>
-    <div class="admin-grid">
-      <article class="admin-card">
-        <h3>সদস্য আবেদন</h3>
-        <div class="admin-stat">—</div>
-        <p class="admin-muted">Member Application API এখনো সংযুক্ত নয়।</p>
-      </article>
-      <article class="admin-card">
-        <h3>Digital ID</h3>
-        <div class="admin-stat">—</div>
-        <p class="admin-muted">Digital ID API এখনো সংযুক্ত নয়।</p>
-      </article>
-      <article class="admin-card">
-        <h3>শিক্ষার আলো</h3>
-        <div class="admin-stat">—</div>
-        <p class="admin-muted">Education backend-এর live data এখানে আসেনি।</p>
-      </article>
-      <article class="admin-card">
-        <h3>দান ও হিসাব</h3>
-        <div class="admin-stat">—</div>
-        <p class="admin-muted">Donation / Accounts API এখনো সংযুক্ত নয়।</p>
-      </article>
-    </div>
-    <section class="admin-card"><h3>📢 Member Announcement</h3><p class="admin-muted">Publish করলে অনুমোদিত সদস্যদের অ্যাপে Announcement Popup দেখাবে।</p>
-<label>ঘোষণার শিরোনাম<input id="announcement-title" class="admin-field" maxlength="120" placeholder="যেমন: বার্ষিক সভার বিজ্ঞপ্তি"></label>
-<label style="display:block;margin-top:12px">ঘোষণার বিস্তারিত<textarea id="announcement-body" class="admin-field" rows="4" maxlength="2000" placeholder="ঘোষণার সম্পূর্ণ তথ্য লিখুন…"></textarea></label>
-<button id="announcement-publish" class="admin-btn" type="button" style="margin-top:12px">ঘোষণা Publish করুন</button><p id="announcement-message" class="admin-status" aria-live="polite"></p><div id="announcement-list" aria-live="polite"></div></section><h3>Admin ও Permission</h3>
-      <p class="admin-muted">Primary Admin Gmail দিয়ে Sub-Admin যোগ করবেন এবং প্রতিটি কাজের Access আলাদাভাবে দেবেন বা তুলে নেবেন।</p>
-      <div id="subadmin-manager">
-        <label>Sub-Admin Gmail<input id="subadmin-email" class="admin-field" type="email" placeholder="name@gmail.com"></label>
-        <p><strong>অনুমতি নির্বাচন করুন</strong></p><div id="subadmin-new-permissions" class="admin-row"></div>
-        <button id="subadmin-create" class="admin-btn" type="button">Sub-Admin তৈরি করুন</button>
-        <p id="subadmin-message" aria-live="polite"></p>
-        <h4>বর্তমান Sub-Admin</h4><button id="subadmin-refresh" class="admin-btn secondary" type="button">Refresh</button>
-        <div id="subadmin-list" aria-live="polite">তালিকা লোড করুন।</div>
-      </div>
-    <section class="admin-card">
-      <h3>🛡️ অভিযোগ ও অনিয়ম (Grievance)</h3>
-      <p class="admin-muted">সদস্যদের জমা দেওয়া অভিযোগ কেবল অনুমোদিত Admin দেখতে ও পর্যালোচনা করতে পারবেন।</p>
-      <button id="grievance-refresh" class="admin-btn" type="button">অভিযোগের তালিকা Refresh</button>
-      <div id="grievance-list" aria-live="polite">তালিকা লোড করুন।</div>
-    </section>
-    <section class="admin-card">
-      
-    <section class="admin-card" id="quiz-management">
-      <h3>🏆 Quiz Management — কুইজ আবেদন ও পেমেন্ট</h3>
-      <p class="admin-muted">শুধু অনুমোদিত Admin আবেদনকারীর তথ্য ও UTR দেখতে পারবেন। UTR যাচাই করে পেমেন্ট অনুমোদন বা বাতিল করুন।</p>
-      <div class="admin-grid">
-        <article class="admin-card"><div class="admin-stat" id="quiz-total">—</div><div class="admin-stat-label">মোট আবেদন</div></article>
-        <article class="admin-card"><div class="admin-stat" id="quiz-pending">—</div><div class="admin-stat-label">পেমেন্ট যাচাই অপেক্ষমাণ</div></article>
-        <article class="admin-card"><div class="admin-stat" id="quiz-approved">—</div><div class="admin-stat-label">পেমেন্ট অনুমোদিত</div></article>
-        <article class="admin-card"><div class="admin-stat" id="quiz-unpaid">—</div><div class="admin-stat-label">পেমেন্ট বাকি</div></article>
-        <article class="admin-card"><div class="admin-stat" id="quiz-rejected">—</div><div class="admin-stat-label">পেমেন্ট বাতিল</div></article>
-      </div>
-      <div class="admin-row">
-        <label>আবেদনের অবস্থা<select id="quiz-filter" class="admin-field">
-          <option value="ALL">সব আবেদন</option><option value="অপেক্ষমাণ">যাচাই অপেক্ষমাণ</option>
-          <option value="যাচাই হয়েছে">অনুমোদিত পেমেন্ট</option><option value="পেমেন্ট বাকি">পেমেন্ট বাকি</option><option value="বাতিল">বাতিল</option>
-        </select></label>
-        <div style="align-self:end"><button id="quiz-refresh" class="admin-btn" type="button">Quiz Data Refresh</button></div>
-      </div>
-      <h4>জেলা অনুযায়ী আবেদন</h4><div id="quiz-districts" class="admin-status">লোড করুন।</div>
-      <h4>আবেদনকারীদের তালিকা</h4><div id="quiz-applications" class="admin-status">লোড করুন।</div>
-      <p id="quiz-message" class="admin-status" aria-live="polite"></p>
-    </section>
-    <section class="admin-card">
-      <h3>নিরাপত্তা ও Audit Log</h3>
-      <p class="admin-muted">Admin role ও কার্যকলাপের Audit Log সার্ভারে সংরক্ষিত হয়।</p>
-    </section>
+  <section class="admin-card" id="member-access-manager">
+   <h3>👥 সদস্যদের App Access / Permission</h3>
+   <p class="admin-muted">একজন সদস্যকে আলাদা করে অথবা একসঙ্গে একাধিক সক্রিয় সদস্যকে নির্দিষ্ট পরিষেবার Access দিতে পারবেন। Public Website-এর অপশন সবার জন্য আগের মতোই থাকবে।</p>
+   <button id="member-access-refresh" class="admin-btn" type="button">সদস্য তালিকা Refresh</button>
+   <div id="member-access-list" class="admin-status" aria-live="polite">সদস্য তালিকা লোড করুন।</div>
+   <p id="member-access-message" class="admin-status" aria-live="polite"></p>
   </section>
-  <p class="admin-footer"><a href="index.html">← মূল ওয়েবসাইটে ফিরুন</a> · সদস্য অ্যাকাউন্ট স্বয়ংক্রিয়ভাবে সক্রিয় হয়; Admin access সার্ভার দ্বারা যাচাই করা হয়।</p>
+
+  <section class="admin-card" id="announcement-manager">
+   <h3>📢 Member Announcement</h3><p class="admin-muted">Publish করলে অনুমোদিত সদস্যদের অ্যাপে Announcement Popup দেখাবে।</p>
+   <label>ঘোষণার শিরোনাম<input id="announcement-title" class="admin-field" maxlength="120" placeholder="যেমন: বার্ষিক সভার বিজ্ঞপ্তি"></label>
+   <label style="display:block;margin-top:12px">ঘোষণার বিস্তারিত<textarea id="announcement-body" class="admin-field" rows="4" maxlength="2000" placeholder="ঘোষণার সম্পূর্ণ তথ্য লিখুন…"></textarea></label>
+   <button id="announcement-publish" class="admin-btn" type="button" style="margin-top:12px">ঘোষণা Publish করুন</button>
+   <p id="announcement-message" class="admin-status" aria-live="polite"></p><div id="announcement-list" aria-live="polite"></div>
+  </section>
+
+  <section class="admin-card" id="subadmin-manager">
+   <h3>🔐 Admin ও Permission / Sub-Admin</h3>
+   <p class="admin-muted">Primary Admin Gmail দিয়ে Sub-Admin যোগ করবেন এবং প্রতিটি কাজের Access আলাদাভাবে দেবেন বা তুলে নেবেন।</p>
+   <label>Sub-Admin Gmail<input id="subadmin-email" class="admin-field" type="email" placeholder="name@gmail.com"></label>
+   <p><strong>অনুমতি নির্বাচন করুন</strong></p><div id="subadmin-new-permissions" class="admin-row"></div>
+   <button id="subadmin-create" class="admin-btn" type="button">Sub-Admin তৈরি করুন</button>
+   <p id="subadmin-message" aria-live="polite"></p>
+   <h4>বর্তমান Sub-Admin</h4><button id="subadmin-refresh" class="admin-btn secondary" type="button">Refresh</button>
+   <div id="subadmin-list" aria-live="polite">তালিকা লোড করুন।</div>
+  </section>
+
+  <section class="admin-card" id="grievance-manager">
+   <h3>🛡️ অভিযোগ ও অনিয়ম (Grievance)</h3>
+   <p class="admin-muted">সদস্যদের জমা দেওয়া অভিযোগ কেবল অনুমোদিত Admin দেখতে ও পর্যালোচনা করতে পারবেন।</p>
+   <button id="grievance-refresh" class="admin-btn" type="button">অভিযোগের তালিকা Refresh</button>
+   <div id="grievance-list" aria-live="polite">তালিকা লোড করুন।</div>
+  </section>
+
+  <section class="admin-card" id="quiz-management">
+   <h3>🏆 Quiz Management — কুইজ আবেদন ও পেমেন্ট</h3>
+   <p class="admin-muted">শুধু অনুমোদিত Admin আবেদনকারীর তথ্য ও UTR দেখতে পারবেন। UTR যাচাই করে পেমেন্ট অনুমোদন বা বাতিল করুন।</p>
+   <div class="admin-grid">
+    <article class="admin-card"><div class="admin-stat" id="quiz-total">—</div><div class="admin-stat-label">মোট আবেদন</div></article>
+    <article class="admin-card"><div class="admin-stat" id="quiz-pending">—</div><div class="admin-stat-label">পেমেন্ট যাচাই অপেক্ষমাণ</div></article>
+    <article class="admin-card"><div class="admin-stat" id="quiz-approved">—</div><div class="admin-stat-label">পেমেন্ট অনুমোদিত</div></article>
+    <article class="admin-card"><div class="admin-stat" id="quiz-unpaid">—</div><div class="admin-stat-label">পেমেন্ট বাকি</div></article>
+    <article class="admin-card"><div class="admin-stat" id="quiz-rejected">—</div><div class="admin-stat-label">পেমেন্ট বাতিল</div></article>
+   </div>
+   <div class="admin-row">
+    <label>আবেদনের অবস্থা<select id="quiz-filter" class="admin-field">
+     <option value="ALL">সব আবেদন</option><option value="অপেক্ষমাণ">যাচাই অপেক্ষমাণ</option><option value="যাচাই হয়েছে">অনুমোদিত পেমেন্ট</option><option value="পেমেন্ট বাকি">পেমেন্ট বাকি</option><option value="বাতিল">বাতিল</option>
+    </select></label>
+    <div style="align-self:end"><button id="quiz-refresh" class="admin-btn" type="button">Quiz Data Refresh</button></div>
+   </div>
+   <h4>জেলা অনুযায়ী আবেদন</h4><div id="quiz-districts" class="admin-status">লোড করুন।</div>
+   <h4>আবেদনকারীদের তালিকা</h4><div id="quiz-applications" class="admin-status">লোড করুন।</div>
+   <p id="quiz-message" class="admin-status" aria-live="polite"></p>
+  </section>
+
+  <section class="admin-card" id="audit-manager">
+   <h3>🧾 নিরাপত্তা ও Audit Log</h3>
+   <p class="admin-muted">Admin role ও কার্যকলাপের Audit Log সার্ভারে সংরক্ষিত হয়।</p>
+  </section>
+
+  <div class="admin-alert"><strong>নিরাপত্তা:</strong> এই ড্যাশবোর্ডে প্রবেশের আগে সার্ভার Firebase পরিচয় ও Admin অনুমতি যাচাই করে। সদস্যদের Public Website অপশন এই Permission ব্যবস্থার বাইরে থাকবে।</div>
+  <div class="admin-grid">
+   <article class="admin-card"><h3>সদস্য আবেদন</h3><div class="admin-stat">—</div><p class="admin-muted">Member Application API সংযুক্ত হলে এখানে live data আসবে।</p></article>
+   <article class="admin-card"><h3>Digital ID</h3><div class="admin-stat">—</div><p class="admin-muted">Digital ID রিপোর্ট API সংযুক্ত হলে এখানে live data আসবে।</p></article>
+   <article class="admin-card"><h3>শিক্ষার আলো</h3><div class="admin-stat">—</div><p class="admin-muted">Education backend-এর live data এখানে আসেনি।</p></article>
+   <article class="admin-card"><h3>দান ও হিসাব</h3><div class="admin-stat">—</div><p class="admin-muted">Donation / Accounts API সংযুক্ত হলে এখানে live data আসবে।</p></article>
+  </div>
+ </section>
+ <p class="admin-footer"><a href="index.html">← মূল ওয়েবসাইটে ফিরুন</a> · সদস্য অ্যাকাউন্ট ও Admin access সার্ভার দ্বারা যাচাই করা হয়।</p>
 </main>
 <script type="module" src="admin.js"></script>
 <footer class="trust-copyright" role="contentinfo">
-  <p>© <span class="trust-copyright-year"></span> পশ্চিমবঙ্গ রাজ্য সনাতন ব্রাহ্মণ ট্রাস্ট। সর্বস্বত্ব সংরক্ষিত।</p>
-  <p class="trust-copyright-motto">সেবা • সংস্কৃতি • ঐক্য</p>
-  <p>এই ওয়েবসাইটের লেখা, ছবি, লোগো, ডিজাইন ও অন্যান্য বিষয়বস্তু ট্রাস্টের নিজস্ব সম্পত্তি। পূর্বানুমতি ছাড়া কোনও বিষয়বস্তু সম্পূর্ণ বা আংশিকভাবে অনুলিপি, পুনঃপ্রকাশ, বিতরণ বা বাণিজ্যিক কাজে ব্যবহার করা যাবে না।</p>
-  <p>পরিচালনা ও রক্ষণাবেক্ষণ: পশ্চিমবঙ্গ রাজ্য সনাতন ব্রাহ্মণ ট্রাস্ট।</p>
+ <p>© <span class="trust-copyright-year"></span> পশ্চিমবঙ্গ রাজ্য সনাতন ব্রাহ্মণ ট্রাস্ট। সর্বস্বত্ব সংরক্ষিত।</p>
+ <p class="trust-copyright-motto">সেবা • সংস্কৃতি • ঐক্য</p>
+ <p>এই ওয়েবসাইটের লেখা, ছবি, লোগো, ডিজাইন ও অন্যান্য বিষয়বস্তু ট্রাস্টের নিজস্ব সম্পত্তি। পূর্বানুমতি ছাড়া কোনও বিষয়বস্তু সম্পূর্ণ বা আংশিকভাবে অনুলিপি, পুনঃপ্রকাশ, বিতরণ বা বাণিজ্যিক কাজে ব্যবহার করা যাবে না।</p>
+ <p>পরিচালনা ও রক্ষণাবেক্ষণ: পশ্চিমবঙ্গ রাজ্য সনাতন ব্রাহ্মণ ট্রাস্ট।</p>
 </footer>
-<script>
-  document.querySelectorAll('.trust-copyright-year').forEach(function(node){
-    node.textContent = new Date().getFullYear();
-  });
-</script>
+<script>document.querySelectorAll('.trust-copyright-year').forEach(function(node){node.textContent=new Date().getFullYear();});</script>
 <script src="./pwa-update.js" defer></script>
 </body>
 </html>
