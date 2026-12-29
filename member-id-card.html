@@ -385,35 +385,31 @@ function downloadBlob(blob,name){const url=URL.createObjectURL(blob),a=document.
 function fileStem(row,i){return (val(row,aliases.id)||("member-"+(i+1))).replace(/[^A-Za-z0-9_-]/g,"_");}
 function imageFor(src){return new Promise(resolve=>{if(!src){resolve(null);return;}const im=new Image();im.onload=()=>resolve(im);im.onerror=()=>resolve(null);im.src=src;});}
 async function buildPsd(row,i){
- const W=1012,H=638,front=document.createElement("canvas"),back=document.createElement("canvas");front.width=back.width=W;front.height=back.height=H;
+ const W=638,H=1024,front=document.createElement("canvas"),back=document.createElement("canvas");front.width=back.width=W;front.height=back.height=H;
  const x=front.getContext("2d"),bx=back.getContext("2d");
- const palettes={green:["#f4fff9","#d6e9df","#155047","#c7a15b"],royal:["#fff9e9","#ead8ad","#684713","#9b762d"],maroon:["#fff8f5","#ecd7d8","#681c2b","#8c3342"],navy:["#123b7a","#071b3d","#fff","#8bb9f4"],blue:["#f5fcff","#b9e3fa","#07548c","#2586bd"],white:["#fff","#e8eef5","#24354c","#8b9db2"],purple:["#6c3297","#291342","#fff","#d7b2ef"],teal:["#eafffc","#b6e3dc","#075b62","#168e91"],orange:["#fff5e8","#f6c18a","#9e3b16","#d66b25"],black:["#454545","#141414","#fff","#d4bd83"]};
- const pal=palettes[design.theme]||palettes.green;
- const fill=(ctx)=>{const g=ctx.createLinearGradient(0,0,W,H);g.addColorStop(0,pal[0]);g.addColorStop(1,pal[1]);ctx.fillStyle=g;ctx.fillRect(0,0,W,H);ctx.strokeStyle=pal[3];ctx.lineWidth=10;ctx.strokeRect(5,5,W-10,H-10);};
- fill(x);bx.fillStyle=design.theme==="white"?"#eef3f8":pal[0];bx.fillRect(0,0,W,H);bx.strokeStyle=pal[3];bx.lineWidth=10;bx.strokeRect(5,5,W-10,H-10);
- const get=(key)=>design.layout[key]||defaultLayout[key],box=(key)=>{const p=get(key);return {x:p.x/100*W,y:p.y/100*H,w:p.w/100*W,h:p.h/100*H};};
+ const pal={green:"#087044",gold:"#ed8616",navy:"#132b4e",pale:"#e4f1eb",gray:"#5b6262"};
+ const box=(key)=>{const p=design.layout[key]||defaultLayout[key];return{x:p.x/100*W,y:p.y/100*H,w:p.w/100*W,h:p.h/100*H};};
  const hidden=(key)=>design.hiddenElements&&design.hiddenElements[key];
- const logo=await imageFor(design.logoSrc||"trust-logo.webp"),sign=await imageFor(design.signSrc||"");
- const photo=await imageFor(row.__photo||photoUrl(val(row,aliases.photo)));
- const text=(ctx,key,value,size,color=pal[2],weight=design.bold?"800":"500")=>{if(hidden(key))return;const r=box(key);ctx.save();ctx.beginPath();ctx.rect(r.x,r.y,r.w,r.h);ctx.clip();ctx.fillStyle=color;ctx.font=weight+" "+Math.round(size*W/1012)+"px sans-serif";ctx.textBaseline="top";const words=String(value||"").split(/\s+/);let line="",yy=r.y+2;for(const word of words){const test=line?line+" "+word:word;if(ctx.measureText(test).width>r.w&&line){ctx.fillText(line,r.x+2,yy);yy+=Math.round(size*W/1012*1.25);line=word;if(yy>r.y+r.h)break;}else line=test;}if(line&&yy<=r.y+r.h)ctx.fillText(line,r.x+2,yy);ctx.restore();};
- if(logo&&!hidden("logo")){const r=box("logo");x.drawImage(logo,r.x,r.y,r.w,r.h);}
- text(x,"heading",design.heading||"পশ্চিমবঙ্গ রাজ্য সনাতন ব্রাহ্মণ ট্রাস্ট",design.fontSize||13,design.textColor||pal[2]);
- if(photo&&!hidden("photo")){const r=box("photo"),scale=Math.max(r.w/photo.width,r.h/photo.height),sw=r.w/scale,sh=r.h/scale;x.save();x.beginPath();x.rect(r.x,r.y,r.w,r.h);x.clip();x.drawImage(photo,(photo.width-sw)/2,(photo.height-sh)/2,sw,sh,r.x,r.y,r.w,r.h);x.restore();x.strokeStyle=pal[3];x.lineWidth=4;x.strokeRect(r.x,r.y,r.w,r.h);}
- text(x,"name",val(row,aliases.name)||"নাম পাওয়া যায়নি",(design.fontSize||13)+2,design.textColor||pal[2],"900");
- text(x,"memberId","Member ID: "+(val(row,aliases.id)||"ID নেই"),design.fontSize||13,design.textColor||pal[2]);
- const details=[];if(design.showMobile)details.push("মোবাইল: "+val(row,aliases.mobile));if(design.showAddress)details.push("ঠিকানা: "+val(row,aliases.address));if(design.showDistrict)details.push("ব্লক / জেলা: "+[val(row,aliases.block),val(row,aliases.district)].filter(Boolean).join(" / "));if(design.showJoin)details.push("যোগদান: "+val(row,aliases.join));
- text(x,"details",details.filter(Boolean).join("\n"),Math.max(8,(design.fontSize||13)-2),pal[2]);
- text(x,"validity",design.validityText||"",Math.max(8,(design.fontSize||13)-2),pal[2]);
- text(x,"custom",design.customText||design.frontText||"",Math.max(8,(design.fontSize||13)-2),design.textColor||pal[2]);
- bx.fillStyle=design.theme==="white"?"#e7edf4":pal[1];bx.fillRect(12,12,W-24,H-24);
- bx.fillStyle=pal[2];bx.textAlign="center";bx.font="bold 32px sans-serif";bx.fillText("পশ্চিমবঙ্গ রাজ্য সনাতন ব্রাহ্মণ ট্রাস্ট",W/2,75);
- if(logo)bx.drawImage(logo,W/2-38,100,76,76);
- bx.font="24px sans-serif";bx.fillText(design.backText||"এই পরিচয়পত্র ট্রাস্টের সম্পত্তি। প্রয়োজনে পরিচয় যাচাইয়ের জন্য ট্রাস্টের সঙ্গে যোগাযোগ করুন।",W/2,220,W-120);
- if(sign&&!hidden("signature")){const r=box("signature");bx.drawImage(sign,r.x,r.y,r.w,r.h);}
- bx.strokeStyle=pal[3];bx.lineWidth=2;bx.beginPath();bx.moveTo(W*.32,H*.83);bx.lineTo(W*.68,H*.83);bx.stroke();
- bx.font="bold 22px sans-serif";bx.fillText(design.signText||"অনুমোদিত স্বাক্ষর",W/2,H*.88);
+ const logo=await imageFor(design.logoSrc||"trust-logo.webp"),sign=await imageFor(design.signSrc||""),photo=await imageFor(row.__photo||photoUrl(val(row,aliases.photo)));
+ const base=(ctx)=>{ctx.fillStyle="#fffefa";ctx.fillRect(0,0,W,H);ctx.fillStyle=pal.green;ctx.fillRect(0,0,W,7);ctx.fillRect(0,H-7,W,7);ctx.fillStyle=pal.gold;ctx.beginPath();ctx.moveTo(W-60,0);ctx.lineTo(W,0);ctx.lineTo(W,120);ctx.lineTo(W-20,120);ctx.closePath();ctx.fill();};
+ const img=(ctx,key,im,fit="contain")=>{if(!im||hidden(key))return;const r=box(key);ctx.save();ctx.beginPath();ctx.rect(r.x,r.y,r.w,r.h);ctx.clip();if(fit==="cover"){const sc=Math.max(r.w/im.width,r.h/im.height),sw=r.w/sc,sh=r.h/sc;ctx.drawImage(im,(im.width-sw)/2,(im.height-sh)/2,sw,sh,r.x,r.y,r.w,r.h);}else{const sc=Math.min(r.w/im.width,r.h/im.height),w=im.width*sc,h=im.height*sc;ctx.drawImage(im,r.x+(r.w-w)/2,r.y+(r.h-h)/2,w,h);}ctx.restore();};
+ const txt=(ctx,key,value,size=18,color=pal.navy,weight="600",align="center")=>{if(hidden(key)||!value)return;const r=box(key);ctx.save();ctx.beginPath();ctx.rect(r.x,r.y,r.w,r.h);ctx.clip();ctx.fillStyle=color;ctx.font=weight+" "+size+"px sans-serif";ctx.textAlign=align;ctx.textBaseline="middle";const lines=String(value).split(/\n/);const lineH=size*1.22,total=lines.length*lineH;let yy=r.y+r.h/2-total/2+lineH/2;for(const line of lines){ctx.fillText(line,align==="left"?r.x+4:align==="right"?r.x+r.w-4:r.x+r.w/2,yy,r.w-8);yy+=lineH;}ctx.restore();};
+ base(x);img(x,"logo",logo);txt(x,"heading",design.heading||"পশ্চিমবঙ্গ রাজ্য সনাতন ব্রাহ্মণ ট্রাস্ট",24,pal.navy,"900");txt(x,"slogan",design.slogan||"ঐক্য • সেবা • সংস্কৃতি • মানবকল্যাণ",15,"#15804e","500");txt(x,"memberLabel",design.memberLabel||"MEMBER CARD",22,"#fff","900");
+ img(x,"photo",photo,"cover");txt(x,"name",val(row,aliases.name)||"নাম পাওয়া যায়নি",25,design.textColor||pal.navy,"900");txt(x,"designation",val(row,aliases.designation)||"সদস্য",18,pal.navy,"800");
+ const id="MEMBER ID\n"+(val(row,aliases.id)||"ID নেই");txt(x,"memberId",id,18,pal.navy,"900");
+ txt(x,"district",(val(row,aliases.district)||"—")+"\nDISTRICT",17,pal.navy,"700");txt(x,"block",(val(row,aliases.block)||"—")+"\nBLOCK",17,pal.navy,"700");txt(x,"footer",design.footerText||"OFFICIAL MEMBER • NON-TRANSFERABLE",14,pal.gray,"800");
+ if(design.validityText)txt(x,"validity",design.validityText,14,pal.navy,"700");if(design.customText)txt(x,"custom",design.customText,14,design.textColor||pal.navy,"700");
+ base(bx);img(bx,"logo",logo);txt(bx,"heading",design.heading||"পশ্চিমবঙ্গ রাজ্য সনাতন ব্রাহ্মণ ট্রাস্ট",23,pal.navy,"900");txt(bx,"slogan",design.slogan||"ঐক্য • সেবা • সংস্কৃতি • মানবকল্যাণ",14,"#15804e","500");
+ txt(bx,"backTitle",design.backTitle||"MEMBERSHIP INFORMATION",19,"#fff","800");
+ txt(bx,"father","Father Name\n"+(val(row,aliases.father)||"—"),17,pal.navy,"600","left");txt(bx,"dob","DOB  "+(val(row,aliases.dob)||"—"),17,pal.navy,"600","left");txt(bx,"mobile","Mobile No  "+(val(row,aliases.mobile)||"—"),17,pal.navy,"600","left");
+ const qr=box("qr");if(!hidden("qr")){bx.strokeStyle="#d4ddd8";bx.strokeRect(qr.x,qr.y,qr.w,qr.h);bx.fillStyle=pal.gray;bx.font="14px sans-serif";bx.textAlign="center";bx.fillText("SCAN / VERIFY",qr.x+qr.w/2,qr.y+qr.h/2);}
+ txt(bx,"address","Address\n"+(val(row,aliases.address)||"—"),17,pal.navy,"600","left");
+ txt(bx,"instructions",design.instructions||"নির্দেশিকা\n• এই কার্ডটি নিরাপদে রাখুন এবং দাপ্তরিক কাজের সময় সাথে রাখুন।\n• এই কার্ডটি হস্তান্তরযোগ্য নয়।\n• কার্ড হারিয়ে গেলে বা এর অপব্যবহার হলে ট্রাস্ট অফিসে জানান।",14,pal.navy,"500","left");
+ txt(bx,"location",design.locationText||"শান্তিপুর, মেচেদা, কোলাঘাট, পূর্ব মেদিনীপুর, পশ্চিমবঙ্গ, ভারত।",13,pal.navy,"600");
+ txt(bx,"website",design.websiteText||"https://sites.google.com/view/pbrsbt/our-activity",12,pal.navy,"500");txt(bx,"backFooter",design.heading||"পশ্চিমবঙ্গ রাজ্য সনাতন ব্রাহ্মণ ট্রাস্ট",13,pal.gray,"500");
+ img(bx,"signature",sign);txt(bx,"signature",design.signText||"অনুমোদিত স্বাক্ষর",14,pal.navy,"700");
  if(!window.agPsd?.writePsd)throw Error("PSD Library লোড হয়নি। ইন্টারনেট সংযোগ পরীক্ষা করুন।");
- const bytes=window.agPsd.writePsd({width:W,height:H,children:[{name:"Front Side",canvas:front},{name:"Back Side",canvas:back}]});
+ const bytes=window.agPsd.writePsd({width:W,height:H,children:[{name:"Front Side - PBRSBT Vertical",canvas:front},{name:"Back Side - Membership Info",canvas:back}]});
  return new Blob([bytes],{type:"application/octet-stream"});
 }
 async function exportSelectedPsd(){
