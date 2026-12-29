@@ -35,6 +35,19 @@ input,button{font:inherit}input[type=search]{flex:1;min-width:220px;padding:12px
 .backside h4{font-size:10px;margin:4px 0;color:#f4d99f}.backside p{font-size:8px;line-height:1.5;margin:4px 0}
 .signline{border-top:1px solid #e7cf9a;width:45%;margin:9px auto 3px;padding-top:3px;font-size:8px}
 /* Add-on design controls: existing generator behavior remains intact */
+#design-panel{display:block!important;min-height:220px;position:relative;z-index:1}
+#design-panel h2{display:block!important}
+.template-gallery{display:grid;grid-template-columns:repeat(auto-fit,minmax(155px,1fr));gap:12px;margin:14px 0}
+.template-choice{display:flex;flex-direction:column;gap:6px;text-align:left;padding:10px;border:2px solid #e0d5c4;border-radius:13px;background:#fff;color:#332b24;cursor:pointer}
+.template-choice.active{border-color:#155047;box-shadow:0 0 0 2px #15504722}
+.template-choice>strong{font-size:14px}.template-choice>small{font-size:12px;color:#766b5d}
+.template-swatch{height:72px;border:2px solid #c7a15b;border-radius:8px;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:4px;color:white;letter-spacing:1px}
+.template-swatch b{font-size:15px}.template-swatch small{font-size:10px;color:inherit}
+.swatch-green{background:linear-gradient(135deg,#155047,#092e2a)}
+.swatch-royal{background:linear-gradient(135deg,#a98235,#403018)}
+.swatch-maroon{background:linear-gradient(135deg,#8b3544,#3c1420)}
+.design-field textarea{box-sizing:border-box;width:100%;min-height:64px;resize:vertical;padding:10px;border:1px solid #d8cdbd;border-radius:9px;background:#fff;font:inherit}
+.design-field input{box-sizing:border-box;width:100%;padding:10px;border:1px solid #d8cdbd;border-radius:9px;background:#fff;font:inherit}
 .design-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;margin-top:12px}
 .design-field{display:flex;flex-direction:column;gap:5px;font-size:13px;color:#523c26}
 .design-field input,.design-field select{box-sizing:border-box;width:100%;padding:10px;border:1px solid #d8cdbd;border-radius:9px;background:#fff}
@@ -72,27 +85,34 @@ input,button{font:inherit}input[type=search]{flex:1;min-width:220px;padding:12px
 <div class="controls" style="margin-top:12px"><button id="psd-selected" class="btn" disabled>নির্বাচিত PSD Download</button><button id="zip-all" class="btn alt" disabled>সব PSD + CSV ZIP Download</button><button id="csv-download" class="btn light" disabled>Member Sheet CSV Download</button></div>
 <p class="admin-muted">প্রত্যেক সদস্যের আলাদা PSD তৈরি হবে। ZIP-এ সব PSD ও সম্পূর্ণ CSV থাকবে।</p>
 </section>
-<section class="panel screen-only" id="design-panel">
-<h2 style="margin:0;color:#681c2b;font-size:18px">কার্ড ডিজাইন ও নিজের লেখা যোগ করুন</h2>
-<p class="design-note">এখানকার পরিবর্তন Preview, Print/PDF এবং PSD-তে প্রযোজ্য হবে। সদস্যদের মূল Sheet-এর তথ্য পরিবর্তন হবে না।</p>
-<div class="design-grid">
-<label class="design-field">Card Template
-<select id="card-theme"><option value="green">PBRSBT Classic Green</option><option value="royal">Royal Gold</option><option value="maroon">Maroon Premium</option></select></label>
-<label class="design-field">কার্ডের শিরোনাম
-<input id="custom-heading" maxlength="48" value="সদস্য পরিচয়পত্র" placeholder="যেমন: কেন্দ্রীয় সদস্য পরিচয়পত্র"></label>
-<label class="design-field">সামনের পাশে অতিরিক্ত লেখা
-<input id="custom-front" maxlength="70" placeholder="যেমন: সেবা • সংস্কৃতি • ঐক্য"></label>
-<label class="design-field">পেছনের পাশে নিজের লেখা
-<input id="custom-back" maxlength="180" placeholder="নিয়ম, যোগাযোগ বা অন্য তথ্য লিখুন"></label>
-<label class="design-field">স্বাক্ষরের নিচে পদ / পরিচয়
-<input id="custom-sign" maxlength="48" value="অনুমোদিত স্বাক্ষর" placeholder="যেমন: সম্পাদক"></label>
+<section class="panel screen-only" id="design-panel" style="display:block!important;visibility:visible!important;opacity:1!important">
+<h2 style="margin:0 0 6px;color:#681c2b;font-size:20px">১) প্রথমে ID Card Template নির্বাচন করুন</h2>
+<p class="design-note">নিচের ডিজাইনগুলোর একটিতে ক্লিক করুন। নির্বাচিত ডিজাইন Preview, Print/PDF ও PSD-তে ব্যবহার হবে।</p>
+<div class="template-gallery" role="group" aria-label="কার্ড টেমপ্লেট নির্বাচন">
+<button type="button" class="template-choice active" data-theme="green"><span class="template-swatch swatch-green"><b>PBRSBT</b><small>CLASSIC</small></span><strong>Classic Green</strong><small>সবুজ ও সোনালি</small></button>
+<button type="button" class="template-choice" data-theme="royal"><span class="template-swatch swatch-royal"><b>PBRSBT</b><small>ROYAL</small></span><strong>Royal Gold</strong><small>রাজকীয় সোনালি</small></button>
+<button type="button" class="template-choice" data-theme="maroon"><span class="template-swatch swatch-maroon"><b>PBRSBT</b><small>PREMIUM</small></span><strong>Maroon Premium</strong><small>মেরুন ও গোল্ড</small></button>
 </div>
+<h2 style="margin:20px 0 6px;color:#681c2b;font-size:20px">২) কার্ডে যে লেখা চান, এখানে লিখুন</h2>
+<p class="design-note">নিজের লেখা যোগ করুন। লেখা Front ও Back Preview-তে দেখা যাবে। সদস্যদের Google Sheet-এর তথ্য অপরিবর্তিত থাকবে।</p>
+<div class="design-grid">
+<label class="design-field">কার্ডের প্রধান শিরোনাম
+<input id="custom-heading" maxlength="64" value="সদস্য পরিচয়পত্র" placeholder="যেমন: কেন্দ্রীয় সদস্য পরিচয়পত্র"></label>
+<label class="design-field">সামনের পাশে নিজের লেখা
+<textarea id="custom-front" rows="2" maxlength="120" placeholder="এখানে সামনের পাশে যে লেখা চান লিখুন"></textarea></label>
+<label class="design-field">পেছনের পাশে নিজের লেখা
+<textarea id="custom-back" rows="3" maxlength="240" placeholder="এখানে পেছনের পাশে নিয়ম, যোগাযোগ বা অন্য লেখা লিখুন"></textarea></label>
+<label class="design-field">স্বাক্ষরের নিচে পদ / পরিচয়
+<input id="custom-sign" maxlength="64" value="অনুমোদিত স্বাক্ষর" placeholder="যেমন: সম্পাদক"></label>
+</div>
+<h2 style="margin:20px 0 6px;color:#681c2b;font-size:20px">৩) কোন তথ্য কার্ডে দেখাবেন?</h2>
 <div class="design-toggles">
 <label><input type="checkbox" id="show-mobile" checked> মোবাইল নম্বর</label>
 <label><input type="checkbox" id="show-address" checked> ঠিকানা</label>
 <label><input type="checkbox" id="show-district" checked> ব্লক / জেলা</label>
 <label><input type="checkbox" id="show-join"> যোগদানের তারিখ</label>
 </div>
+<p class="design-note">নিচে সদস্যদের কার্ড Preview দেখুন। Template বা লেখা বদলালে Preview-ও বদলাবে।</p>
 </section>
 <section id="records" aria-live="polite"></section>
 <a class="back-link" href="admin.html">← Admin Dashboard-এ ফিরুন</a>
@@ -107,7 +127,7 @@ const $=id=>document.getElementById(id);
 let all=[],selected=new Set(),allowed=false;
 const design={theme:"green",heading:"সদস্য পরিচয়পত্র",frontText:"",backText:"",signText:"অনুমোদিত স্বাক্ষর",showMobile:true,showAddress:true,showDistrict:true,showJoin:false};
 function readDesignControls(){
- design.theme=$("card-theme").value;
+ /* Template is selected by the visible template gallery. */
  design.heading=$("custom-heading").value.trim();
  design.frontText=$("custom-front").value.trim();
  design.backText=$("custom-back").value.trim();
@@ -176,7 +196,12 @@ function render(){
 }
 function updateButtons(){const count=selected.size;$("print-selected").disabled=!count;$("psd-selected").disabled=!count;$("print-all").disabled=!all.length;$("zip-all").disabled=!all.length;$("csv-download").disabled=!all.length;$("select-all").disabled=!all.length;$("select-all").textContent=count===all.length?"নির্বাচন বাতিল":"সব নির্বাচন";}
 async function load(){if(!allowed)return;setStatus("সদস্যদের Google Sheet থেকে তথ্য আনা হচ্ছে…");$("reload").disabled=true;try{const data=await api("listMemberCardRecords",[]);all=extractRows(data);selected=new Set();if(!all.length)setStatus("সার্ভার সংযোগ হয়েছে, কিন্তু সদস্যের তালিকা খালি। "+responseDiagnostic(data)+"। Apps Script-এর listMemberCardRecords() ফাংশনের Sheet access/return format যাচাই প্রয়োজন।");else render();}catch(e){setStatus("তথ্য লোড হয়নি: "+e.message);}finally{$("reload").disabled=false;}}
-["card-theme","custom-heading","custom-front","custom-back","custom-sign","show-mobile","show-address","show-district","show-join"].forEach(id=>$(id).addEventListener("input",readDesignControls));
+["custom-heading","custom-front","custom-back","custom-sign","show-mobile","show-address","show-district","show-join"].forEach(id=>$(id).addEventListener("input",readDesignControls));
+document.querySelectorAll(".template-choice").forEach(btn=>btn.addEventListener("click",()=>{
+ document.querySelectorAll(".template-choice").forEach(b=>b.classList.toggle("active",b===btn));
+ design.theme=btn.dataset.theme;
+ if(all.length)render();
+}));
 $("reload").addEventListener("click",load);
 $("select-all").addEventListener("click",()=>{if(selected.size===all.length)selected.clear();else all.forEach((_,i)=>selected.add(i));render();});
 
