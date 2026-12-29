@@ -60,6 +60,17 @@ input,button{font:inherit}input[type=search]{flex:1;min-width:220px;padding:12px
 .design-toggles{display:flex;gap:14px;flex-wrap:wrap;margin-top:12px;font-size:13px}
 .design-toggles label{display:flex;gap:6px;align-items:center}
 .design-note{font-size:12px;color:#776b60;margin:8px 0 0}
+.editor-shell{margin:18px 0;padding:16px;border:1px solid #d8c7a8;border-radius:16px;background:linear-gradient(135deg,#fff,#f8f3e9)}
+.editor-title{display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap}.editor-title h2{margin:0;color:#681c2b;font-size:20px}.editor-title span{font-size:12px;color:#776b60}
+.editor-toolbar,.editor-assets{display:flex;gap:10px;flex-wrap:wrap;align-items:end;margin:12px 0}.editor-toolbar label,.editor-assets label,.editor-position label{display:flex;flex-direction:column;gap:5px;font-size:12px;font-weight:650;color:#523c26}
+.editor-toolbar select,.editor-toolbar input:not([type=checkbox]),.editor-assets input:not([type=file]){padding:8px;border:1px solid #d8cdbd;border-radius:8px;background:#fff;max-width:190px}
+.editor-assets label{padding:8px;background:#fff;border:1px solid #eadfce;border-radius:9px}.editor-assets input{max-width:190px}
+.editor-layout{display:grid;grid-template-columns:minmax(280px,1.4fr) minmax(210px,.8fr);gap:16px;align-items:start}.editor-preview-label{font-size:11px;font-weight:800;letter-spacing:.08em;color:#76634a;margin:8px 0}
+.design-stage{position:relative;width:100%;aspect-ratio:85.6/54;overflow:hidden;border-radius:12px;border:3px solid #c7a15b;background:linear-gradient(135deg,#f4fff9,#d6e9df);box-shadow:0 6px 18px #0002;isolation:isolate}
+.design-stage.theme-royal{background:linear-gradient(135deg,#fff9e9,#ead8ad);border-color:#9b762d}.design-stage.theme-maroon{background:linear-gradient(135deg,#fff8f5,#ecd7d8);border-color:#8c3342}.design-stage.theme-navy{background:linear-gradient(135deg,#123b7a,#071b3d);border-color:#8bb9f4;color:#fff}.design-stage.theme-blue{background:linear-gradient(135deg,#f5fcff,#b9e3fa);border-color:#2586bd}.design-stage.theme-white{background:linear-gradient(135deg,#fff,#e8eef5);border-color:#8b9db2}.design-stage.theme-purple{background:linear-gradient(135deg,#6c3297,#291342);border-color:#d7b2ef;color:#fff}.design-stage.theme-teal{background:linear-gradient(135deg,#eafffc,#b6e3dc);border-color:#168e91}.design-stage.theme-orange{background:linear-gradient(135deg,#fff5e8,#f6c18a);border-color:#d66b25}.design-stage.theme-black{background:linear-gradient(135deg,#454545,#141414);border-color:#d4bd83;color:#fff}
+.stage-element{position:absolute;box-sizing:border-box;overflow:hidden;border:1px dashed transparent;padding:2px;font-size:clamp(7px,1.2vw,14px);line-height:1.2;cursor:move;touch-action:none;user-select:none;z-index:2}.stage-element:hover,.stage-element.selected{border:1px dashed #e34b32;background:#ffffff35}.stage-element img{width:100%;height:100%;object-fit:contain;pointer-events:none}.stage-element[data-el=heading]{font-weight:800;text-align:center}.stage-element[data-el=name]{font-size:clamp(10px,1.8vw,20px);font-weight:900}.stage-element[data-el=photo]{border:1px solid #c7a15b;background:#ffffff60;padding:0}.sample-person{height:100%;display:grid;place-items:center;background:linear-gradient(145deg,#d9e4e8,#aebec8);color:#43515b;font-weight:800}.stage-element[data-el=details]{font-size:clamp(6px,1vw,11px)}.stage-element[data-el=validity]{font-size:clamp(6px,1vw,11px);font-weight:700}.back-stage{background:linear-gradient(145deg,#155047,#0b3732);color:white}.back-stage-copy{position:absolute;inset:18% 8% auto;text-align:center;font-size:clamp(8px,1.3vw,14px);font-weight:700}.editor-position{padding:14px;border:1px solid #eadfce;border-radius:12px;background:#fff}.editor-position h3{margin:0 0 12px;color:#681c2b}.editor-position label{margin:13px 0}.editor-position input{width:100%}.editor-check{display:flex!important;flex-direction:row!important;align-items:center}
+@media(max-width:700px){.editor-layout{grid-template-columns:1fr}.editor-title h2{font-size:17px}}
+
 .front.theme-royal{background:linear-gradient(135deg,#fff9e9,#ead8ad);border:2px solid #9b762d}
 .front.theme-maroon{background:linear-gradient(135deg,#fff8f5,#ecd7d8);border:2px solid #8c3342}
 .front.theme-green{background:linear-gradient(135deg,#f4fff9,#d6e9df);border:2px solid #155047}
@@ -106,6 +117,52 @@ input,button{font:inherit}input[type=search]{flex:1;min-width:220px;padding:12px
 <button type="button" class="template-choice" data-theme="orange"><span class="template-swatch swatch-orange"><b>PBRSBT</b><small>VIBRANT</small></span><strong>Vibrant Orange</strong><small>কমলা ও ক্রিম</small></button>
 <button type="button" class="template-choice" data-theme="black"><span class="template-swatch swatch-black"><b>PBRSBT</b><small>ELITE</small></span><strong>Black Elite</strong><small>কালো ও সোনালি</small></button>
 </div>
+<div class="editor-shell">
+ <div class="editor-title"><h2>নিজের মতো ID Card ডিজাইন করুন</h2><span>যে উপাদান সরাবেন, Preview-তে সেটি ধরে টানুন</span></div>
+ <div class="editor-toolbar">
+  <label>লেখা/উপাদান নির্বাচন <select id="edit-element"><option value="heading">Trust Heading</option><option value="logo">Logo</option><option value="photo">Member Photo</option><option value="name">Member Name</option><option value="memberId">Member ID</option><option value="details">Member Details</option><option value="validity">Validity</option><option value="custom">Custom Text</option><option value="signature">Authorized Sign</option></select></label>
+  <label>Font Size <input id="edit-font-size" type="number" min="6" max="48" value="13"></label>
+  <label class="editor-check"><input id="edit-bold" type="checkbox" checked> Bold</label>
+  <label>Text Color <input id="edit-color" type="color" value="#681c2b"></label>
+ </div>
+ <div class="editor-assets">
+  <label>নিজের Logo Upload <input id="upload-logo" type="file" accept="image/*"></label>
+  <label>Authorized Sign Upload <input id="upload-sign" type="file" accept="image/*"></label>
+  <label>Validity / মেয়াদ <input id="validity-text" type="text" placeholder="যেমন: Valid Till 31-12-2028"></label>
+  <label>নিজের লেখা যোগ করুন <input id="new-custom-text" type="text" placeholder="যেমন: কেন্দ্রীয় সদস্য"></label>
+  <button type="button" class="btn light" id="add-custom-text">লেখা যোগ করুন</button>
+ </div>
+ <div class="editor-layout">
+  <div><div class="editor-preview-label">LIVE PREVIEW — Front Side</div>
+   <div id="design-stage" class="design-stage theme-green" aria-label="Drag and drop ID card preview">
+    <div class="stage-element" data-el="logo"><img id="stage-logo" src="trust-logo.webp" alt="Logo"></div>
+    <div class="stage-element" data-el="heading">পশ্চিমবঙ্গ রাজ্য সনাতন ব্রাহ্মণ ট্রাস্ট</div>
+    <div class="stage-element" data-el="photo"><div class="sample-person">ছবি</div></div>
+    <div class="stage-element" data-el="name">সদস্যের নাম</div>
+    <div class="stage-element" data-el="memberId">Member ID: PBRSBT-0001</div>
+    <div class="stage-element" data-el="details">মোবাইল: ৯৮XXXXXXXX<br>জেলা: কলকাতা</div>
+    <div class="stage-element" data-el="validity">মেয়াদ: 31-12-2028</div>
+    <div class="stage-element" data-el="custom">আপনার নিজস্ব লেখা</div>
+   </div>
+   <div class="editor-preview-label" style="margin-top:14px">BACK SIDE — Authorized Sign Preview</div>
+   <div class="design-stage back-stage theme-green" id="back-stage">
+    <div class="stage-element" data-el="signature"><img id="stage-sign" alt="Authorized Sign" style="width:100%;height:100%;object-fit:contain"></div>
+    <div class="back-stage-copy">নিয়মাবলি / যোগাযোগ / সদস্য সংক্রান্ত তথ্য</div>
+   </div>
+  </div>
+  <div class="editor-position">
+   <h3>নির্বাচিত উপাদানের অবস্থান</h3>
+   <label>বাম-ডান (X) <input id="edit-x" type="range" min="0" max="95" value="4"></label>
+   <label>উপর-নিচ (Y) <input id="edit-y" type="range" min="0" max="90" value="5"></label>
+   <label>প্রস্থ <input id="edit-w" type="range" min="5" max="100" value="30"></label>
+   <label>উচ্চতা <input id="edit-h" type="range" min="4" max="85" value="15"></label>
+   <p class="design-note">Preview-তে সরাসরি উপাদান টেনে নিন অথবা Slider দিয়ে সঠিক জায়গা ঠিক করুন।</p>
+   <button type="button" class="btn alt" id="save-design">এই ডিজাইন Save & Apply করুন</button>
+   <button type="button" class="btn light" id="reset-design">ডিফল্ট Layout</button>
+   <p id="design-save-status" class="design-note" aria-live="polite">ডিজাইন সম্পাদনা করুন, তারপর Save & Apply চাপুন।</p>
+  </div>
+ </div>
+</div>
 <h2 style="margin:20px 0 6px;color:#681c2b;font-size:20px">২) কার্ডের লেআউট ও লোগোর অবস্থান</h2>
 <div class="design-grid"><label class="design-field">সব কার্ডে লোগো কোথায় থাকবে?<select id="logo-position"><option value="center" selected>মাঝখানে</option><option value="left">বামদিকে</option><option value="right">ডানদিকে</option></select></label>
 <label class="design-field">সদস্যের ছবির ধরন<select id="photo-layout"><option value="photo-left" selected>বাম পাশে ছবি</option><option value="photo-circle">গোল ছবি</option><option value="photo-top">উপরে মাঝখানে ছবি</option></select></label></div>
@@ -142,7 +199,30 @@ import {onAuthStateChanged} from "https://www.gstatic.com/firebasejs/10.14.1/fir
 import {CENTRAL_ADMIN_API_URL} from "./central-admin-config.js";
 const $=id=>document.getElementById(id);
 let all=[],selected=new Set(),allowed=false;
-const design={theme:"green",logoPosition:"center",photoLayout:"photo-left",heading:"সদস্য পরিচয়পত্র",frontText:"",backText:"",signText:"অনুমোদিত স্বাক্ষর",showMobile:true,showAddress:true,showDistrict:true,showJoin:false};
+const defaultLayout={logo:{x:4,y:4,w:14,h:20},heading:{x:20,y:5,w:76,h:14},photo:{x:5,y:25,w:27,h:59},name:{x:37,y:27,w:58,h:12},memberId:{x:37,y:40,w:58,h:9},details:{x:37,y:50,w:59,h:25},validity:{x:5,y:86,w:55,h:9},custom:{x:60,y:86,w:36,h:9},signature:{x:35,y:68,w:30,h:15}};
+const design={theme:"green",logoPosition:"center",photoLayout:"photo-left",heading:"সদস্য পরিচয়পত্র",frontText:"",backText:"",signText:"অনুমোদিত স্বাক্ষর",showMobile:true,showAddress:true,showDistrict:true,showJoin:false,logoSrc:"trust-logo.webp",signSrc:"",validityText:"মেয়াদ: 31-12-2028",customText:"আপনার নিজস্ব লেখা",fontSize:13,bold:true,textColor:"#681c2b",layout:JSON.parse(JSON.stringify(defaultLayout))};
+function updateStage(){const stage=$("design-stage");stage.className="design-stage theme-"+design.theme;stage.querySelectorAll("[data-el]").forEach(el=>{const key=el.dataset.el,p=design.layout[key];if(p)el.style.cssText=placeStyle(key);});$("stage-logo").src=design.logoSrc||"trust-logo.webp";$("stage-sign").src=design.signSrc||"";document.querySelectorAll(".template-choice").forEach(b=>b.classList.toggle("active",b.dataset.theme===design.theme));}
+function selectEditorElement(key){design.selectedElement=key;const p=design.layout[key]||defaultLayout[key];$("edit-element").value=key;$("edit-x").value=p.x;$("edit-y").value=p.y;$("edit-w").value=p.w;$("edit-h").value=p.h;document.querySelectorAll("#design-stage [data-el],#back-stage [data-el]").forEach(el=>el.classList.toggle("selected",el.dataset.el===key));}
+function syncElementSliders(){const key=$("edit-element").value;design.selectedElement=key;const p=design.layout[key]||defaultLayout[key];p.x=Number($("edit-x").value);p.y=Number($("edit-y").value);p.w=Number($("edit-w").value);p.h=Number($("edit-h").value);updateStage();selectEditorElement(key);}
+function saveDesign(){try{localStorage.setItem("pbrsbt_member_card_design_v2",JSON.stringify(design));$("design-save-status").textContent="ডিজাইন এই ব্রাউজারে Save হয়েছে এবং সব সদস্যের Preview/Print-এ প্রয়োগ করা হয়েছে।";if(all.length)render();}catch(e){$("design-save-status").textContent="Save করা যায়নি: "+e.message;}}
+function uploadDesignImage(input,key){const file=input.files&&input.files[0];if(!file)return;if(!file.type.startsWith("image/")){alert("শুধু image file নির্বাচন করুন");return;}const reader=new FileReader();reader.onload=()=>{design[key]=String(reader.result);$("stage-"+(key==="logoSrc"?"logo":"sign")).src=design[key];if(all.length)render();};reader.readAsDataURL(file);}
+function bindEditor(){try{const saved=localStorage.getItem("pbrsbt_member_card_design_v2");if(saved){const d=JSON.parse(saved);Object.assign(design,d);design.layout=Object.assign(JSON.parse(JSON.stringify(defaultLayout)),d.layout||{});}}catch(e){}
+ updateStage();selectEditorElement("heading");
+ $("edit-element").addEventListener("change",e=>selectEditorElement(e.target.value));
+ ["edit-x","edit-y","edit-w","edit-h"].forEach(id=>$(id).addEventListener("input",syncElementSliders));
+ $("edit-font-size").addEventListener("input",e=>{design.fontSize=Math.max(6,Math.min(48,Number(e.target.value)||13));$("design-stage").querySelector('[data-el="heading"]').style.fontSize=design.fontSize+"px";});
+ $("edit-bold").addEventListener("change",e=>{design.bold=e.target.checked;$("design-stage").querySelector('[data-el="heading"]').style.fontWeight=design.bold?800:500;});
+ $("edit-color").addEventListener("input",e=>{design.textColor=e.target.value;$("design-stage").querySelector('[data-el="heading"]').style.color=design.textColor;});
+ $("validity-text").addEventListener("input",e=>{design.validityText=e.target.value;$("design-stage").querySelector('[data-el="validity"]').textContent=design.validityText;});
+ $("upload-logo").addEventListener("change",e=>uploadDesignImage(e.target,"logoSrc"));$("upload-sign").addEventListener("change",e=>uploadDesignImage(e.target,"signSrc"));
+ $("add-custom-text").addEventListener("click",()=>{design.customText=$("new-custom-text").value.trim();$("design-stage").querySelector('[data-el="custom"]').textContent=design.customText;selectEditorElement("custom");});
+ $("save-design").addEventListener("click",saveDesign);
+ $("reset-design").addEventListener("click",()=>{design.layout=JSON.parse(JSON.stringify(defaultLayout));design.logoSrc="trust-logo.webp";design.signSrc="";design.validityText="মেয়াদ: 31-12-2028";design.customText="আপনার নিজস্ব লেখা";updateStage();selectEditorElement("heading");});
+ let drag=null;document.addEventListener("pointerdown",e=>{const el=e.target.closest("#design-stage [data-el],#back-stage [data-el]");if(!el)return;const key=el.dataset.el;selectEditorElement(key);const p=design.layout[key];if(!p)return;drag={key,startX:e.clientX,startY:e.clientY,origX:p.x,origY:p.y,stage:el.closest(".design-stage"),pointerId:e.pointerId};el.setPointerCapture?.(e.pointerId);});
+ document.addEventListener("pointermove",e=>{if(!drag)return;const r=drag.stage.getBoundingClientRect(),p=design.layout[drag.key];p.x=Math.max(0,Math.min(100-p.w,drag.origX+(e.clientX-drag.startX)/r.width*100));p.y=Math.max(0,Math.min(100-p.h,drag.origY+(e.clientY-drag.startY)/r.height*100));const el=drag.stage.querySelector('[data-el="'+drag.key+'"]');if(el){el.style.left=p.x+"%";el.style.top=p.y+"%";}$("edit-x").value=Math.round(p.x);$("edit-y").value=Math.round(p.y);});
+ document.addEventListener("pointerup",()=>{if(drag){drag=null;if(all.length)render();}});
+}
+
 function readDesignControls(){
  /* Template is selected by the visible template gallery. */
  design.logoPosition=$("logo-position").value;
@@ -193,18 +273,25 @@ function responseDiagnostic(data){
  return "API response keys: "+Object.keys(data).join(", ")+"; records="+(Array.isArray(data.records)?data.records.length:"missing");
 }
 async function api(action,args){const user=auth.currentUser;if(!user)throw Error("Admin Google account দিয়ে Login করুন।");const token=await user.getIdToken(true);const r=await fetch(CENTRAL_ADMIN_API_URL,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({action,args:[token,...args]})});const p=await r.json();if(!r.ok||!p.ok)throw Error(p.message||"সার্ভার অনুরোধ ব্যর্থ হয়েছে।");return p.data;}
+function placeStyle(key){const p=design.layout[key]||defaultLayout[key];return 'left:'+p.x+'%;top:'+p.y+'%;width:'+p.w+'%;height:'+p.h+'%;';}
 function cardMarkup(row,index){
  const name=val(row,aliases.name)||"নাম পাওয়া যায়নি",id=val(row,aliases.id)||"ID নেই",mobile=val(row,aliases.mobile),address=val(row,aliases.address),district=val(row,aliases.district),block=val(row,aliases.block),photo=photoUrl(row.__photo||val(row,aliases.photo)),join=val(row,aliases.join);
- const photoHtml=photo?'<img class="photo" src="'+esc(photo)+'" alt="সদস্যের ছবি" onerror="this.style.visibility=\'hidden\'">':'<div class="photo" style="display:grid;place-items:center;font-size:8px;color:#777">ছবি নেই</div>';
- const identity=esc(id),theme=design.theme;
- const details=[];
- if(design.showMobile)details.push('<div>মোবাইল: '+esc(mobile||"—")+'</div>');
- if(design.showAddress)details.push('<div>ঠিকানা: '+esc(address||"—")+'</div>');
- if(design.showDistrict)details.push('<div>ব্লক / জেলা: '+esc([block,district].filter(Boolean).join(" / ")||"—")+'</div>');
- if(design.showJoin&&join)details.push('<div>যোগদান: '+esc(join)+'</div>');
- const frontExtra=design.frontText?'<div class="custom-card-line">'+esc(design.frontText)+'</div>':'';
- const backExtra=design.backText?'<p class="back-custom-line">'+esc(design.backText)+'</p>':'';
- return '<article class="member" data-index="'+index+'"><div class="member-head screen-only"><input type="checkbox" class="pick" data-index="'+index+'" '+(selected.has(index)?"checked":"")+'><strong>'+esc(name)+'</strong><small>'+identity+'</small></div><div class="card-preview front theme-'+theme+' '+design.photoLayout+'"><div class="card-brand logo-'+design.logoPosition+'"><img src="trust-logo.webp" alt=""><b>পশ্চিমবঙ্গ রাজ্য সনাতন ব্রাহ্মণ ট্রাস্ট<br>'+esc(design.heading||"সদস্য পরিচয়পত্র")+'</b></div><div class="card-body">'+photoHtml+'<div class="card-info"><div class="card-name">'+esc(name)+'</div><div class="card-id">Member ID: '+identity+'</div>'+details.join("")+frontExtra+'</div></div></div><div class="card-preview backside theme-'+theme+'"><img class="back-logo logo-'+design.logoPosition+'" src="trust-logo.webp" alt=""><h4>পশ্চিমবঙ্গ রাজ্য সনাতন ব্রাহ্মণ ট্রাস্ট</h4>'+backExtra+'<p>এই পরিচয়পত্র ট্রাস্টের সম্পত্তি। প্রয়োজনে পরিচয় যাচাইয়ের জন্য ট্রাস্টের সঙ্গে যোগাযোগ করুন।</p><p>সদস্য: '+esc(name)+' · '+identity+'</p><div class="signline">'+esc(design.signText||"অনুমোদিত স্বাক্ষর")+'</div></div></article>';
+ const theme=design.theme,identity=esc(id);
+ const details=[];if(design.showMobile)details.push('মোবাইল: '+esc(mobile||"—"));if(design.showAddress)details.push('ঠিকানা: '+esc(address||"—"));if(design.showDistrict)details.push('ব্লক / জেলা: '+esc([block,district].filter(Boolean).join(" / ")||"—"));if(design.showJoin&&join)details.push('যোগদান: '+esc(join));
+ const photoHtml=photo?'<img src="'+esc(photo)+'" alt="সদস্যের ছবি" style="width:100%;height:100%;object-fit:cover">':'<div class="sample-person">ছবি নেই</div>';
+ const logo=esc(design.logoSrc||"trust-logo.webp"),sign=design.signSrc?'<img src="'+esc(design.signSrc)+'" alt="স্বাক্ষর" style="width:100%;height:100%;object-fit:contain">':'';
+ const extra=design.frontText?'<div class="custom-card-line">'+esc(design.frontText)+'</div>':'';
+ return '<article class="member" data-index="'+index+'"><div class="member-head screen-only"><input type="checkbox" class="pick" data-index="'+index+'" '+(selected.has(index)?"checked":"")+'><strong>'+esc(name)+'</strong><small>'+identity+'</small></div>'+
+ '<div class="card-preview front theme-'+theme+' design-stage">'+
+ '<div class="stage-element" data-el="logo" style="'+placeStyle("logo")+'"><img src="'+logo+'" alt="Logo"></div>'+
+ '<div class="stage-element" data-el="heading" style="'+placeStyle("heading")+';font-size:'+design.fontSize+'px;font-weight:'+(design.bold?800:500)+';color:'+design.textColor+'">'+esc(design.heading||"পশ্চিমবঙ্গ রাজ্য সনাতন ব্রাহ্মণ ট্রাস্ট")+'</div>'+
+ '<div class="stage-element" data-el="photo" style="'+placeStyle("photo")+'">'+photoHtml+'</div>'+
+ '<div class="stage-element" data-el="name" style="'+placeStyle("name")+';font-size:'+Math.max(9,design.fontSize+2)+'px;color:'+design.textColor+';font-weight:'+(design.bold?900:500)+'">'+esc(name)+'</div>'+
+ '<div class="stage-element" data-el="memberId" style="'+placeStyle("memberId")+';font-size:'+design.fontSize+'px;font-weight:'+(design.bold?800:500)+';color:'+design.textColor+'">Member ID: '+identity+'</div>'+
+ '<div class="stage-element" data-el="details" style="'+placeStyle("details")+';font-size:'+Math.max(7,design.fontSize-2)+'px">'+details.join("<br>")+extra+'</div>'+
+ '<div class="stage-element" data-el="validity" style="'+placeStyle("validity")+';font-size:'+Math.max(7,design.fontSize-2)+'px">'+esc(design.validityText||"")+'</div>'+
+ '<div class="stage-element" data-el="custom" style="'+placeStyle("custom")+';font-size:'+Math.max(7,design.fontSize-2)+'px">'+esc(design.customText||"")+'</div></div>'+
+ '<div class="card-preview backside theme-'+theme+' design-stage back-stage"><div class="stage-element" data-el="signature" style="'+placeStyle("signature")+'">'+sign+'</div><h4 style="position:absolute;top:5%;left:5%;right:5%;text-align:center;font-size:10px;margin:0">পশ্চিমবঙ্গ রাজ্য সনাতন ব্রাহ্মণ ট্রাস্ট</h4><p style="position:absolute;top:23%;left:7%;right:7%;font-size:8px;text-align:center">'+esc(design.backText||"এই পরিচয়পত্র ট্রাস্টের সম্পত্তি। প্রয়োজনে পরিচয় যাচাইয়ের জন্য ট্রাস্টের সঙ্গে যোগাযোগ করুন।")+'</p><p style="position:absolute;bottom:8%;left:5%;right:5%;font-size:8px;text-align:center">সদস্য: '+esc(name)+' · '+identity+'</p><div class="signline" style="position:absolute;bottom:3%;left:30%;width:40%">'+esc(design.signText||"অনুমোদিত স্বাক্ষর")+'</div></div></article>';
 }
 function render(){
  const host=$("records");host.innerHTML="";
@@ -217,9 +304,11 @@ function updateButtons(){const count=selected.size;$("print-selected").disabled=
 async function load(){if(!allowed)return;setStatus("সদস্যদের Google Sheet থেকে তথ্য আনা হচ্ছে…");$("reload").disabled=true;try{const data=await api("listMemberCardRecords",[]);all=extractRows(data);selected=new Set();if(!all.length)setStatus("সার্ভার সংযোগ হয়েছে, কিন্তু সদস্যের তালিকা খালি। "+responseDiagnostic(data)+"। Apps Script-এর listMemberCardRecords() ফাংশনের Sheet access/return format যাচাই প্রয়োজন।");else render();}catch(e){setStatus("তথ্য লোড হয়নি: "+e.message);}finally{$("reload").disabled=false;}}
 ["custom-heading","custom-front","custom-back","custom-sign","show-mobile","show-address","show-district","show-join","logo-position","photo-layout"].forEach(id=>$(id).addEventListener("input",readDesignControls));
 ["logo-position","photo-layout"].forEach(id=>$(id).addEventListener("change",readDesignControls));
+bindEditor();
 document.querySelectorAll(".template-choice").forEach(btn=>btn.addEventListener("click",()=>{
  document.querySelectorAll(".template-choice").forEach(b=>b.classList.toggle("active",b===btn));
  design.theme=btn.dataset.theme;
+ updateStage();
  if(all.length)render();
 }));
 $("reload").addEventListener("click",load);
