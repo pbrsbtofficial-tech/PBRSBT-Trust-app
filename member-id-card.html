@@ -46,6 +46,12 @@ input,button{font:inherit}input[type=search]{flex:1;min-width:220px;padding:12px
 .swatch-green{background:linear-gradient(135deg,#155047,#092e2a)}
 .swatch-royal{background:linear-gradient(135deg,#a98235,#403018)}
 .swatch-maroon{background:linear-gradient(135deg,#8b3544,#3c1420)}
+.swatch-navy{background:linear-gradient(135deg,#102d67,#07152f)}.swatch-blue{background:linear-gradient(135deg,#42a8e8,#07548c)}.swatch-white{background:linear-gradient(135deg,#fff,#dce5ef);color:#24354c}.swatch-purple{background:linear-gradient(135deg,#6d35a2,#32164e)}.swatch-teal{background:linear-gradient(135deg,#168e91,#074b59)}.swatch-orange{background:linear-gradient(135deg,#ed8c28,#9e3b16)}.swatch-black{background:linear-gradient(135deg,#444,#111)}
+.front.theme-navy{background:linear-gradient(135deg,#123b7a,#071b3d);border:2px solid #8bb9f4;color:#fff}.front.theme-blue{background:linear-gradient(135deg,#f5fcff,#b9e3fa);border:2px solid #2586bd}.front.theme-white{background:linear-gradient(135deg,#fff,#e8eef5);border:2px solid #8b9db2}.front.theme-purple{background:linear-gradient(135deg,#6c3297,#291342);border:2px solid #d7b2ef;color:#fff}.front.theme-teal{background:linear-gradient(135deg,#eafffc,#b6e3dc);border:2px solid #168e91}.front.theme-orange{background:linear-gradient(135deg,#fff5e8,#f6c18a);border:2px solid #d66b25}.front.theme-black{background:linear-gradient(135deg,#454545,#141414);border:2px solid #d4bd83;color:#fff}
+.backside.theme-navy{background:linear-gradient(145deg,#123b7a,#071b3d);border-color:#8bb9f4}.backside.theme-blue{background:linear-gradient(145deg,#238fc8,#064b7d);border-color:#b9e3fa}.backside.theme-white{background:linear-gradient(145deg,#eef3f8,#cbd6e2);border-color:#8295aa;color:#26384b}.backside.theme-purple{background:linear-gradient(145deg,#6c3297,#291342);border-color:#d7b2ef}.backside.theme-teal{background:linear-gradient(145deg,#168e91,#074b59);border-color:#a6e3d9}.backside.theme-orange{background:linear-gradient(145deg,#e77e27,#8e3217);border-color:#ffd19b}.backside.theme-black{background:linear-gradient(145deg,#454545,#141414);border-color:#d4bd83}
+.card-brand.logo-center{justify-content:center;text-align:center;flex-direction:column;gap:2px}.card-brand.logo-center img{width:32px;height:32px}.card-brand.logo-right{justify-content:flex-end;text-align:right;flex-direction:row-reverse}.card-brand.logo-left{justify-content:flex-start;text-align:left}
+.backside .back-logo.logo-left{margin-left:0;margin-right:auto}.backside .back-logo.logo-right{margin-right:0;margin-left:auto}.backside .back-logo.logo-center{margin-left:auto;margin-right:auto}
+.card-preview.layout-photo-circle .photo{border-radius:50%;width:72px;height:72px}.card-preview.layout-photo-circle .card-body{align-items:center}.card-preview.layout-photo-top .card-body{align-items:center;flex-direction:column;gap:4px}.card-preview.layout-photo-top .photo{width:48px;height:48px;border-radius:50%}.card-preview.layout-photo-top .card-info{text-align:center;width:100%}.card-preview.layout-photo-top .card-brand{border-bottom:0}
 .design-field textarea{box-sizing:border-box;width:100%;min-height:64px;resize:vertical;padding:10px;border:1px solid #d8cdbd;border-radius:9px;background:#fff;font:inherit}
 .design-field input{box-sizing:border-box;width:100%;padding:10px;border:1px solid #d8cdbd;border-radius:9px;background:#fff;font:inherit}
 .design-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;margin-top:12px}
@@ -92,8 +98,19 @@ input,button{font:inherit}input[type=search]{flex:1;min-width:220px;padding:12px
 <button type="button" class="template-choice active" data-theme="green"><span class="template-swatch swatch-green"><b>PBRSBT</b><small>CLASSIC</small></span><strong>Classic Green</strong><small>সবুজ ও সোনালি</small></button>
 <button type="button" class="template-choice" data-theme="royal"><span class="template-swatch swatch-royal"><b>PBRSBT</b><small>ROYAL</small></span><strong>Royal Gold</strong><small>রাজকীয় সোনালি</small></button>
 <button type="button" class="template-choice" data-theme="maroon"><span class="template-swatch swatch-maroon"><b>PBRSBT</b><small>PREMIUM</small></span><strong>Maroon Premium</strong><small>মেরুন ও গোল্ড</small></button>
+<button type="button" class="template-choice" data-theme="navy"><span class="template-swatch swatch-navy"><b>PBRSBT</b><small>EXECUTIVE</small></span><strong>Navy Executive</strong><small>নেভি ব্লু আধুনিক</small></button>
+<button type="button" class="template-choice" data-theme="blue"><span class="template-swatch swatch-blue"><b>PBRSBT</b><small>SKY BLUE</small></span><strong>Sky Blue</strong><small>হালকা নীল ও সাদা</small></button>
+<button type="button" class="template-choice" data-theme="white"><span class="template-swatch swatch-white"><b>PBRSBT</b><small>MINIMAL</small></span><strong>Minimal White</strong><small>পরিষ্কার সাদা</small></button>
+<button type="button" class="template-choice" data-theme="purple"><span class="template-swatch swatch-purple"><b>PBRSBT</b><small>ROYAL</small></span><strong>Royal Purple</strong><small>বেগুনি প্রিমিয়াম</small></button>
+<button type="button" class="template-choice" data-theme="teal"><span class="template-swatch swatch-teal"><b>PBRSBT</b><small>MODERN</small></span><strong>Modern Teal</strong><small>টিল ও সাদা</small></button>
+<button type="button" class="template-choice" data-theme="orange"><span class="template-swatch swatch-orange"><b>PBRSBT</b><small>VIBRANT</small></span><strong>Vibrant Orange</strong><small>কমলা ও ক্রিম</small></button>
+<button type="button" class="template-choice" data-theme="black"><span class="template-swatch swatch-black"><b>PBRSBT</b><small>ELITE</small></span><strong>Black Elite</strong><small>কালো ও সোনালি</small></button>
 </div>
-<h2 style="margin:20px 0 6px;color:#681c2b;font-size:20px">২) কার্ডে যে লেখা চান, এখানে লিখুন</h2>
+<h2 style="margin:20px 0 6px;color:#681c2b;font-size:20px">২) কার্ডের লেআউট ও লোগোর অবস্থান</h2>
+<div class="design-grid"><label class="design-field">সব কার্ডে লোগো কোথায় থাকবে?<select id="logo-position"><option value="center" selected>মাঝখানে</option><option value="left">বামদিকে</option><option value="right">ডানদিকে</option></select></label>
+<label class="design-field">সদস্যের ছবির ধরন<select id="photo-layout"><option value="photo-left" selected>বাম পাশে ছবি</option><option value="photo-circle">গোল ছবি</option><option value="photo-top">উপরে মাঝখানে ছবি</option></select></label></div>
+<p class="design-note">এই সেটিং একবার বদলালেই সব সদস্যের কার্ডে একইভাবে প্রয়োগ হবে।</p>
+<h2 style="margin:20px 0 6px;color:#681c2b;font-size:20px">৩) কার্ডে যে লেখা চান, এখানে লিখুন</h2>
 <p class="design-note">নিজের লেখা যোগ করুন। লেখা Front ও Back Preview-তে দেখা যাবে। সদস্যদের Google Sheet-এর তথ্য অপরিবর্তিত থাকবে।</p>
 <div class="design-grid">
 <label class="design-field">কার্ডের প্রধান শিরোনাম
@@ -125,9 +142,11 @@ import {onAuthStateChanged} from "https://www.gstatic.com/firebasejs/10.14.1/fir
 import {CENTRAL_ADMIN_API_URL} from "./central-admin-config.js";
 const $=id=>document.getElementById(id);
 let all=[],selected=new Set(),allowed=false;
-const design={theme:"green",heading:"সদস্য পরিচয়পত্র",frontText:"",backText:"",signText:"অনুমোদিত স্বাক্ষর",showMobile:true,showAddress:true,showDistrict:true,showJoin:false};
+const design={theme:"green",logoPosition:"center",photoLayout:"photo-left",heading:"সদস্য পরিচয়পত্র",frontText:"",backText:"",signText:"অনুমোদিত স্বাক্ষর",showMobile:true,showAddress:true,showDistrict:true,showJoin:false};
 function readDesignControls(){
  /* Template is selected by the visible template gallery. */
+ design.logoPosition=$("logo-position").value;
+ design.photoLayout=$("photo-layout").value;
  design.heading=$("custom-heading").value.trim();
  design.frontText=$("custom-front").value.trim();
  design.backText=$("custom-back").value.trim();
@@ -185,7 +204,7 @@ function cardMarkup(row,index){
  if(design.showJoin&&join)details.push('<div>যোগদান: '+esc(join)+'</div>');
  const frontExtra=design.frontText?'<div class="custom-card-line">'+esc(design.frontText)+'</div>':'';
  const backExtra=design.backText?'<p class="back-custom-line">'+esc(design.backText)+'</p>':'';
- return '<article class="member" data-index="'+index+'"><div class="member-head screen-only"><input type="checkbox" class="pick" data-index="'+index+'" '+(selected.has(index)?"checked":"")+'><strong>'+esc(name)+'</strong><small>'+identity+'</small></div><div class="card-preview front theme-'+theme+'"><div class="card-brand"><img src="trust-logo.webp" alt=""><b>পশ্চিমবঙ্গ রাজ্য সনাতন ব্রাহ্মণ ট্রাস্ট<br>'+esc(design.heading||"সদস্য পরিচয়পত্র")+'</b></div><div class="card-body">'+photoHtml+'<div class="card-info"><div class="card-name">'+esc(name)+'</div><div class="card-id">Member ID: '+identity+'</div>'+details.join("")+frontExtra+'</div></div></div><div class="card-preview backside theme-'+theme+'"><img src="trust-logo.webp" alt=""><h4>পশ্চিমবঙ্গ রাজ্য সনাতন ব্রাহ্মণ ট্রাস্ট</h4>'+backExtra+'<p>এই পরিচয়পত্র ট্রাস্টের সম্পত্তি। প্রয়োজনে পরিচয় যাচাইয়ের জন্য ট্রাস্টের সঙ্গে যোগাযোগ করুন।</p><p>সদস্য: '+esc(name)+' · '+identity+'</p><div class="signline">'+esc(design.signText||"অনুমোদিত স্বাক্ষর")+'</div></div></article>';
+ return '<article class="member" data-index="'+index+'"><div class="member-head screen-only"><input type="checkbox" class="pick" data-index="'+index+'" '+(selected.has(index)?"checked":"")+'><strong>'+esc(name)+'</strong><small>'+identity+'</small></div><div class="card-preview front theme-'+theme+' '+design.photoLayout+'"><div class="card-brand logo-'+design.logoPosition+'"><img src="trust-logo.webp" alt=""><b>পশ্চিমবঙ্গ রাজ্য সনাতন ব্রাহ্মণ ট্রাস্ট<br>'+esc(design.heading||"সদস্য পরিচয়পত্র")+'</b></div><div class="card-body">'+photoHtml+'<div class="card-info"><div class="card-name">'+esc(name)+'</div><div class="card-id">Member ID: '+identity+'</div>'+details.join("")+frontExtra+'</div></div></div><div class="card-preview backside theme-'+theme+'"><img class="back-logo logo-'+design.logoPosition+'" src="trust-logo.webp" alt=""><h4>পশ্চিমবঙ্গ রাজ্য সনাতন ব্রাহ্মণ ট্রাস্ট</h4>'+backExtra+'<p>এই পরিচয়পত্র ট্রাস্টের সম্পত্তি। প্রয়োজনে পরিচয় যাচাইয়ের জন্য ট্রাস্টের সঙ্গে যোগাযোগ করুন।</p><p>সদস্য: '+esc(name)+' · '+identity+'</p><div class="signline">'+esc(design.signText||"অনুমোদিত স্বাক্ষর")+'</div></div></article>';
 }
 function render(){
  const host=$("records");host.innerHTML="";
@@ -196,7 +215,8 @@ function render(){
 }
 function updateButtons(){const count=selected.size;$("print-selected").disabled=!count;$("psd-selected").disabled=!count;$("print-all").disabled=!all.length;$("zip-all").disabled=!all.length;$("csv-download").disabled=!all.length;$("select-all").disabled=!all.length;$("select-all").textContent=count===all.length?"নির্বাচন বাতিল":"সব নির্বাচন";}
 async function load(){if(!allowed)return;setStatus("সদস্যদের Google Sheet থেকে তথ্য আনা হচ্ছে…");$("reload").disabled=true;try{const data=await api("listMemberCardRecords",[]);all=extractRows(data);selected=new Set();if(!all.length)setStatus("সার্ভার সংযোগ হয়েছে, কিন্তু সদস্যের তালিকা খালি। "+responseDiagnostic(data)+"। Apps Script-এর listMemberCardRecords() ফাংশনের Sheet access/return format যাচাই প্রয়োজন।");else render();}catch(e){setStatus("তথ্য লোড হয়নি: "+e.message);}finally{$("reload").disabled=false;}}
-["custom-heading","custom-front","custom-back","custom-sign","show-mobile","show-address","show-district","show-join"].forEach(id=>$(id).addEventListener("input",readDesignControls));
+["custom-heading","custom-front","custom-back","custom-sign","show-mobile","show-address","show-district","show-join","logo-position","photo-layout"].forEach(id=>$(id).addEventListener("input",readDesignControls));
+["logo-position","photo-layout"].forEach(id=>$(id).addEventListener("change",readDesignControls));
 document.querySelectorAll(".template-choice").forEach(btn=>btn.addEventListener("click",()=>{
  document.querySelectorAll(".template-choice").forEach(b=>b.classList.toggle("active",b===btn));
  design.theme=btn.dataset.theme;
