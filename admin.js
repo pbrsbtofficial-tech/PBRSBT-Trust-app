@@ -53,7 +53,31 @@ onAuthStateChanged(auth,async(user)=>{
     logoutButton.classList.remove("admin-hidden");
   }
 });
-// Approval report and announcement manager
+
+function setupAdminSectionNavigation(){
+ const dash=$("dashboard");if(!dash||dash.dataset.navReady==="1")return;
+ dash.dataset.navReady="1";
+ const panels=[...dash.children].filter(el=>el.matches("section.admin-card"));
+ if(!panels.length)return;
+ const nav=document.createElement("nav");nav.className="admin-section-nav";nav.setAttribute("aria-label","Admin বিভাগ");
+ const title=document.createElement("h3");title.textContent="বিভাগ নির্বাচন করুন";
+ const grid=document.createElement("div");grid.className="admin-grid";
+ panels.forEach((panel,index)=>{
+  const h=panel.querySelector("h3,h2");if(!h)return;
+  const btn=document.createElement("button");btn.type="button";btn.className="admin-card admin-nav-card";
+  btn.textContent=h.textContent+"  →";
+  btn.addEventListener("click",()=>{
+   panel.scrollIntoView({behavior:"smooth",block:"start"});
+   panel.classList.remove("admin-panel-focus");void panel.offsetWidth;panel.classList.add("admin-panel-focus");
+  });
+  grid.appendChild(btn);
+ });
+ nav.append(title,grid);dash.insertBefore(nav,dash.children[1]||null);
+ const style=document.createElement("style");
+ style.textContent=".admin-section-nav{margin:18px 0 24px}.admin-nav-card{width:100%;text-align:left;font:inherit;font-weight:650;color:#681c2b;cursor:pointer;transition:transform .2s,box-shadow .2s}.admin-nav-card:hover{transform:translateY(-3px);box-shadow:0 12px 28px #681c2b20}.admin-panel-focus{animation:adminPanelPulse .65s ease}@keyframes adminPanelPulse{0%{transform:translateY(12px);opacity:.65}100%{transform:translateY(0);opacity:1}}.member-bulk-panel{border:2px solid #b78d47;background:#fffaf1}.member-access-item{scroll-margin-top:18px}";
+ document.head.appendChild(style);
+}
+\n// Approval report and announcement manager
 const fmtDate = value => value ? new Date(value).toLocaleString('bn-BD',{dateStyle:'medium',timeStyle:'short'}) : '—';
 async function loadAnnouncements(){
  const host=$("announcement-list");if(!host)return;host.textContent="ঘোষণা লোড হচ্ছে…";
@@ -173,29 +197,85 @@ async function loadMemberAccessManager(){
  const host=$("member-access-list"),msg=$("member-access-message");
  if(!host)return;host.textContent="সদস্য তালিকা লোড হচ্ছে…";
  try{
-  const members=await api("listMemberAccounts",[]);host.replaceChildren();
+  const members=await api("listMemberAccounts",[]);
+  host.replaceChildren();
   if(!members.length){host.textContent="এখনও কোনো সক্রিয় সদস্য অ্যাকাউন্ট নেই।";return;}
+
+  // Bulk permission toolbar: select members and services independently.
+  const bulk=document.createElement("section");bulk.className="admin-card member-bulk-panel";
+  const bulkTitle=document.createElement("h4");bulkTitle.textContent="একসঙ্গে একাধিক সদস্যকে App Access দিন";
+  const bulkHelp=document.createElement("p");bulkHelp.className="admin-muted";bulkHelp.textContent="প্রথমে সদস্য নির্বাচন করুন, তারপর কোন কোন পরিষেবা দিতে চান টিক দিন। নির্বাচিত পরিষেবাগুলিই সদস্যদের বর্তমান Permission-এর সঙ্গে যোগ হবে না—নির্বাচিত তালিকাটিই নতুন Permission হিসেবে সংরক্ষিত হবে।";
+  const memberTools=document.createElement("div");memberTools.className="admin-row";
+  const selectAllLabel=document.createElement("label");selectAllLabel.style.cssText="display:flex;align-items:center;gap:8px";
+  const selectAll=document.createElement("input");selectAll.type="checkbox";selectAll.id="member-access-select-all";
+  const selectAllText=document.createElement("strong");selectAllText.textContent="সব সক্রিয় সদস্য নির্বাচন করুন ("+members.length+")";
+  selectAllLabel.append(selectAll,selectAllText);memberTools.append(selectAllLabel);
+  const serviceBox=document.createElement("div");serviceBox.className="admin-row";
+  const serviceTitle=document.createElement("strong");serviceTitle.textContent="যে পরিষেবাগুলি দেবেন:";
+  const serviceChecks=[];
+  MEMBER_MODULES.forEach(([key,label])=>{
+   const wrap=document.createElement("label");wrap.style.cssText="display:flex;align-items:center;gap:8px";
+   const cb=document.createElement("input");cb.type="checkbox";cb.value=key;cb.className="member-bulk-service";
+   const textNode=document.createElement("span");textNode.textContent=label;wrap.append(cb,textNode);serviceBox.append(wrap);serviceChecks.push(cb);
+  });
+  const bulkAction=document.createElement("button");bulkAction.type="button";bulkAction.className="admin-btn";bulkAction.textContent="নির্বাচিত সদস্যদের Permission দিন";
+  const bulkStatus=document.createElement("p");bulkStatus.className="admin-status";bulkStatus.setAttribute("aria-live","polite");
+  bulk.append(bulkTitle,bulkHelp,memberTools,serviceTitle,serviceBox,bulkAction,bulkStatus);
+  host.appendChild(bulk);
+
+  const memberCards=[];
   members.forEach(member=>{
-   const card=document.createElement("article");card.className="admin-card";
-   const heading=document.createElement("h4");heading.textContent=member.email+" · "+member.mobile;
-   const note=document.createElement("p");note.className="admin-muted";note.textContent="টিক দেওয়া অপশনগুলি সদস্যের Home Page-এ দেখা যাবে।";
+   const card=document.createElement("article");card.className="admin-card member-access-item";
+   const top=document.createElement("div");top.className="admin-top";
+   const heading=document.createElement("h4");heading.textContent=(member.email||"ইমেল নেই")+" · "+(member.mobile||"মোবাইল নেই");
+   const selectWrap=document.createElement("label");selectWrap.style.cssText="display:flex;align-items:center;gap:8px";
+   const pick=document.createElement("input");pick.type="checkbox";pick.className="member-bulk-pick";pick.value=member.uid;
+   const pickText=document.createElement("span");pickText.textContent="Bulk-এর জন্য নির্বাচন";
+   selectWrap.append(pick,pickText);top.append(heading,selectWrap);
+   const note=document.createElement("p");note.className="admin-muted";note.textContent="নিচের টিকগুলি এই সদস্যের বর্তমান Access।";
    const controls=document.createElement("div");controls.className="admin-row";
    MEMBER_MODULES.forEach(([key,label])=>{
-    const wrap=document.createElement("label");wrap.style.display="flex";wrap.style.alignItems="center";wrap.style.gap="8px";
+    const wrap=document.createElement("label");wrap.style.cssText="display:flex;align-items:center;gap:8px";
     const input=document.createElement("input");input.type="checkbox";input.value=key;input.checked=(member.permissions||[]).includes(key);
     const span=document.createElement("span");span.textContent=label;wrap.append(input,span);controls.appendChild(wrap);
    });
-   const save=document.createElement("button");save.type="button";save.className="admin-btn";save.textContent="Permission সংরক্ষণ";
+   const save=document.createElement("button");save.type="button";save.className="admin-btn";save.textContent="শুধু এই সদস্যের Permission সংরক্ষণ";
    save.addEventListener("click",async()=>{
     save.disabled=true;msg.textContent="Permission সংরক্ষণ হচ্ছে…";
     try{
      const selected=[...controls.querySelectorAll('input[type="checkbox"]:checked')].map(x=>x.value);
      await api("setMemberPermissions",[member.uid,selected]);
-     member.permissions=selected;msg.textContent=member.email+"-এর Permission সংরক্ষিত হয়েছে।";
+     member.permissions=selected;msg.textContent=(member.email||member.uid)+"-এর Permission সংরক্ষিত হয়েছে।";
     }catch(e){msg.textContent=e.message||"Permission সংরক্ষণ হয়নি।";}
     finally{save.disabled=false;}
    });
-   card.append(heading,note,controls,save);host.appendChild(card);
+   card.append(top,note,controls,save);host.appendChild(card);
+   memberCards.push({member,pick,controls});
+  });
+  const updateSelectAll=()=>{
+   const picked=memberCards.filter(x=>x.pick.checked).length;
+   selectAll.checked=picked===memberCards.length;
+   selectAll.indeterminate=picked>0&&picked<memberCards.length;
+  };
+  selectAll.addEventListener("change",()=>{memberCards.forEach(x=>x.pick.checked=selectAll.checked);updateSelectAll();});
+  memberCards.forEach(x=>x.pick.addEventListener("change",updateSelectAll));
+  bulkAction.addEventListener("click",async()=>{
+   const chosen=memberCards.filter(x=>x.pick.checked);
+   const permissions=serviceChecks.filter(x=>x.checked).map(x=>x.value);
+   if(!chosen.length){bulkStatus.textContent="অন্তত একজন সদস্য নির্বাচন করুন।";return;}
+   if(!permissions.length){bulkStatus.textContent="অন্তত একটি পরিষেবা নির্বাচন করুন।";return;}
+   if(!confirm(chosen.length+" জন নির্বাচিত সদস্যের Permission নির্ধারিত পরিষেবা অনুযায়ী সংরক্ষণ করবেন?"))return;
+   bulkAction.disabled=true;bulkStatus.textContent="একসঙ্গে Permission আপডেট হচ্ছে…";
+   try{
+    const result=await api("bulkSetMemberPermissions",[chosen.map(x=>x.member.uid),permissions]);
+    chosen.forEach(x=>{
+     x.member.permissions=permissions;
+     x.controls.querySelectorAll('input[type="checkbox"]').forEach(cb=>cb.checked=permissions.includes(cb.value));
+    });
+    bulkStatus.textContent=(result&&result.updated!==undefined?result.updated:chosen.length)+" জন সদস্যের Permission আপডেট হয়েছে।";
+    msg.textContent="Bulk Permission সফলভাবে সংরক্ষিত হয়েছে।";
+   }catch(e){bulkStatus.textContent=e.message||"Bulk Permission সংরক্ষণ হয়নি।";}
+   finally{bulkAction.disabled=false;}
   });
   msg.textContent=members.length+"টি সক্রিয় সদস্য অ্যাকাউন্ট পাওয়া গেছে।";
  }catch(e){host.textContent=e.message||"সদস্য তালিকা লোড হয়নি।";}
