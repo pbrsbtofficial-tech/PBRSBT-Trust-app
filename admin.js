@@ -204,7 +204,7 @@ async function loadMemberAccessManager(){
   // Bulk permission toolbar: select members and services independently.
   const bulk=document.createElement("section");bulk.className="admin-card member-bulk-panel";
   const bulkTitle=document.createElement("h4");bulkTitle.textContent="একসঙ্গে একাধিক সদস্যকে App Access দিন";
-  const bulkHelp=document.createElement("p");bulkHelp.className="admin-muted";bulkHelp.textContent="প্রথমে সদস্য নির্বাচন করুন, তারপর কোন কোন পরিষেবা দিতে চান টিক দিন। নির্বাচিত পরিষেবাগুলিই সদস্যদের বর্তমান Permission-এর সঙ্গে যোগ হবে না—নির্বাচিত তালিকাটিই নতুন Permission হিসেবে সংরক্ষিত হবে।";
+  const bulkHelp=document.createElement("p");bulkHelp.className="admin-muted";bulkHelp.textContent="প্রথমে সদস্য নির্বাচন করুন, তারপর কোন কোন পরিষেবা দিতে চান টিক দিন। নির্বাচিত পরিষেবাগুলি সদস্যদের আগের Permission-এর সঙ্গে যোগ হবে। আগে থেকে থাকা Access বজায় থাকবে।";
   const memberTools=document.createElement("div");memberTools.className="admin-row";
   const selectAllLabel=document.createElement("label");selectAllLabel.style.cssText="display:flex;align-items:center;gap:8px";
   const selectAll=document.createElement("input");selectAll.type="checkbox";selectAll.id="member-access-select-all";
@@ -267,12 +267,16 @@ async function loadMemberAccessManager(){
    if(!confirm(chosen.length+" জন নির্বাচিত সদস্যের Permission নির্ধারিত পরিষেবা অনুযায়ী সংরক্ষণ করবেন?"))return;
    bulkAction.disabled=true;bulkStatus.textContent="একসঙ্গে Permission আপডেট হচ্ছে…";
    try{
-    const result=await api("bulkSetMemberPermissions",[chosen.map(x=>x.member.uid),permissions]);
-    chosen.forEach(x=>{
-     x.member.permissions=permissions;
-     x.controls.querySelectorAll('input[type="checkbox"]').forEach(cb=>cb.checked=permissions.includes(cb.value));
-    });
-    bulkStatus.textContent=(result&&result.updated!==undefined?result.updated:chosen.length)+" জন সদস্যের Permission আপডেট হয়েছে।";
+    let completed=0;
+    for(const entry of chosen){
+     const merged=[...new Set([...(entry.member.permissions||[]),...permissions])];
+     await api("setMemberPermissions",[entry.member.uid,merged]);
+     entry.member.permissions=merged;
+     entry.controls.querySelectorAll('input[type="checkbox"]').forEach(cb=>cb.checked=merged.includes(cb.value));
+     completed++;
+     bulkStatus.textContent=completed+"/"+chosen.length+" জন সদস্য আপডেট হয়েছে…";
+    }
+    bulkStatus.textContent=completed+" জন সদস্যের নির্বাচিত Access যোগ হয়েছে।";
     msg.textContent="Bulk Permission সফলভাবে সংরক্ষিত হয়েছে।";
    }catch(e){bulkStatus.textContent=e.message||"Bulk Permission সংরক্ষণ হয়নি।";}
    finally{bulkAction.disabled=false;}
