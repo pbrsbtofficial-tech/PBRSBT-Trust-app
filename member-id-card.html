@@ -141,7 +141,7 @@ input,button{font:inherit}input[type=search]{flex:1;min-width:220px;padding:12px
 <div class="editor-shell">
  <div class="editor-title"><h2>নিজের মতো ID Card ডিজাইন করুন</h2><span>যে উপাদান সরাবেন, Preview-তে সেটি ধরে টানুন</span></div>
  <div class="editor-toolbar">
-  <label>লেখা/উপাদান নির্বাচন <select id="edit-element"><option value="heading">Trust Heading</option><option value="logo">Logo</option><option value="photo">Member Photo</option><option value="name">Member Name</option><option value="memberId">Member ID</option><option value="details">Member Details</option><option value="validity">Validity</option><option value="custom">Custom Text</option><option value="signature">Authorized Sign</option></select></label>
+  <label>লেখা/উপাদান নির্বাচন <select id="edit-element"><option value="heading">Trust Heading</option><option value="slogan">Trust Slogan</option><option value="logo">Logo</option><option value="memberLabel">MEMBER CARD Label</option><option value="photo">Member Photo</option><option value="name">Member Name</option><option value="designation">Designation</option><option value="memberId">Member ID</option><option value="district">District</option><option value="block">Block</option><option value="footer">Footer Text</option><option value="backTitle">Back Heading</option><option value="father">Father Name</option><option value="dob">Date of Birth</option><option value="mobile">Mobile</option><option value="qr">QR / Verify</option><option value="address">Address</option><option value="instructions">Instructions</option><option value="location">Office Address</option><option value="website">Website</option><option value="validity">Validity</option><option value="custom">Custom Text</option><option value="signature">Authorized Sign</option></select></label>
   <label>Font Size <input id="edit-font-size" type="number" min="6" max="48" value="13"></label>
   <label class="editor-check"><input id="edit-bold" type="checkbox" checked> Bold</label>
   <label>Text Color <input id="edit-color" type="color" value="#681c2b"></label><label class="editor-check"><input id="element-visible" type="checkbox" checked> Show Element</label><button type="button" class="btn light" id="delete-custom-text">নিজের লেখা মুছুন</button>
@@ -158,17 +158,34 @@ input,button{font:inherit}input[type=search]{flex:1;min-width:220px;padding:12px
    <div id="design-stage" class="design-stage theme-green" aria-label="Drag and drop ID card preview">
     <div class="stage-element" data-el="logo"><img id="stage-logo" src="trust-logo.webp" alt="Logo"></div>
     <div class="stage-element" data-el="heading">পশ্চিমবঙ্গ রাজ্য সনাতন ব্রাহ্মণ ট্রাস্ট</div>
-    <div class="stage-element" data-el="photo"><div class="sample-person">ছবি</div></div>
+    <div class="stage-element" data-el="slogan">ঐক্য • সেবা • সংস্কৃতি • মানবকল্যাণ</div>
+    <div class="stage-element" data-el="memberLabel">MEMBER CARD</div>
+    <div class="stage-element" data-el="photo"><div class="sample-person">সদস্যের ছবি</div></div>
     <div class="stage-element" data-el="name">সদস্যের নাম</div>
-    <div class="stage-element" data-el="memberId">Member ID: PBRSBT-0001</div>
-    <div class="stage-element" data-el="details">মোবাইল: ৯৮XXXXXXXX<br>জেলা: কলকাতা</div>
+    <div class="stage-element" data-el="designation">সদস্য</div>
+    <div class="stage-element" data-el="memberId">MEMBER ID: PBRSBT-0001</div>
+    <div class="stage-element" data-el="district">জেলা / DISTRICT</div>
+    <div class="stage-element" data-el="block">ব্লক / BLOCK</div>
+    <div class="stage-element" data-el="footer">OFFICIAL MEMBER • NON-TRANSFERABLE</div>
     <div class="stage-element" data-el="validity">মেয়াদ: 31-12-2028</div>
     <div class="stage-element" data-el="custom">আপনার নিজস্ব লেখা</div>
    </div>
    <div class="editor-preview-label" style="margin-top:14px">BACK SIDE — Authorized Sign Preview</div>
    <div class="design-stage back-stage theme-green" id="back-stage">
+    <div class="stage-element" data-el="logo"><img src="trust-logo.webp" style="width:100%;height:100%;object-fit:contain"></div>
+    <div class="stage-element" data-el="heading">পশ্চিমবঙ্গ রাজ্য সনাতন ব্রাহ্মণ ট্রাস্ট</div>
+    <div class="stage-element" data-el="slogan">ঐক্য • সেবা • সংস্কৃতি • মানবকল্যাণ</div>
+    <div class="stage-element" data-el="backTitle">MEMBERSHIP INFORMATION</div>
+    <div class="stage-element" data-el="father">Father Name</div>
+    <div class="stage-element" data-el="dob">DOB</div>
+    <div class="stage-element" data-el="mobile">Mobile No</div>
+    <div class="stage-element" data-el="qr">SCAN / VERIFY QR</div>
+    <div class="stage-element" data-el="address">Address</div>
+    <div class="stage-element" data-el="instructions">নির্দেশিকা ও কার্ড ব্যবহারের নিয়ম</div>
+    <div class="stage-element" data-el="location">ট্রাস্ট অফিসের ঠিকানা</div>
+    <div class="stage-element" data-el="website">Website</div>
+    <div class="stage-element" data-el="backFooter">পশ্চিমবঙ্গ রাজ্য সনাতন ব্রাহ্মণ ট্রাস্ট</div>
     <div class="stage-element" data-el="signature"><img id="stage-sign" alt="Authorized Sign" style="width:100%;height:100%;object-fit:contain"></div>
-    <div class="back-stage-copy">নিয়মাবলি / যোগাযোগ / সদস্য সংক্রান্ত তথ্য</div>
    </div>
   </div>
   <div class="editor-position">
@@ -221,8 +238,8 @@ import {CENTRAL_ADMIN_API_URL} from "./central-admin-config.js";
 const $=id=>document.getElementById(id);
 let all=[],selected=new Set(),allowed=false;
 const defaultLayout={logo:{x:1,y:2,w:28,h:17},heading:{x:27,y:3,w:70,h:10},slogan:{x:28,y:12,w:69,h:5},memberLabel:{x:27,y:18,w:46,h:5},photo:{x:13,y:24,w:73,h:31},name:{x:31,y:56,w:65,h:6},designation:{x:20,y:62,w:64,h:5},memberId:{x:27,y:69,w:46,h:8},district:{x:5,y:83,w:42,h:7},block:{x:65,y:83,w:30,h:7},footer:{x:12,y:94,w:80,h:4},details:{x:50,y:36,w:45,h:15},validity:{x:5,y:89,w:90,h:4},custom:{x:5,y:89,w:90,h:4},signature:{x:65,y:80,w:25,h:8},backTitle:{x:26,y:20,w:68,h:7},father:{x:50,y:29,w:45,h:7},dob:{x:50,y:38,w:45,h:7},mobile:{x:50,y:47,w:45,h:7},qr:{x:5,y:29,w:36,h:32},address:{x:38,y:56,w:57,h:10},instructions:{x:8,y:70,w:84,h:13},location:{x:8,y:84,w:84,h:5},website:{x:8,y:89,w:84,h:4},backFooter:{x:8,y:94,w:84,h:4}};
-const design={theme:"green",logoPosition:"center",photoLayout:"photo-left",heading:"সদস্য পরিচয়পত্র",frontText:"",backText:"",signText:"অনুমোদিত স্বাক্ষর",showMobile:true,showAddress:true,showDistrict:true,showJoin:false,logoSrc:"trust-logo.webp",signSrc:"",validityText:"মেয়াদ: 31-12-2028",customText:"আপনার নিজস্ব লেখা",fontSize:13,bold:true,textColor:"#681c2b",hiddenElements:{},layout:JSON.parse(JSON.stringify(defaultLayout))};
-function updateStage(){const stage=$("design-stage");if(!stage)return;stage.className="design-stage theme-"+design.theme;stage.querySelectorAll("[data-el]").forEach(el=>{const key=el.dataset.el,p=design.layout[key];if(p)el.style.cssText=placeStyle(key);});$("stage-logo").src=design.logoSrc||"trust-logo.webp";$("stage-sign").src=design.signSrc||"";const h=stage.querySelector('[data-el="heading"]');if(h)h.textContent=design.heading||"পশ্চিমবঙ্গ রাজ্য সনাতন ব্রাহ্মণ ট্রাস্ট";const v=stage.querySelector('[data-el="validity"]');if(v)v.textContent=design.validityText||"";const c=stage.querySelector('[data-el="custom"]');if(c)c.textContent=design.customText||design.frontText||"";document.querySelectorAll(".template-choice").forEach(b=>b.classList.toggle("active",b.dataset.theme===design.theme));}
+const design={theme:"green",logoPosition:"center",photoLayout:"photo-left",heading:"পশ্চিমবঙ্গ রাজ্য সনাতন ব্রাহ্মণ ট্রাস্ট",slogan:"ঐক্য • সেবা • সংস্কৃতি • মানবকল্যাণ",memberLabel:"MEMBER CARD",backTitle:"MEMBERSHIP INFORMATION",footerText:"OFFICIAL MEMBER • NON-TRANSFERABLE",instructions:"নির্দেশিকা\n• এই কার্ডটি নিরাপদে রাখুন এবং দাপ্তরিক কাজের সময় সাথে রাখুন।\n• এই কার্ডটি হস্তান্তরযোগ্য নয়।\n• কার্ড হারিয়ে গেলে বা এর অপব্যবহার হলে ট্রাস্ট অফিসে জানান।",locationText:"শান্তিপুর, মেচেদা, কোলাঘাট, পূর্ব মেদিনীপুর, পশ্চিমবঙ্গ, ভারত।",websiteText:"https://sites.google.com/view/pbrsbt/our-activity",frontText:"",backText:"",signText:"অনুমোদিত স্বাক্ষর",showMobile:true,showAddress:true,showDistrict:true,showJoin:false,logoSrc:"trust-logo.webp",signSrc:"",validityText:"মেয়াদ: 31-12-2028",customText:"আপনার নিজস্ব লেখা",fontSize:13,bold:true,textColor:"#681c2b",hiddenElements:{},layout:JSON.parse(JSON.stringify(defaultLayout))};
+function updateStage(){const stage=$("design-stage");if(!stage)return;stage.className="design-stage theme-"+design.theme;document.querySelectorAll("#design-stage [data-el],#back-stage [data-el]").forEach(el=>{const key=el.dataset.el,p=design.layout[key];if(p)el.style.cssText=placeStyle(key);});$("stage-logo").src=design.logoSrc||"trust-logo.webp";$("stage-sign").src=design.signSrc||"";const h=stage.querySelector('[data-el="heading"]');if(h)h.textContent=design.heading||"পশ্চিমবঙ্গ রাজ্য সনাতন ব্রাহ্মণ ট্রাস্ট";const v=stage.querySelector('[data-el="validity"]');if(v)v.textContent=design.validityText||"";const c=stage.querySelector('[data-el="custom"]');if(c)c.textContent=design.customText||design.frontText||"";document.querySelectorAll(".template-choice").forEach(b=>b.classList.toggle("active",b.dataset.theme===design.theme));}
 function selectEditorElement(key){design.selectedElement=key;const p=design.layout[key]||defaultLayout[key];$("element-visible").checked=!(design.hiddenElements&&design.hiddenElements[key]);$("edit-element").value=key;$("edit-x").value=p.x;$("edit-y").value=p.y;$("edit-w").value=p.w;$("edit-h").value=p.h;document.querySelectorAll("#design-stage [data-el],#back-stage [data-el]").forEach(el=>el.classList.toggle("selected",el.dataset.el===key));}
 function syncElementSliders(){const key=$("edit-element").value;design.selectedElement=key;const p=design.layout[key]||defaultLayout[key];p.x=Number($("edit-x").value);p.y=Number($("edit-y").value);p.w=Number($("edit-w").value);p.h=Number($("edit-h").value);updateStage();selectEditorElement(key);}
 function saveDesign(){readDesignControls();try{localStorage.setItem("pbrsbt_member_card_design_v2",JSON.stringify(design));$("design-save-status").textContent="ডিজাইন এই ব্রাউজারে Save হয়েছে এবং সব সদস্যের Preview/Print-এ প্রয়োগ করা হয়েছে।";if(all.length)render();}catch(e){$("design-save-status").textContent="Save করা যায়নি: "+e.message;}}
