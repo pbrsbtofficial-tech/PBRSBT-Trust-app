@@ -77,7 +77,8 @@ function setupAdminSectionNavigation(){
  style.textContent=".admin-section-nav{margin:18px 0 24px}.admin-nav-card{width:100%;text-align:left;font:inherit;font-weight:650;color:#681c2b;cursor:pointer;transition:transform .2s,box-shadow .2s}.admin-nav-card:hover{transform:translateY(-3px);box-shadow:0 12px 28px #681c2b20}.admin-panel-focus{animation:adminPanelPulse .65s ease}@keyframes adminPanelPulse{0%{transform:translateY(12px);opacity:.65}100%{transform:translateY(0);opacity:1}}.member-bulk-panel{border:2px solid #b78d47;background:#fffaf1}.member-access-item{scroll-margin-top:18px}";
  document.head.appendChild(style);
 }
-\n// Approval report and announcement manager
+
+// Approval report and announcement manager
 const fmtDate = value => value ? new Date(value).toLocaleString('bn-BD',{dateStyle:'medium',timeStyle:'short'}) : '—';
 async function loadAnnouncements(){
  const host=$("announcement-list");if(!host)return;host.textContent="ঘোষণা লোড হচ্ছে…";
