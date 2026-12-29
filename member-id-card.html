@@ -34,6 +34,22 @@ input,button{font:inherit}input[type=search]{flex:1;min-width:220px;padding:12px
 .backside img{width:34px;height:34px;object-fit:contain;background:white;border-radius:8px;padding:2px}
 .backside h4{font-size:10px;margin:4px 0;color:#f4d99f}.backside p{font-size:8px;line-height:1.5;margin:4px 0}
 .signline{border-top:1px solid #e7cf9a;width:45%;margin:9px auto 3px;padding-top:3px;font-size:8px}
+/* Add-on design controls: existing generator behavior remains intact */
+.design-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;margin-top:12px}
+.design-field{display:flex;flex-direction:column;gap:5px;font-size:13px;color:#523c26}
+.design-field input,.design-field select{box-sizing:border-box;width:100%;padding:10px;border:1px solid #d8cdbd;border-radius:9px;background:#fff}
+.design-toggles{display:flex;gap:14px;flex-wrap:wrap;margin-top:12px;font-size:13px}
+.design-toggles label{display:flex;gap:6px;align-items:center}
+.design-note{font-size:12px;color:#776b60;margin:8px 0 0}
+.front.theme-royal{background:linear-gradient(135deg,#fff9e9,#ead8ad);border:2px solid #9b762d}
+.front.theme-maroon{background:linear-gradient(135deg,#fff8f5,#ecd7d8);border:2px solid #8c3342}
+.front.theme-green{background:linear-gradient(135deg,#f4fff9,#d6e9df);border:2px solid #155047}
+.backside.theme-royal{background:linear-gradient(145deg,#6d4b16,#2f2618);border-color:#e6c36e}
+.backside.theme-maroon{background:linear-gradient(145deg,#681c2b,#35121d);border-color:#d7a0a7}
+.backside.theme-green{background:linear-gradient(145deg,#155047,#0b3732);border-color:#c9a15b}
+.custom-card-line{font-size:8px;line-height:1.35;margin-top:3px;color:#155047;font-weight:700}
+.back-custom-line{font-size:8px;line-height:1.4;margin:5px auto;max-width:95%;white-space:pre-wrap}
+
 .back-link{display:inline-block;color:#fff;margin-top:12px;text-decoration:none}
 .hidden{display:none!important}
 @media print{
@@ -56,6 +72,28 @@ input,button{font:inherit}input[type=search]{flex:1;min-width:220px;padding:12px
 <div class="controls" style="margin-top:12px"><button id="psd-selected" class="btn" disabled>নির্বাচিত PSD Download</button><button id="zip-all" class="btn alt" disabled>সব PSD + CSV ZIP Download</button><button id="csv-download" class="btn light" disabled>Member Sheet CSV Download</button></div>
 <p class="admin-muted">প্রত্যেক সদস্যের আলাদা PSD তৈরি হবে। ZIP-এ সব PSD ও সম্পূর্ণ CSV থাকবে।</p>
 </section>
+<section class="panel screen-only" id="design-panel">
+<h2 style="margin:0;color:#681c2b;font-size:18px">কার্ড ডিজাইন ও নিজের লেখা যোগ করুন</h2>
+<p class="design-note">এখানকার পরিবর্তন Preview, Print/PDF এবং PSD-তে প্রযোজ্য হবে। সদস্যদের মূল Sheet-এর তথ্য পরিবর্তন হবে না।</p>
+<div class="design-grid">
+<label class="design-field">Card Template
+<select id="card-theme"><option value="green">PBRSBT Classic Green</option><option value="royal">Royal Gold</option><option value="maroon">Maroon Premium</option></select></label>
+<label class="design-field">কার্ডের শিরোনাম
+<input id="custom-heading" maxlength="48" value="সদস্য পরিচয়পত্র" placeholder="যেমন: কেন্দ্রীয় সদস্য পরিচয়পত্র"></label>
+<label class="design-field">সামনের পাশে অতিরিক্ত লেখা
+<input id="custom-front" maxlength="70" placeholder="যেমন: সেবা • সংস্কৃতি • ঐক্য"></label>
+<label class="design-field">পেছনের পাশে নিজের লেখা
+<input id="custom-back" maxlength="180" placeholder="নিয়ম, যোগাযোগ বা অন্য তথ্য লিখুন"></label>
+<label class="design-field">স্বাক্ষরের নিচে পদ / পরিচয়
+<input id="custom-sign" maxlength="48" value="অনুমোদিত স্বাক্ষর" placeholder="যেমন: সম্পাদক"></label>
+</div>
+<div class="design-toggles">
+<label><input type="checkbox" id="show-mobile" checked> মোবাইল নম্বর</label>
+<label><input type="checkbox" id="show-address" checked> ঠিকানা</label>
+<label><input type="checkbox" id="show-district" checked> ব্লক / জেলা</label>
+<label><input type="checkbox" id="show-join"> যোগদানের তারিখ</label>
+</div>
+</section>
 <section id="records" aria-live="polite"></section>
 <a class="back-link" href="admin.html">← Admin Dashboard-এ ফিরুন</a>
 </main>
@@ -67,6 +105,20 @@ import {onAuthStateChanged} from "https://www.gstatic.com/firebasejs/10.14.1/fir
 import {CENTRAL_ADMIN_API_URL} from "./central-admin-config.js";
 const $=id=>document.getElementById(id);
 let all=[],selected=new Set(),allowed=false;
+const design={theme:"green",heading:"সদস্য পরিচয়পত্র",frontText:"",backText:"",signText:"অনুমোদিত স্বাক্ষর",showMobile:true,showAddress:true,showDistrict:true,showJoin:false};
+function readDesignControls(){
+ design.theme=$("card-theme").value;
+ design.heading=$("custom-heading").value.trim();
+ design.frontText=$("custom-front").value.trim();
+ design.backText=$("custom-back").value.trim();
+ design.signText=$("custom-sign").value.trim();
+ design.showMobile=$("show-mobile").checked;
+ design.showAddress=$("show-address").checked;
+ design.showDistrict=$("show-district").checked;
+ design.showJoin=$("show-join").checked;
+ if(all.length)render();
+}
+
 const aliases={
  name:["member name","name","full name","নাম","সদস্যের নাম","সদস্য নাম"],
  id:["member id","memberid","id","সদস্য আইডি","সদস্য id","আইডি"],
@@ -104,9 +156,16 @@ function responseDiagnostic(data){
 async function api(action,args){const user=auth.currentUser;if(!user)throw Error("Admin Google account দিয়ে Login করুন।");const token=await user.getIdToken(true);const r=await fetch(CENTRAL_ADMIN_API_URL,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({action,args:[token,...args]})});const p=await r.json();if(!r.ok||!p.ok)throw Error(p.message||"সার্ভার অনুরোধ ব্যর্থ হয়েছে।");return p.data;}
 function cardMarkup(row,index){
  const name=val(row,aliases.name)||"নাম পাওয়া যায়নি",id=val(row,aliases.id)||"ID নেই",mobile=val(row,aliases.mobile),address=val(row,aliases.address),district=val(row,aliases.district),block=val(row,aliases.block),photo=photoUrl(row.__photo||val(row,aliases.photo)),join=val(row,aliases.join);
- const photoHtml=photo?'<img class="photo" src="'+esc(photo)+'" alt="সদস্যের ছবি" onerror="this.style.visibility=\'hidden\'">':'<div class="photo" style="display:grid;place-items:center;font-size:8px;color:#777">ছবি নেই</div>';
- const identity=esc(id);
- return '<article class="member" data-index="'+index+'"><div class="member-head screen-only"><input type="checkbox" class="pick" data-index="'+index+'" '+(selected.has(index)?"checked":"")+'><strong>'+esc(name)+'</strong><small>'+identity+'</small></div><div class="card-preview front"><div class="card-brand"><img src="trust-logo.webp" alt=""><b>পশ্চিমবঙ্গ রাজ্য সনাতন ব্রাহ্মণ ট্রাস্ট<br>সদস্য পরিচয়পত্র</b></div><div class="card-body">'+photoHtml+'<div class="card-info"><div class="card-name">'+esc(name)+'</div><div class="card-id">Member ID: '+identity+'</div><div>মোবাইল: '+esc(mobile||"—")+'</div><div>ঠিকানা: '+esc(address||"—")+'</div><div>ব্লক / জেলা: '+esc([block,district].filter(Boolean).join(" / ")||"—")+'</div></div></div></div><div class="card-preview backside"><img src="trust-logo.webp" alt=""><h4>পশ্চিমবঙ্গ রাজ্য সনাতন ব্রাহ্মণ ট্রাস্ট</h4><p>এই পরিচয়পত্র ট্রাস্টের সম্পত্তি। প্রয়োজনে পরিচয় যাচাইয়ের জন্য ট্রাস্টের সঙ্গে যোগাযোগ করুন।</p><p>সদস্য: '+esc(name)+' · '+identity+'</p><div class="signline">অনুমোদিত স্বাক্ষর</div></div></article>';
+ const photoHtml=photo?'<img class="photo" src="'+esc(photo)+'" alt="সদস্যের ছবি" onerror="this.style.visibility=\\'hidden\\'">':'<div class="photo" style="display:grid;place-items:center;font-size:8px;color:#777">ছবি নেই</div>';
+ const identity=esc(id),theme=design.theme;
+ const details=[];
+ if(design.showMobile)details.push('<div>মোবাইল: '+esc(mobile||"—")+'</div>');
+ if(design.showAddress)details.push('<div>ঠিকানা: '+esc(address||"—")+'</div>');
+ if(design.showDistrict)details.push('<div>ব্লক / জেলা: '+esc([block,district].filter(Boolean).join(" / ")||"—")+'</div>');
+ if(design.showJoin&&join)details.push('<div>যোগদান: '+esc(join)+'</div>');
+ const frontExtra=design.frontText?'<div class="custom-card-line">'+esc(design.frontText)+'</div>':'';
+ const backExtra=design.backText?'<p class="back-custom-line">'+esc(design.backText)+'</p>':'';
+ return '<article class="member" data-index="'+index+'"><div class="member-head screen-only"><input type="checkbox" class="pick" data-index="'+index+'" '+(selected.has(index)?"checked":"")+'><strong>'+esc(name)+'</strong><small>'+identity+'</small></div><div class="card-preview front theme-'+theme+'"><div class="card-brand"><img src="trust-logo.webp" alt=""><b>পশ্চিমবঙ্গ রাজ্য সনাতন ব্রাহ্মণ ট্রাস্ট<br>'+esc(design.heading||"সদস্য পরিচয়পত্র")+'</b></div><div class="card-body">'+photoHtml+'<div class="card-info"><div class="card-name">'+esc(name)+'</div><div class="card-id">Member ID: '+identity+'</div>'+details.join("")+frontExtra+'</div></div></div><div class="card-preview backside theme-'+theme+'"><img src="trust-logo.webp" alt=""><h4>পশ্চিমবঙ্গ রাজ্য সনাতন ব্রাহ্মণ ট্রাস্ট</h4>'+backExtra+'<p>এই পরিচয়পত্র ট্রাস্টের সম্পত্তি। প্রয়োজনে পরিচয় যাচাইয়ের জন্য ট্রাস্টের সঙ্গে যোগাযোগ করুন।</p><p>সদস্য: '+esc(name)+' · '+identity+'</p><div class="signline">'+esc(design.signText||"অনুমোদিত স্বাক্ষর")+'</div></div></article>';
 }
 function render(){
  const host=$("records");host.innerHTML="";
@@ -117,6 +176,7 @@ function render(){
 }
 function updateButtons(){const count=selected.size;$("print-selected").disabled=!count;$("psd-selected").disabled=!count;$("print-all").disabled=!all.length;$("zip-all").disabled=!all.length;$("csv-download").disabled=!all.length;$("select-all").disabled=!all.length;$("select-all").textContent=count===all.length?"নির্বাচন বাতিল":"সব নির্বাচন";}
 async function load(){if(!allowed)return;setStatus("সদস্যদের Google Sheet থেকে তথ্য আনা হচ্ছে…");$("reload").disabled=true;try{const data=await api("listMemberCardRecords",[]);all=extractRows(data);selected=new Set();if(!all.length)setStatus("সার্ভার সংযোগ হয়েছে, কিন্তু সদস্যের তালিকা খালি। "+responseDiagnostic(data)+"। Apps Script-এর listMemberCardRecords() ফাংশনের Sheet access/return format যাচাই প্রয়োজন।");else render();}catch(e){setStatus("তথ্য লোড হয়নি: "+e.message);}finally{$("reload").disabled=false;}}
+["card-theme","custom-heading","custom-front","custom-back","custom-sign","show-mobile","show-address","show-district","show-join"].forEach(id=>$(id).addEventListener("input",readDesignControls));
 $("reload").addEventListener("click",load);
 $("select-all").addEventListener("click",()=>{if(selected.size===all.length)selected.clear();else all.forEach((_,i)=>selected.add(i));render();});
 
@@ -130,16 +190,22 @@ function fileStem(row,i){return (val(row,aliases.id)||("member-"+(i+1))).replace
 function imageFor(src){return new Promise(resolve=>{if(!src){resolve(null);return;}const im=new Image();im.onload=()=>resolve(im);im.onerror=()=>resolve(null);im.src=src;});}
 async function buildPsd(row,i){
  const W=1012,H=638,c=document.createElement("canvas");c.width=W;c.height=H;const x=c.getContext("2d");
- const g=x.createLinearGradient(0,0,W,H);g.addColorStop(0,"#fffdf7");g.addColorStop(1,"#f0e4cf");x.fillStyle=g;x.fillRect(0,0,W,H);x.strokeStyle="#c7a15b";x.lineWidth=12;x.strokeRect(8,8,W-16,H-16);
+ const palettes={green:["#fffdf7","#f0e4cf","#c7a15b","#681c2b","#155047"],royal:["#fff9e9","#ead8ad","#9b762d","#684713","#3f3018"],maroon:["#fff8f5","#ecd7d8","#8c3342","#681c2b","#7b2638"]};
+ const pal=palettes[design.theme]||palettes.green;
+ const g=x.createLinearGradient(0,0,W,H);g.addColorStop(0,pal[0]);g.addColorStop(1,pal[1]);x.fillStyle=g;x.fillRect(0,0,W,H);x.strokeStyle=pal[2];x.lineWidth=12;x.strokeRect(8,8,W-16,H-16);
  const logo=await imageFor("trust-logo.webp");if(logo)x.drawImage(logo,42,34,88,88);
- x.fillStyle="#681c2b";x.font="bold 30px sans-serif";x.fillText("পশ্চিমবঙ্গ রাজ্য সনাতন ব্রাহ্মণ ট্রাস্ট",150,70);x.font="bold 24px sans-serif";x.fillText("সদস্য পরিচয়পত্র",150,110);
- x.strokeStyle="#c7a15b";x.lineWidth=3;x.beginPath();x.moveTo(42,140);x.lineTo(W-42,140);x.stroke();
- const photo=await imageFor(row.__photo||photoUrl(val(row,aliases.photo)));x.fillStyle="#eee6d8";x.fillRect(54,176,245,330);x.strokeStyle="#c7a15b";x.lineWidth=5;x.strokeRect(54,176,245,330);
+ x.fillStyle=pal[3];x.font="bold 30px sans-serif";x.fillText("পশ্চিমবঙ্গ রাজ্য সনাতন ব্রাহ্মণ ট্রাস্ট",150,70);x.font="bold 24px sans-serif";x.fillText(design.heading||"সদস্য পরিচয়পত্র",150,110);
+ x.strokeStyle=pal[2];x.lineWidth=3;x.beginPath();x.moveTo(42,140);x.lineTo(W-42,140);x.stroke();
+ const photo=await imageFor(row.__photo||photoUrl(val(row,aliases.photo)));x.fillStyle="#eee6d8";x.fillRect(54,176,245,330);x.strokeStyle=pal[2];x.lineWidth=5;x.strokeRect(54,176,245,330);
  if(photo){const scale=Math.max(235/photo.width,320/photo.height),sw=235/scale,sh=320/scale;x.save();x.beginPath();x.rect(59,181,235,320);x.clip();x.drawImage(photo,(photo.width-sw)/2,(photo.height-sh)/2,sw,sh,59,181,235,320);x.restore();}
  else{x.fillStyle="#777";x.font="24px sans-serif";x.fillText("ছবি নেই",126,350);}
- let y=205;const fields=[["নাম",val(row,aliases.name)],["Member ID",val(row,aliases.id)],["মোবাইল",val(row,aliases.mobile)],["ঠিকানা",val(row,aliases.address)],["ব্লক / জেলা",[val(row,aliases.block),val(row,aliases.district)].filter(Boolean).join(" / ")],["যোগদানের তারিখ",val(row,aliases.join)]];
- fields.forEach(([label,value])=>{x.fillStyle="#681c2b";x.font="bold 22px sans-serif";x.fillText(label,345,y);x.fillStyle="#302820";x.font="22px sans-serif";const s=String(value||"—");x.fillText(s.slice(0,34),510,y);if(s.length>34)x.fillText(s.slice(34,68),510,y+28);y+=68;});
- x.fillStyle="#155047";x.font="bold 18px sans-serif";x.fillText("সেবা • সংস্কৃতি • ঐক্য",W-300,H-54);
+ let y=205;const fields=[["নাম",val(row,aliases.name)],["Member ID",val(row,aliases.id)]];
+ if(design.showMobile)fields.push(["মোবাইল",val(row,aliases.mobile)]);
+ if(design.showAddress)fields.push(["ঠিকানা",val(row,aliases.address)]);
+ if(design.showDistrict)fields.push(["ব্লক / জেলা",[val(row,aliases.block),val(row,aliases.district)].filter(Boolean).join(" / ")]);
+ if(design.showJoin)fields.push(["যোগদানের তারিখ",val(row,aliases.join)]);
+ fields.forEach(([label,value])=>{x.fillStyle=pal[3];x.font="bold 22px sans-serif";x.fillText(label,345,y);x.fillStyle="#302820";x.font="22px sans-serif";const text=String(value||"—");x.fillText(text.slice(0,34),510,y);if(text.length>34)x.fillText(text.slice(34,68),510,y+28);y+=Math.min(68,Math.max(48,390/Math.max(fields.length,1)));});
+ if(design.frontText){x.fillStyle=pal[4];x.font="bold 18px sans-serif";x.fillText(design.frontText.slice(0,54),345,570);}
  if(!window.agPsd?.writePsd)throw Error("PSD Library লোড হয়নি। ইন্টারনেট সংযোগ পরীক্ষা করুন।");
  const bytes=window.agPsd.writePsd({width:W,height:H,children:[{name:"PBRSBT Member ID Card",canvas:c}]});
  return new Blob([bytes],{type:"application/octet-stream"});
