@@ -229,8 +229,6 @@ input,button{font:inherit}input[type=search]{flex:1;min-width:220px;padding:12px
 <section id="records" aria-live="polite"></section>
 <a class="back-link" href="admin.html">← Admin Dashboard-এ ফিরুন</a>
 </main>
-<script src="https://cdn.jsdelivr.net/npm/ag-psd@34.4.1/dist/bundle.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
 <script type="module">
 import {auth} from "./firebase-config.js";
 import {onAuthStateChanged} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
@@ -278,7 +276,7 @@ function readDesignControls(){
  design.showDistrict=$("show-district").checked;
  design.showJoin=$("show-join").checked;
  if($("design-stage")){const h=$("design-stage").querySelector('[data-el="heading"]');if(h)h.textContent=design.heading||"পশ্চিমবঙ্গ রাজ্য সনাতন ব্রাহ্মণ ট্রাস্ট";const c=$("design-stage").querySelector('[data-el="custom"]');if(c)c.textContent=design.customText||design.frontText||"";const v=$("design-stage").querySelector('[data-el="validity"]');if(v)v.textContent=design.validityText||"";updateStage();}
- if(all.length)render();
+ /* Member cards refresh on Save & Apply, not on every keystroke. */
 }
 
 const aliases={
@@ -315,16 +313,16 @@ function responseDiagnostic(data){
  if(!data || typeof data!=="object") return "API response type: "+typeof data;
  return "API response keys: "+Object.keys(data).join(", ")+"; records="+(Array.isArray(data.records)?data.records.length:"missing");
 }
-async function api(action,args){const user=auth.currentUser;if(!user)throw Error("Admin Google account দিয়ে Login করুন।");const token=await user.getIdToken(true);const r=await fetch(CENTRAL_ADMIN_API_URL,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({action,args:[token,...args]})});const p=await r.json();if(!r.ok||!p.ok)throw Error(p.message||"সার্ভার অনুরোধ ব্যর্থ হয়েছে।");return p.data;}
+async function api(action,args){const user=auth.currentUser;if(!user)throw Error("Admin Google account দিয়ে Login করুন।");const token=await user.getIdToken();const r=await fetch(CENTRAL_ADMIN_API_URL,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({action,args:[token,...args]})});const p=await r.json();if(!r.ok||!p.ok)throw Error(p.message||"সার্ভার অনুরোধ ব্যর্থ হয়েছে।");return p.data;}
 function placeStyle(key){const p=design.layout[key]||defaultLayout[key];return 'left:'+p.x+'%;top:'+p.y+'%;width:'+p.w+'%;height:'+p.h+'%;display:'+(design.hiddenElements&&design.hiddenElements[key]?'none':'block')+';';}
 function cardMarkup(row,index){
  const name=val(row,aliases.name)||"নাম পাওয়া যায়নি",id=val(row,aliases.id)||"ID নেই",mobile=val(row,aliases.mobile),address=val(row,aliases.address),district=val(row,aliases.district),block=val(row,aliases.block),photo=photoUrl(row.__photo||val(row,aliases.photo)),join=val(row,aliases.join),designation=val(row,aliases.designation)||"সদস্য";
  const theme=design.theme,identity=esc(id),logo=esc(design.logoSrc||"trust-logo.webp"),sign=design.signSrc?'<img src="'+esc(design.signSrc)+'" alt="স্বাক্ষর" style="width:100%;height:100%;object-fit:contain">':'';
- const photoHtml=photo?'<img src="'+esc(photo)+'" alt="সদস্যের ছবি" style="width:100%;height:100%;object-fit:cover">':'<div class="sample-person">ছবি নেই</div>';
+ const photoHtml=photo?'<img loading="lazy" decoding="async" src="'+esc(photo)+'" alt="সদস্যের ছবি" style="width:100%;height:100%;object-fit:cover">':'<div class="sample-person">ছবি নেই</div>';
  const el=(key,content,extra="")=>'<div class="stage-element" data-el="'+key+'" style="'+placeStyle(key)+extra+'">'+content+'</div>';
  const details=[];if(design.showMobile)details.push('মোবাইল: '+esc(mobile||"—"));if(design.showAddress)details.push('ঠিকানা: '+esc(address||"—"));if(design.showDistrict)details.push('জেলা: '+esc(district||"—"));if(design.showJoin&&join)details.push('যোগদান: '+esc(join));
  const front='<div class="card-preview front theme-'+theme+' design-stage">'+
- el("logo",'<img src="'+logo+'" alt="Trust Logo" style="width:100%;height:100%;object-fit:contain">')+
+ el("logo",'<img loading="lazy" decoding="async" src="'+logo+'" alt="Trust Logo" style="width:100%;height:100%;object-fit:contain">')+
  el("heading",esc(design.heading||"পশ্চিমবঙ্গ রাজ্য সনাতন ব্রাহ্মণ ট্রাস্ট"),'font-size:clamp(9px,1.45vw,17px);font-weight:900;')+
  el("slogan",esc(design.slogan||"ঐক্য • সেবা • সংস্কৃতি • মানবকল্যাণ"),'font-size:clamp(6px,.9vw,11px);color:#15804e;')+
  el("memberLabel",esc(design.memberLabel||"MEMBER CARD"),'font-size:clamp(8px,1.2vw,14px);')+
@@ -356,8 +354,7 @@ function cardMarkup(row,index){
  return '<article class="member" data-index="'+index+'"><div class="member-head screen-only"><input type="checkbox" class="pick" data-index="'+index+'" '+(selected.has(index)?"checked":"")+'><strong>'+esc(name)+'</strong><small>'+identity+'</small></div>'+front+back+'</article>';
 }
 function render(){
- const host=$("records");host.innerHTML="";
- all.forEach((row,index)=>{host.insertAdjacentHTML("beforeend",cardMarkup(row,index));});
+ const host=$("records");host.innerHTML=all.map((row,index)=>cardMarkup(row,index)).join("");
  host.querySelectorAll(".pick").forEach(cb=>cb.addEventListener("change",()=>{const i=Number(cb.dataset.index);cb.checked?selected.add(i):selected.delete(i);updateButtons();}));
  setStatus(all.length?("Sheet থেকে "+all.length+" জন সদস্যের তথ্য লোড হয়েছে। একসঙ্গে সব ID Card তৈরি করা যাবে। "+selected.size+"টি নির্বাচিত।"):"কোনো সদস্যের তথ্য পাওয়া যায়নি। Sheet ID, Tab ও header যাচাই প্রয়োজন।");
  updateButtons();
@@ -412,14 +409,22 @@ async function buildPsd(row,i){
  const bytes=window.agPsd.writePsd({width:W,height:H,children:[{name:"Front Side - PBRSBT Vertical",canvas:front},{name:"Back Side - Membership Info",canvas:back}]});
  return new Blob([bytes],{type:"application/octet-stream"});
 }
+async function ensureExportLibrary(kind){
+ const specs={psd:{test:()=>!!window.agPsd?.writePsd,url:"https://cdn.jsdelivr.net/npm/ag-psd@34.4.1/dist/bundle.js",name:"PSD"},zip:{test:()=>!!window.JSZip,url:"https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js",name:"ZIP"}};
+ const x=specs[kind];if(!x)throw Error("Unknown export library");if(x.test())return;
+ const id="pbrsbt-lib-"+kind;let script=document.getElementById(id);
+ if(!script){script=document.createElement("script");script.id=id;script.src=x.url;script.async=true;document.head.appendChild(script);}
+ await new Promise((resolve,reject)=>{if(x.test()){resolve();return;}script.addEventListener("load",resolve,{once:true});script.addEventListener("error",()=>reject(Error(x.name+" লাইব্রেরি লোড হয়নি। ইন্টারনেট সংযোগ পরীক্ষা করুন।")),{once:true});});
+ if(!x.test())throw Error(x.name+" লাইব্রেরি পাওয়া যায়নি।");
+}
 async function exportSelectedPsd(){
  const ids=[...selected];if(!ids.length)return;$("psd-selected").disabled=true;
- try{if(ids.length===1){const i=ids[0];downloadBlob(await buildPsd(all[i],i),fileStem(all[i],i)+".psd");}
+ try{setStatus("PSD লাইব্রেরি লোড হচ্ছে…");await ensureExportLibrary("psd");if(ids.length>1)await ensureExportLibrary("zip");if(ids.length===1){const i=ids[0];downloadBlob(await buildPsd(all[i],i),fileStem(all[i],i)+".psd");}
  else{const z=new JSZip();for(let n=0;n<ids.length;n++){const i=ids[n];z.file(fileStem(all[i],i)+".psd",await buildPsd(all[i],i));setStatus((n+1)+"/"+ids.length+"টি PSD তৈরি হয়েছে…");}downloadBlob(await z.generateAsync({type:"blob"}),"PBRSBT-Selected-ID-Cards.zip");}setStatus("PSD Download প্রস্তুত হয়েছে।");}
  catch(e){setStatus("PSD তৈরি হয়নি: "+e.message);}finally{$("psd-selected").disabled=false;}
 }
 async function exportAllZip(){
- $("zip-all").disabled=true;try{const z=new JSZip(),folder=z.folder("PBRSBT-ID-Cards");
+ $("zip-all").disabled=true;try{setStatus("PSD ও ZIP লাইব্রেরি লোড হচ্ছে…");await ensureExportLibrary("psd");await ensureExportLibrary("zip");const z=new JSZip(),folder=z.folder("PBRSBT-ID-Cards");
  for(let i=0;i<all.length;i++){folder.file(fileStem(all[i],i)+".psd",await buildPsd(all[i],i));setStatus((i+1)+"/"+all.length+"টি PSD তৈরি হচ্ছে…");}
  folder.file("Members.csv",csvText(all));downloadBlob(await z.generateAsync({type:"blob"}),"PBRSBT-All-Member-ID-Cards.zip");setStatus("সব PSD ও CSV ZIP তৈরি হয়েছে।");}
  catch(e){setStatus("ZIP তৈরি হয়নি: "+e.message);}finally{$("zip-all").disabled=false;}
