@@ -234,7 +234,7 @@ import {auth} from "./firebase-config.js";
 import {onAuthStateChanged} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
 import {CENTRAL_ADMIN_API_URL} from "./central-admin-config.js";
 const $=id=>document.getElementById(id);
-let all=[],selected=new Set(),allowed=false;
+let all=[],selected=new Set(),allowed=false,visibleCount=8;
 const defaultLayout={logo:{x:1,y:2,w:28,h:17},heading:{x:27,y:3,w:70,h:10},slogan:{x:28,y:12,w:69,h:5},memberLabel:{x:27,y:18,w:46,h:5},photo:{x:13,y:24,w:73,h:31},name:{x:31,y:56,w:65,h:6},designation:{x:20,y:62,w:64,h:5},memberId:{x:27,y:69,w:46,h:8},district:{x:5,y:83,w:42,h:7},block:{x:65,y:83,w:30,h:7},footer:{x:12,y:94,w:80,h:4},details:{x:50,y:36,w:45,h:15},validity:{x:5,y:89,w:90,h:4},custom:{x:5,y:89,w:90,h:4},signature:{x:65,y:80,w:25,h:8},backTitle:{x:26,y:20,w:68,h:7},father:{x:50,y:29,w:45,h:7},dob:{x:50,y:38,w:45,h:7},mobile:{x:50,y:47,w:45,h:7},qr:{x:5,y:29,w:36,h:32},address:{x:38,y:56,w:57,h:10},instructions:{x:8,y:70,w:84,h:13},location:{x:8,y:84,w:84,h:5},website:{x:8,y:89,w:84,h:4},backFooter:{x:8,y:94,w:84,h:4}};
 const design={theme:"green",logoPosition:"center",photoLayout:"photo-left",heading:"পশ্চিমবঙ্গ রাজ্য সনাতন ব্রাহ্মণ ট্রাস্ট",slogan:"ঐক্য • সেবা • সংস্কৃতি • মানবকল্যাণ",memberLabel:"MEMBER CARD",backTitle:"MEMBERSHIP INFORMATION",footerText:"OFFICIAL MEMBER • NON-TRANSFERABLE",instructions:"নির্দেশিকা\n• এই কার্ডটি নিরাপদে রাখুন এবং দাপ্তরিক কাজের সময় সাথে রাখুন।\n• এই কার্ডটি হস্তান্তরযোগ্য নয়।\n• কার্ড হারিয়ে গেলে বা এর অপব্যবহার হলে ট্রাস্ট অফিসে জানান।",locationText:"শান্তিপুর, মেচেদা, কোলাঘাট, পূর্ব মেদিনীপুর, পশ্চিমবঙ্গ, ভারত।",websiteText:"https://sites.google.com/view/pbrsbt/our-activity",frontText:"",backText:"",signText:"অনুমোদিত স্বাক্ষর",showMobile:true,showAddress:true,showDistrict:true,showJoin:false,logoSrc:"trust-logo.webp",signSrc:"",validityText:"",customText:"",fontSize:13,bold:true,textColor:"#681c2b",hiddenElements:{},layout:JSON.parse(JSON.stringify(defaultLayout))};
 function updateStage(){const stage=$("design-stage");if(!stage)return;stage.className="design-stage theme-"+design.theme;document.querySelectorAll("#design-stage [data-el],#back-stage [data-el]").forEach(el=>{const key=el.dataset.el,p=design.layout[key];if(p)el.style.cssText=placeStyle(key);});$("stage-logo").src=design.logoSrc||"trust-logo.webp";$("stage-sign").src=design.signSrc||"";const h=stage.querySelector('[data-el="heading"]');if(h)h.textContent=design.heading||"পশ্চিমবঙ্গ রাজ্য সনাতন ব্রাহ্মণ ট্রাস্ট";const v=stage.querySelector('[data-el="validity"]');if(v)v.textContent=design.validityText||"";const c=stage.querySelector('[data-el="custom"]');if(c)c.textContent=design.customText||design.frontText||"";document.querySelectorAll(".template-choice").forEach(b=>b.classList.toggle("active",b.dataset.theme===design.theme));}
@@ -353,12 +353,18 @@ function cardMarkup(row,index){
  '<div class="signline" style="position:absolute;bottom:2%;left:30%;width:40%;z-index:2">'+esc(design.signText||"অনুমোদিত স্বাক্ষর")+'</div></div>';
  return '<article class="member" data-index="'+index+'"><div class="member-head screen-only"><input type="checkbox" class="pick" data-index="'+index+'" '+(selected.has(index)?"checked":"")+'><strong>'+esc(name)+'</strong><small>'+identity+'</small></div>'+front+back+'</article>';
 }
-function render(){
- const host=$("records");host.innerHTML=all.map((row,index)=>cardMarkup(row,index)).join("");
- host.querySelectorAll(".pick").forEach(cb=>cb.addEventListener("change",()=>{const i=Number(cb.dataset.index);cb.checked?selected.add(i):selected.delete(i);updateButtons();}));
- setStatus(all.length?("Sheet থেকে "+all.length+" জন সদস্যের তথ্য লোড হয়েছে। একসঙ্গে সব ID Card তৈরি করা যাবে। "+selected.size+"টি নির্বাচিত।"):"কোনো সদস্যের তথ্য পাওয়া যায়নি। Sheet ID, Tab ও header যাচাই প্রয়োজন।");
+function render(showAll=false){
+ const host=$("records");
+ visibleCount=showAll?all.length:Math.min(Math.max(visibleCount,8),all.length);
+ host.innerHTML=all.slice(0,visibleCount).map((row,index)=>cardMarkup(row,index)).join("");
+ let more=$("load-more-members");
+ if(!more){more=document.createElement("button");more.id="load-more-members";more.className="btn alt";more.style.cssText="display:block;margin:18px auto;min-width:220px";host.insertAdjacentElement("afterend",more);more.addEventListener("click",()=>{const start=visibleCount;visibleCount=Math.min(start+12,all.length);host.insertAdjacentHTML("beforeend",all.slice(start,visibleCount).map((row,index)=>cardMarkup(row,start+index)).join(""));updateMoreButton();});}
+ updateMoreButton();
+ host.querySelectorAll(".pick").forEach(cb=>{cb.checked=selected.has(Number(cb.dataset.index));});
+ setStatus(all.length?("Sheet থেকে "+all.length+" জন সদস্যের তথ্য পাওয়া গেছে। এখন "+visibleCount+"টি কার্ড দেখানো হচ্ছে। "+selected.size+"টি নির্বাচিত।"):"কোনো সদস্যের তথ্য পাওয়া যায়নি। Sheet ID, Tab ও header যাচাই প্রয়োজন।");
  updateButtons();
 }
+function updateMoreButton(){const b=$("load-more-members");if(!b)return;const remaining=all.length-visibleCount;b.hidden=remaining<=0;b.textContent=remaining>0?"আরও ১২ জন সদস্য দেখুন ("+remaining+" বাকি)":"সব সদস্য দেখানো হয়েছে";}
 function updateButtons(){const count=selected.size;$("print-selected").disabled=!count;$("psd-selected").disabled=!count;$("print-all").disabled=!all.length;$("zip-all").disabled=!all.length;$("csv-download").disabled=!all.length;$("select-all").disabled=!all.length;$("select-all").textContent=count===all.length?"নির্বাচন বাতিল":"সব নির্বাচন";}
 async function load(){if(!allowed)return;setStatus("সদস্যদের Google Sheet থেকে তথ্য আনা হচ্ছে…");$("reload").disabled=true;try{const data=await api("listMemberCardRecords",[]);all=extractRows(data);selected=new Set();if(!all.length)setStatus("সার্ভার সংযোগ হয়েছে, কিন্তু সদস্যের তালিকা খালি। "+responseDiagnostic(data)+"। Apps Script-এর listMemberCardRecords() ফাংশনের Sheet access/return format যাচাই প্রয়োজন।");else render();}catch(e){setStatus("তথ্য লোড হয়নি: "+e.message);}finally{$("reload").disabled=false;}}
 ["custom-heading","custom-front","custom-back","custom-sign","show-mobile","show-address","show-district","show-join","logo-position","photo-layout"].forEach(id=>$(id).addEventListener("input",readDesignControls));
@@ -433,8 +439,8 @@ $("psd-selected").addEventListener("click",exportSelectedPsd);
 $("zip-all").addEventListener("click",exportAllZip);
 $("csv-download").addEventListener("click",()=>downloadBlob(new Blob([csvText(all)],{type:"text/csv;charset=utf-8"}),"PBRSBT-Members.csv"));
 
-$("print-selected").addEventListener("click",()=>{document.querySelectorAll(".member").forEach(el=>{const i=Number(el.dataset.index);el.classList.toggle("hidden",!selected.has(i));});window.print();document.querySelectorAll(".member").forEach(el=>el.classList.remove("hidden"));});
-$("print-all").addEventListener("click",()=>{selected=new Set(all.map((_,i)=>i));render();window.print();});
+$("print-selected").addEventListener("click",()=>{render(true);document.querySelectorAll(".member").forEach(el=>{const i=Number(el.dataset.index);el.classList.toggle("hidden",!selected.has(i));});window.print();document.querySelectorAll(".member").forEach(el=>el.classList.remove("hidden"));});
+$("print-all").addEventListener("click",()=>{selected=new Set(all.map((_,i)=>i));render(true);window.print();});
 onAuthStateChanged(auth,async user=>{if(!user){setStatus("No Access — Admin Google account দিয়ে Login করা নেই।");return;}try{const data=await api("listMemberCardRecords",[]);allowed=true;all=extractRows(data);if(!all.length){setStatus("Admin অনুমতি পাওয়া গেছে, কিন্তু Apps Script কোনো সদস্যের row ফেরত দেয়নি। "+responseDiagnostic(data)+"। এটি HTML-এর সমস্যা নয়; Apps Script-এর Sheet read/return পরীক্ষা প্রয়োজন।");updateButtons();}else render();}catch(e){setStatus("No Access / Backend setup বাকি: "+e.message);}});
 </script>
 </body></html>
