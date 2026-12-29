@@ -156,7 +156,7 @@ function responseDiagnostic(data){
 async function api(action,args){const user=auth.currentUser;if(!user)throw Error("Admin Google account দিয়ে Login করুন।");const token=await user.getIdToken(true);const r=await fetch(CENTRAL_ADMIN_API_URL,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({action,args:[token,...args]})});const p=await r.json();if(!r.ok||!p.ok)throw Error(p.message||"সার্ভার অনুরোধ ব্যর্থ হয়েছে।");return p.data;}
 function cardMarkup(row,index){
  const name=val(row,aliases.name)||"নাম পাওয়া যায়নি",id=val(row,aliases.id)||"ID নেই",mobile=val(row,aliases.mobile),address=val(row,aliases.address),district=val(row,aliases.district),block=val(row,aliases.block),photo=photoUrl(row.__photo||val(row,aliases.photo)),join=val(row,aliases.join);
- const photoHtml=photo?'<img class="photo" src="'+esc(photo)+'" alt="সদস্যের ছবি" onerror="this.style.visibility=\\'hidden\\'">':'<div class="photo" style="display:grid;place-items:center;font-size:8px;color:#777">ছবি নেই</div>';
+ const photoHtml=photo?'<img class="photo" src="'+esc(photo)+'" alt="সদস্যের ছবি" onerror="this.style.visibility=\'hidden\'">':'<div class="photo" style="display:grid;place-items:center;font-size:8px;color:#777">ছবি নেই</div>';
  const identity=esc(id),theme=design.theme;
  const details=[];
  if(design.showMobile)details.push('<div>মোবাইল: '+esc(mobile||"—")+'</div>');
