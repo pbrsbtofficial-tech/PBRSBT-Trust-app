@@ -328,30 +328,35 @@ function downloadBlob(blob,name){const url=URL.createObjectURL(blob),a=document.
 function fileStem(row,i){return (val(row,aliases.id)||("member-"+(i+1))).replace(/[^A-Za-z0-9_-]/g,"_");}
 function imageFor(src){return new Promise(resolve=>{if(!src){resolve(null);return;}const im=new Image();im.onload=()=>resolve(im);im.onerror=()=>resolve(null);im.src=src;});}
 async function buildPsd(row,i){
- const W=1012,H=638,c=document.createElement("canvas");c.width=W;c.height=H;const x=c.getContext("2d");
- const palettes={green:["#fffdf7","#f0e4cf","#c7a15b","#681c2b","#155047"],royal:["#fff9e9","#ead8ad","#9b762d","#684713","#3f3018"],maroon:["#fff8f5","#ecd7d8","#8c3342","#681c2b","#7b2638"],navy:["#eaf2ff","#b9cdec","#8bb9f4","#123b7a","#071b3d"],blue:["#f5fcff","#b9e3fa","#2586bd","#07548c","#064b7d"],white:["#ffffff","#e8eef5","#8b9db2","#24354c","#52677f"],purple:["#f6eaff","#d7b2ef","#b989dc","#6c3297","#291342"],teal:["#eafffc","#b6e3dc","#168e91","#075b62","#074b59"],orange:["#fff5e8","#f6c18a","#d66b25","#9e3b16","#8e3217"],black:["#454545","#141414","#d4bd83","#f4e4bb","#111111"]};
+ const W=1012,H=638,front=document.createElement("canvas"),back=document.createElement("canvas");front.width=back.width=W;front.height=back.height=H;
+ const x=front.getContext("2d"),bx=back.getContext("2d");
+ const palettes={green:["#f4fff9","#d6e9df","#155047","#c7a15b"],royal:["#fff9e9","#ead8ad","#684713","#9b762d"],maroon:["#fff8f5","#ecd7d8","#681c2b","#8c3342"],navy:["#123b7a","#071b3d","#fff","#8bb9f4"],blue:["#f5fcff","#b9e3fa","#07548c","#2586bd"],white:["#fff","#e8eef5","#24354c","#8b9db2"],purple:["#6c3297","#291342","#fff","#d7b2ef"],teal:["#eafffc","#b6e3dc","#075b62","#168e91"],orange:["#fff5e8","#f6c18a","#9e3b16","#d66b25"],black:["#454545","#141414","#fff","#d4bd83"]};
  const pal=palettes[design.theme]||palettes.green;
- const g=x.createLinearGradient(0,0,W,H);g.addColorStop(0,pal[0]);g.addColorStop(1,pal[1]);x.fillStyle=g;x.fillRect(0,0,W,H);x.strokeStyle=pal[2];x.lineWidth=12;x.strokeRect(8,8,W-16,H-16);
- const logo=await imageFor("trust-logo.webp");
- const brand="পশ্চিমবঙ্গ রাজ্য সনাতন ব্রাহ্মণ ট্রাস্ট";
- x.fillStyle=pal[3];x.font="bold 30px sans-serif";
- if(design.logoPosition==="center"){if(logo)x.drawImage(logo,(W-76)/2,22,76,76);x.textAlign="center";x.fillText(brand,W/2,122);x.font="bold 24px sans-serif";x.fillText(design.heading||"সদস্য পরিচয়পত্র",W/2,153);x.textAlign="left";}
- else if(design.logoPosition==="right"){if(logo)x.drawImage(logo,W-130,34,88,88);x.textAlign="right";x.fillText(brand,W-150,70);x.font="bold 24px sans-serif";x.fillText(design.heading||"সদস্য পরিচয়পত্র",W-150,110);x.textAlign="left";}
- else{if(logo)x.drawImage(logo,42,34,88,88);x.fillText(brand,150,70);x.font="bold 24px sans-serif";x.fillText(design.heading||"সদস্য পরিচয়পত্র",150,110);}
- x.textAlign="left";
- x.strokeStyle=pal[2];x.lineWidth=3;x.beginPath();x.moveTo(42,140);x.lineTo(W-42,140);x.stroke();
- const photo=await imageFor(row.__photo||photoUrl(val(row,aliases.photo)));x.fillStyle="#eee6d8";x.fillRect(54,176,245,330);x.strokeStyle=pal[2];x.lineWidth=5;x.strokeRect(54,176,245,330);
- if(photo){const scale=Math.max(235/photo.width,320/photo.height),sw=235/scale,sh=320/scale;x.save();x.beginPath();x.rect(59,181,235,320);x.clip();x.drawImage(photo,(photo.width-sw)/2,(photo.height-sh)/2,sw,sh,59,181,235,320);x.restore();}
- else{x.fillStyle="#777";x.font="24px sans-serif";x.fillText("ছবি নেই",126,350);}
- let y=205;const fields=[["নাম",val(row,aliases.name)],["Member ID",val(row,aliases.id)]];
- if(design.showMobile)fields.push(["মোবাইল",val(row,aliases.mobile)]);
- if(design.showAddress)fields.push(["ঠিকানা",val(row,aliases.address)]);
- if(design.showDistrict)fields.push(["ব্লক / জেলা",[val(row,aliases.block),val(row,aliases.district)].filter(Boolean).join(" / ")]);
- if(design.showJoin)fields.push(["যোগদানের তারিখ",val(row,aliases.join)]);
- fields.forEach(([label,value])=>{x.fillStyle=pal[3];x.font="bold 22px sans-serif";x.fillText(label,345,y);x.fillStyle="#302820";x.font="22px sans-serif";const text=String(value||"—");x.fillText(text.slice(0,34),510,y);if(text.length>34)x.fillText(text.slice(34,68),510,y+28);y+=Math.min(68,Math.max(48,390/Math.max(fields.length,1)));});
- if(design.frontText){x.fillStyle=pal[4];x.font="bold 18px sans-serif";x.fillText(design.frontText.slice(0,54),345,570);}
+ const fill=(ctx)=>{const g=ctx.createLinearGradient(0,0,W,H);g.addColorStop(0,pal[0]);g.addColorStop(1,pal[1]);ctx.fillStyle=g;ctx.fillRect(0,0,W,H);ctx.strokeStyle=pal[3];ctx.lineWidth=10;ctx.strokeRect(5,5,W-10,H-10);};
+ fill(x);bx.fillStyle=design.theme==="white"?"#eef3f8":pal[0];bx.fillRect(0,0,W,H);bx.strokeStyle=pal[3];bx.lineWidth=10;bx.strokeRect(5,5,W-10,H-10);
+ const get=(key)=>design.layout[key]||defaultLayout[key],box=(key)=>{const p=get(key);return {x:p.x/100*W,y:p.y/100*H,w:p.w/100*W,h:p.h/100*H};};
+ const hidden=(key)=>design.hiddenElements&&design.hiddenElements[key];
+ const logo=await imageFor(design.logoSrc||"trust-logo.webp"),sign=await imageFor(design.signSrc||"");
+ const photo=await imageFor(row.__photo||photoUrl(val(row,aliases.photo)));
+ const text=(ctx,key,value,size,color=pal[2],weight=design.bold?"800":"500")=>{if(hidden(key))return;const r=box(key);ctx.save();ctx.beginPath();ctx.rect(r.x,r.y,r.w,r.h);ctx.clip();ctx.fillStyle=color;ctx.font=weight+" "+Math.round(size*W/1012)+"px sans-serif";ctx.textBaseline="top";const words=String(value||"").split(/\s+/);let line="",yy=r.y+2;for(const word of words){const test=line?line+" "+word:word;if(ctx.measureText(test).width>r.w&&line){ctx.fillText(line,r.x+2,yy);yy+=Math.round(size*W/1012*1.25);line=word;if(yy>r.y+r.h)break;}else line=test;}if(line&&yy<=r.y+r.h)ctx.fillText(line,r.x+2,yy);ctx.restore();};
+ if(logo&&!hidden("logo")){const r=box("logo");x.drawImage(logo,r.x,r.y,r.w,r.h);}
+ text(x,"heading",design.heading||"পশ্চিমবঙ্গ রাজ্য সনাতন ব্রাহ্মণ ট্রাস্ট",design.fontSize||13,design.textColor||pal[2]);
+ if(photo&&!hidden("photo")){const r=box("photo"),scale=Math.max(r.w/photo.width,r.h/photo.height),sw=r.w/scale,sh=r.h/scale;x.save();x.beginPath();x.rect(r.x,r.y,r.w,r.h);x.clip();x.drawImage(photo,(photo.width-sw)/2,(photo.height-sh)/2,sw,sh,r.x,r.y,r.w,r.h);x.restore();x.strokeStyle=pal[3];x.lineWidth=4;x.strokeRect(r.x,r.y,r.w,r.h);}
+ text(x,"name",val(row,aliases.name)||"নাম পাওয়া যায়নি",(design.fontSize||13)+2,design.textColor||pal[2],"900");
+ text(x,"memberId","Member ID: "+(val(row,aliases.id)||"ID নেই"),design.fontSize||13,design.textColor||pal[2]);
+ const details=[];if(design.showMobile)details.push("মোবাইল: "+val(row,aliases.mobile));if(design.showAddress)details.push("ঠিকানা: "+val(row,aliases.address));if(design.showDistrict)details.push("ব্লক / জেলা: "+[val(row,aliases.block),val(row,aliases.district)].filter(Boolean).join(" / "));if(design.showJoin)details.push("যোগদান: "+val(row,aliases.join));
+ text(x,"details",details.filter(Boolean).join("\n"),Math.max(8,(design.fontSize||13)-2),pal[2]);
+ text(x,"validity",design.validityText||"",Math.max(8,(design.fontSize||13)-2),pal[2]);
+ text(x,"custom",design.customText||design.frontText||"",Math.max(8,(design.fontSize||13)-2),design.textColor||pal[2]);
+ bx.fillStyle=design.theme==="white"?"#e7edf4":pal[1];bx.fillRect(12,12,W-24,H-24);
+ bx.fillStyle=pal[2];bx.textAlign="center";bx.font="bold 32px sans-serif";bx.fillText("পশ্চিমবঙ্গ রাজ্য সনাতন ব্রাহ্মণ ট্রাস্ট",W/2,75);
+ if(logo)bx.drawImage(logo,W/2-38,100,76,76);
+ bx.font="24px sans-serif";bx.fillText(design.backText||"এই পরিচয়পত্র ট্রাস্টের সম্পত্তি। প্রয়োজনে পরিচয় যাচাইয়ের জন্য ট্রাস্টের সঙ্গে যোগাযোগ করুন।",W/2,220,W-120);
+ if(sign&&!hidden("signature")){const r=box("signature");bx.drawImage(sign,r.x,r.y,r.w,r.h);}
+ bx.strokeStyle=pal[3];bx.lineWidth=2;bx.beginPath();bx.moveTo(W*.32,H*.83);bx.lineTo(W*.68,H*.83);bx.stroke();
+ bx.font="bold 22px sans-serif";bx.fillText(design.signText||"অনুমোদিত স্বাক্ষর",W/2,H*.88);
  if(!window.agPsd?.writePsd)throw Error("PSD Library লোড হয়নি। ইন্টারনেট সংযোগ পরীক্ষা করুন।");
- const bytes=window.agPsd.writePsd({width:W,height:H,children:[{name:"PBRSBT Member ID Card",canvas:c}]});
+ const bytes=window.agPsd.writePsd({width:W,height:H,children:[{name:"Front Side",canvas:front},{name:"Back Side",canvas:back}]});
  return new Blob([bytes],{type:"application/octet-stream"});
 }
 async function exportSelectedPsd(){
